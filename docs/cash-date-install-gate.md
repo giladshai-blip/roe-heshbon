@@ -16,3 +16,8 @@ Status: DEV only. Preview ran in Apps Script; user reported runtime and dashboar
 3. Produce parallel daily scenario for full annual horizon; test loan end, reserve separation, duplicate prevention, monthly totals, and rollover.
 4. Verify backup recovery including trigger inventory and script properties without logging secrets.
 5. Obtain explicit promotion approval after tests and readback. Do not install triggers or change active annual formulas before gate passes.
+
+## 2026-12-08 sandbox acceptance
+- Apps Script reported 14 engine tests, 24 monthly reconciliations and 730 daily rows with readback. Independent Sheets read verified 730 rows, 24 balanced month/scenario groups and car expense reduction from April.
+- Transaction source contains 2232 rows and no duplicate transaction IDs. September–November bank records support car day 10, savings day 15, historical building day 28, Maccabi day 10 (one observation), bank fees day 1–2 and off-cycle MAX debits. These are observations, not guaranteed future recurring amounts. No verified future monthly card aggregate or complete fixed-cost membership map exists.
+- Production promotion remains blocked on source freshness and expense reconciliation. Sandbox success is not a production release. Keep current formulas and triggers unchanged.
