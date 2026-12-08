@@ -1,0 +1,18 @@
+# Cash-date engine installation gate (#45)
+
+Status: DEV only. Preview ran in Apps Script; user reported runtime and dashboard tests passing. Backup created and confirmed in Drive. Formula parity verified by backup script; triggers/properties/deployments not verified.
+
+## Blockers
+- Future monthly card totals are unknown. Confirmed monthly due day is 15, but historical off-cycle bank debits exist. Do not treat residual budget as verified card debt.
+- Fixed expense budget is an estimate; map every direct bank debit to budget membership before promotion. Do not add card purchase rows to bank debits.
+- Bank anchor dated 2026-12-03; fresh sync alone does not establish bank balance.
+- Car actual November amount matches annual budget; planned amount differs. Preserve both until reconciled.
+- Existing annual sheet formulas use average daily expenses and hard-coded pre-2027 building day 23. Preview scope is Jan–Mar 2027 only. Do not replace full-year range with partial results.
+- Existing annual first salary / one-off classification must be checked before replacing income columns; future dated events and month rollovers require tests.
+
+## Release gate
+1. Verify recurring direct bank debits and off-cycle exceptions, and reconcile actual credit card aggregates with budget membership.
+2. Refresh bank anchor and verify forecast starting balance.
+3. Produce parallel daily scenario for full annual horizon; test loan end, reserve separation, duplicate prevention, monthly totals, and rollover.
+4. Verify backup recovery including trigger inventory and script properties without logging secrets.
+5. Obtain explicit promotion approval after tests and readback. Do not install triggers or change active annual formulas before gate passes.
