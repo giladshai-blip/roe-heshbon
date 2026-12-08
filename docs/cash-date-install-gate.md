@@ -21,3 +21,9 @@ Status: DEV only. Preview ran in Apps Script; user reported runtime and dashboar
 - Apps Script reported 14 engine tests, 24 monthly reconciliations and 730 daily rows with readback. Independent Sheets read verified 730 rows, 24 balanced month/scenario groups and car expense reduction from April.
 - Transaction source contains 2232 rows and no duplicate transaction IDs. September–November bank records support car day 10, savings day 15, historical building day 28, Maccabi day 10 (one observation), bank fees day 1–2 and off-cycle MAX debits. These are observations, not guaranteed future recurring amounts. No verified future monthly card aggregate or complete fixed-cost membership map exists.
 - Production promotion remains blocked on source freshness and expense reconciliation. Sandbox success is not a production release. Keep current formulas and triggers unchanged.
+
+## Fixed-cost reconciliation follow-up
+- User reconfirmed the bank anchor on 2026-12-08; source date was updated and read back. Exact observation time is unknown, not midnight despite date-only representation.
+- December RiseUp budget contains 31 positive fixed envelopes; their aggregate matches the rounded 2027 fixed-budget baseline to rounding precision. Only four envelope suffixes matched transaction commitment IDs exactly. Amount-only matches are candidates, not proof of identity or recurrence.
+- The separately planned building fee has no verified budget-envelope mapping; do not assume it is already included or add it twice. Installment tracking is partial; final installment does not establish that recurring insurance ends. Historical Maccabi bank debit and recent card charge must not both be projected as the same obligation.
+- Keep baseline and production unchanged until envelope membership, direct-bank exceptions and future renewal/installment assumptions are resolved. Allow clearly labeled scenario estimates but not verified cash dates.
