@@ -1,6 +1,6 @@
 /**
  * ============================================================
- * רואה חשבון — Dashboard | Release core-1.4.0 | Legacy Build V5.10.0
+ * רואה חשבון — Dashboard | Release dev-3.0.1 | Legacy Build V5.10.0
  * ============================================================
  * מיועד ל-Core V5.10.1.
  *
@@ -23,7 +23,7 @@
 const DASHBOARD_V56 = {
   SPREADSHEET_ID: '1a172bDSpW5L4gDXgrZDmh82NBgB2eOM2dUNiyCl1dbM',
   DASHBOARD_SHEET_NAME: 'לוח מחוונים',
-  VERSION: 'core-1.4.0',
+  VERSION: 'dev-3.0.1',
   LEGACY_BUILD_ID: 'V5.10.0',
   HELPER_START_COL: 25,
   HELPER_END_COL: 26
@@ -109,8 +109,8 @@ function clearCleanDashboardV54() { return clearDashboardV56(); }
 
 function activateDashboardV510CoreVersion_() {
   try {
-    if (typeof V56 !== 'undefined' && V56) V56.DASHBOARD_VERSION = DASHBOARD_V56.VERSION;
-  } catch (e) {}
+    if (typeof V56 !== 'undefined' && V56 && V56.DASHBOARD_VERSION !== DASHBOARD_V56.VERSION) throw new Error('Dashboard release mismatch');
+  } catch (e) { throw e; }
 }
 
 function ensureDashboardRiskConfigV510_() {
