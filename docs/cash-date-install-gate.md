@@ -36,3 +36,6 @@ User explicitly requested switching the engine. The production spreadsheet annua
 
 ## Live Core view acceptance
 2026-12-08 12:50 Israel time: user supplied Apps Script execution log reporting CORE VIEW PASS, 14 engine tests, 365 annual rows, 30-day coverage and dashboard/budget KPI parity. Existing short-term calculation retained. Annual formula migration accepted operationally as an estimated scenario. Full production release not approved or performed: main release metadata and dev release metadata describe incompatible architectures; dev explicitly disables promotion. Do not merge whole dev or change release version based on this acceptance. A scoped release requires explicit approval and a compatible release plan. Annual year rollover, short-term cash reconciliation and unresolved expense assumptions remain open.
+
+## Architecture reconciliation (2026-12-10)
+The user reaffirmed Gabi on main and Doron on dev. Prior single-branch/promotion-disabled statements above are historical. Do not infer installation approval from repository reconciliation. The financial acceptance blockers, year rollover and live verification requirements remain open; keep current formulas and triggers unchanged during DEV reconciliation.
