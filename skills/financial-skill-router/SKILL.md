@@ -45,4 +45,4 @@ Lead Skill אחד כברירת מחדל. הוסף Supporting Skill רק אם פ�
 `תבדוק`, `מה חדש`, `מאושר`, `איזה כרטיס?`, `אפשר?` נפתרים קודם מול active goal/context; אין לנתב מחדש רק ממילת מפתח כללית.
 
 ## Guards
-Source/Freshness/Approval/Readback נשלטים ב־Kernel וב־Runtime של דורון. Skill זה אינו מבצע mutation בעצמו.
+Source/Freshness/Approval/Readback נשלטים ב־Kernel וב־Runtime של גבי. Skill זה אינו מבצע mutation בעצמו.
