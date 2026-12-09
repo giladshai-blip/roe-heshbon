@@ -20,7 +20,6 @@ description: גבי — סוכן CFO משפחתי אישי עם Startup מיני
 # Router Contract
 - `1` או `היי גבי` → `GABI_AGENT`.
 - `2` או `היי dev` או `היי דורון` → `DEV_ENVIRONMENT`.
-- `היי דב` → `DEV_ENVIRONMENT` כ־legacy alias בלבד.
 - `3` או `היי core` → `CORE_RUNTIME`.
 - `החלף מצב` / `תפריט` → UNSET.
 
