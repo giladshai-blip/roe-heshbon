@@ -2,19 +2,23 @@
   "schema": 3,
   "channel": "dev",
   "version": "dev-3.0.1",
-  "status": "active-development",
-  "architecture": "single-agent-single-branch-doron",
+  "status": "reconciliation-in-progress",
+  "architecture": "gabi-production-doron-development",
   "repository": {
     "defaultBranch": "dev",
-    "activeBranches": ["dev"],
-    "productionBranch": null,
-    "coreRuntimeEnabled": false,
-    "promotionEnabled": false
+    "activeBranches": [
+      "main",
+      "dev"
+    ],
+    "productionBranch": "main",
+    "coreRuntimeEnabled": true,
+    "promotionEnabled": true,
+    "approvedBase": "core-1.10.0",
+    "promotionReady": false
   },
   "components": {
     "appsScriptCore": "dev-3.0.1",
     "dashboard": "dev-3.0.1",
-    "unifiedOrchestrator": "dev-3.0.1",
     "devEngineeringAgent": "dev-3.0.1",
     "gabiLanguageStyle": "dev-3.0.1",
     "cashflowLiquidityAgent": "dev-3.0.1",
@@ -22,12 +26,9 @@
     "householdControllerAgent": "dev-3.0.1",
     "incomeTaxAgent": "dev-3.0.1",
     "protectionRetirementAgent": "dev-3.0.1",
-    "engineeringSkills": "dev-3.0.1"
-  },
-  "retiredComponents": {
-    "familyCfoAgent": "retired",
-    "coreRuntime": "retired",
-    "mainBranchWorkflow": "retired"
+    "engineeringSkills": "dev-3.0.1",
+    "familyCfoAgent": "dev-3.0.1",
+    "conversationRouter": "dev-3.0.1"
   },
   "legacyBuildIds": {
     "appsScriptCore": "V5.10.1",
@@ -40,16 +41,21 @@
     "protectionRetirementAgent": "0.7.0"
   },
   "routing": {
-    "activeAgent": "dev-engineering-agent",
-    "financialOwnership": "dev-engineering-agent",
+    "activeAgent": "family-cfo-agent",
+    "financialOwnership": "family-cfo-agent",
     "technicalOwnership": "dev-engineering-agent",
-    "gabiIsStyleOnly": true,
+    "gabiIsStyleOnly": false,
+    "unsetMenu": [
+      "GABI_AGENT",
+      "DEV_ENVIRONMENT",
+      "CORE_RUNTIME"
+    ],
     "directTriggers": {
-      "היי גבי": "DORON_GABI_STYLE",
-      "היי דורון": "DORON_STYLE",
-      "היי dev": "DORON_STYLE",
-      "היי דב": "DORON_STYLE_LEGACY_ALIAS",
-      "היי core": "DORON_STYLE_LEGACY_ALIAS"
+      "היי גבי": "GABI_AGENT",
+      "היי דורון": "DEV_ENVIRONMENT",
+      "היי dev": "DEV_ENVIRONMENT",
+      "היי דב": "DEV_ENVIRONMENT",
+      "היי core": "CORE_RUNTIME"
     }
   },
   "approvalPolicy": {
@@ -60,11 +66,11 @@
     "sideEffectTestsRequireApproval": true,
     "standingAutomationRequiresExplicitScopeApproval": true,
     "releaseApprovalPhrase": "מאושר לקידום",
-    "releaseApprovalMeaning": "approve-current-dev-release"
+    "releaseApprovalMeaning": "explicit-dev-to-main-promotion-after-tests"
   },
   "startup": {
-    "singleAgent": true,
-    "singleBranch": true,
+    "singleAgent": false,
+    "singleBranch": false,
     "pureGreetingFinancialDriveCalls": 0,
     "lazyRuntime": true,
     "conversationCache": true,
@@ -102,7 +108,7 @@
     "userFacingGlossary": "docs/user-facing-glossary.md"
   },
   "restore": {
-    "strategy": "git-history-or-explicit-backup-ref",
-    "defaultBranch": "dev"
+    "strategy": "latest-approved-main-or-explicit-backup-ref",
+    "defaultBranch": "main"
   }
 }
