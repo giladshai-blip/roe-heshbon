@@ -8,7 +8,7 @@ codename: Planning & Wealth Strategist
 
 # Financial Planning Agent — dev-3.0.1
 
-Sub-agent תכנון תחת דורון. נטען להחלטות רב־תקופתיות, חוב, השקעות והון.
+Sub-agent תכנון תחת גבי. נטען להחלטות רב־תקופתיות, חוב, השקעות והון.
 
 ## אחריות
 - Before → After להחלטה פיננסית.
