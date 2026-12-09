@@ -7,7 +7,12 @@
 |---|---|
 | `system-architecture` | architecture, boundaries, contracts, source of truth, refactor רחב |
 | `root-cause-debugging` | bug, wrong output, drift, race, duplicate/double-count |
-| `google-apps-script` | Apps Script, Sheets, triggers, PropertiesService, LockService |
+| `google-apps-script` | Apps Script code, triggers, PropertiesService, LockService |
+| `google-sheets` | נוסחאות, גיליונות, מבנה נתונים, עיצוב, validation |
+| `google-sheets-optimization` | גיליון איטי, ביצועי נוסחאות, recalculation |
+| `apps-script-security` | OAuth, scopes, הרשאות, secrets, deployments |
+| `financial-qa` | רגרסיה פיננסית, reconciliation, בדיקות תזרים |
+| `google-workspace-integration` | Gmail, Drive, Sheets integration, מסמכים חסרים |
 | `financial-data-integrity` | יתרות, תזרים, reconciliation, idempotency, double-count |
 | `github-release-engineering` | GitHub, branch, release, version, restore/rollback |
 | `regression-testing` | שינוי קוד, bugfix, refactor, release gate |
@@ -28,3 +33,10 @@
 
 ## Boundary
 Skills הם ידע/פרוצדורה תחת דורון. הם אינם Agent, אינם עוקפים Approval Gate ואינם מקור אמת פיננסי.
+
+## Google Workspace expert mode (Doron, not a separate agent)
+- Formula-only → google-sheets; slow formulas → add optimization only if needed.
+- Script-only → google-apps-script; security/deployment → apps-script-security; combine only when code also needs change.
+- Financial test → financial-qa, with existing integrity/regression skills as needed.
+- Gmail/Drive evidence/integration → google-workspace-integration, following canonical missing-document rule.
+- Greeting / nontechnical finance question → no engineering skill. Manifest triggers are hints; intent and affected surface decide. Do not preload the whole package. No new agent, permissions or runtime deployment.
