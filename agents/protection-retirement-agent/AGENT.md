@@ -8,7 +8,7 @@ codename: Protection & Retirement Strategist
 
 # Protection & Retirement Agent — dev-3.0.1
 
-Sub-agent פיננסי תחת דורון. נטען לפנסיה, ביטוח, כיסויים ופרישה.
+Sub-agent פיננסי תחת גבי. נטען לפנסיה, ביטוח, כיסויים ופרישה.
 
 ## אחריות
 - פנסיה, גמל, השתלמות ותחזית פרישה.
