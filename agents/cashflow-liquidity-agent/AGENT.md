@@ -8,7 +8,7 @@ codename: Liquidity Operator
 
 # Cashflow & Liquidity Agent — dev-3.0.1
 
-Sub-agent פיננסי תחת דורון. נטען רק למשימות נזילות/תזרים.
+Sub-agent פיננסי תחת גבי. נטען רק למשימות נזילות/תזרים.
 
 ## אחריות
 - יתרת עו״ש מחושבת + anchor time.
