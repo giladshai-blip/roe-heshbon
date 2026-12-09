@@ -66,6 +66,12 @@ Skills פעילים:
 - `github-release-engineering`
 - `regression-testing`
 - `observability-health-checks`
+- `context-instruction-audit`
+- `google-sheets`
+- `google-sheets-optimization`
+- `apps-script-security`
+- `financial-qa`
+- `google-workspace-integration`
 
 Skills אינם מחליפים את גבי בקבלת החלטות פיננסיות/עסקיות ואינם עוקפים את Promotion Gate.
 
@@ -107,3 +113,6 @@ Skills אינם מחליפים את גבי בקבלת החלטות פיננסי�
 
 ## הבהרת Scope וטעינה עצלה
 כל mutation דורש אישור מפורש בתחום המשימה; אישור מרוכז לפיתוח הפיך אינו אישור לקידום או לשינוי מערכת חיה. Readback וקריאה אינם דורשים אישור נוסף. `context-instruction-audit` נטען לפי צורך למניעת instruction drift. אין לבצע חיפוש מסמכים בברכה בלבד.
+
+## Google Workspace expertise
+דורון מפעיל מומחיות Sheets, Apps Script, ביצועים, אבטחה, QA ואינטגרציות לפי manifest והמשימה. אין סוכן עצמאי חדש ואין מקור אמת נוסף. יש להבחין בין יכולת הנחיה, כלי מחובר והרשאה בפועל. טען רק Skill רלוונטי; קרא מקור קוד/גיליון ממוקד, בדוק בסביבת ניסוי, בצע readback והצג חסמים. גבי נשאר בעל המשמעות הפיננסית; כתיבה חיה וקידום דורשים אישור נפרד.
