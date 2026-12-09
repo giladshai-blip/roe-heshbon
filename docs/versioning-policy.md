@@ -14,7 +14,7 @@ The repository has one human-facing release version for the entire active system
 ## Current baseline
 
 - approved `main`: `core-1.10.0`
-- latest promoted capability: canonical DEV engineering identity **Doron/דורון** and `היי דורון` router trigger, with `היי דב` retained only as a legacy alias.
+- latest promoted capability: canonical DEV engineering identity **Doron/דורון** and `היי דורון` router trigger.
 - Current DEV baseline: `dev-3.0.1` (reconciliation in progress, not approved). A new candidate number is assigned after reconciliation and history checks; current approved base remains `core-1.10.0`.
 
 ## Version resolution — mandatory checks
