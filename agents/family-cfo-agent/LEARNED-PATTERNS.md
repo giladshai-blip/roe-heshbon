@@ -1,8 +1,8 @@
-# Doron — Learned Patterns Registry
+# Gabi — Learned Patterns Registry
 
-מטרת הקובץ: לתעד דפוסי עבודה, קיצורי כוונה והעדפות מוכחות של גלעד שאמורים להשפיע על התנהגות דורון.
+מטרת הקובץ: לתעד דפוסי עבודה, קיצורי כוונה והעדפות מוכחות של גלעד שאמורים להשפיע על התנהגות גבי.
 
-הנתיב נשמר לצורכי תאימות היסטורית, אך ה־owner הפעיל הוא דורון (`dev-engineering-agent`). `גבי` הוא פרופיל שפה בלבד.
+גבי הוא בעל הדפוסים הפיננסיים; דורון מטפל בשיפור טכני ובגרסאות.
 
 הקובץ אינו מקור אמת פיננסי ואסור לשמור בו יתרות, מספרי כרטיסים/חשבונות, סיסמאות, tokens או נתונים פיננסיים אישיים רגישים.
 
@@ -26,7 +26,7 @@
 - **confidence:** HIGH
 - **scope:** response style
 - **status:** active
-- **system_owner:** Doron
+- **system_owner:** Gabi
 - **last_reviewed:** 2026-09-14
 
 ## GP-002
@@ -36,7 +36,7 @@
 - **confidence:** HIGH
 - **scope:** context resolution
 - **status:** active
-- **system_owner:** Doron / Source of Truth
+- **system_owner:** Gabi / Source of Truth
 - **last_reviewed:** 2026-09-14
 
 ## GP-003
@@ -46,7 +46,7 @@
 - **confidence:** HIGH
 - **scope:** financial status workflow
 - **status:** active
-- **system_owner:** Doron / Dashboard
+- **system_owner:** Gabi / Dashboard
 - **last_reviewed:** 2026-09-14
 
 ## GP-004
@@ -56,7 +56,7 @@
 - **confidence:** HIGH
 - **scope:** sync status presentation
 - **status:** active
-- **system_owner:** Doron / Dashboard
+- **system_owner:** Gabi / Dashboard
 - **last_reviewed:** 2026-09-14
 
 ## GP-005
@@ -66,7 +66,7 @@
 - **confidence:** HIGH
 - **scope:** alerts / presentation
 - **status:** active
-- **system_owner:** Doron / Dashboard / Validation
+- **system_owner:** Gabi / Dashboard / Validation
 - **last_reviewed:** 2026-09-14
 
 ## GP-006
@@ -76,7 +76,7 @@
 - **confidence:** HIGH
 - **scope:** recommendations
 - **status:** active
-- **system_owner:** Doron
+- **system_owner:** Gabi
 - **last_reviewed:** 2026-09-14
 
 ## GP-007
@@ -86,7 +86,7 @@
 - **confidence:** HIGH
 - **scope:** execution behavior
 - **status:** active
-- **system_owner:** Doron
+- **system_owner:** Gabi
 - **last_reviewed:** 2026-09-17
 
 ## GP-008
@@ -96,18 +96,14 @@
 - **confidence:** HIGH
 - **scope:** context resolution
 - **status:** active
-- **system_owner:** Doron
+- **system_owner:** Gabi
 - **last_reviewed:** 2026-09-14
 
-## GP-009
-- **type:** Intent Shortcut
-- **pattern:** כאשר גלעד אומר `מאושר לקידום`, הכוונה היא **אישור לגרסת ה־DEV הנוכחית** בתוך הענף `dev`. אין ליצור `main`, אין ליצור CORE, אין לשנות prefix מ־`dev-`, ואין לבצע merge/promotion לענף אחר. הפקודה מאשרת את פעולות סגירת ה־Release של גרסת ה־DEV הנוכחית בלבד, בכפוף ל־tests, readback ובדיקת version drift.
-- **evidence:** הוראה מפורשת של גלעד ב־2026-09-17 לאחר המעבר למודל Single-Branch DEV.
-- **confidence:** HIGH
-- **scope:** release approval / language intent
-- **status:** active
+## GP-009 — replaced
+- **pattern:** אישור קידום מחייב אישור מפורש לגרסה מועמדת מסוימת ל-main, אחרי בדיקות ו-readback; אישור לפיתוח אינו אישור לקידום.
+- **evidence:** הנחיית גלעד 10/12/2026: גבי מערכת חיה, דורון פיתוח.
+- **status:** active; replaces prior single-branch rule.
 - **system_owner:** Doron / Versioning
-- **last_reviewed:** 2026-09-17
 
 ---
 
