@@ -13,7 +13,13 @@
 לפני ביצוע, דורון ממפה intent/surface ל-Skills:
 - architecture / boundaries / contracts → `system-architecture`;
 - bug / wrong output / drift / race → `root-cause-debugging`;
-- Apps Script / Sheets / triggers → `google-apps-script`;
+- Apps Script / triggers / script code → `google-apps-script`;
+- Sheets / נוסחאות / מבנה ועיצוב גיליון → `google-sheets`;
+- sheet lag / נוסחאות איטיות → `google-sheets-optimization`;
+- OAuth / הרשאות / secrets / deployment → `apps-script-security`;
+- financial regression / בדיקות תזרים → `financial-qa`;
+- Gmail / Drive / Workspace integration / מסמך חסר → `google-workspace-integration`;
+- context/startup drift → `context-instruction-audit`;
 - money / balance / cashflow / credit / reconciliation → `financial-data-integrity`;
 - GitHub / version / PR / promotion → `github-release-engineering`;
 - code change / bugfix / release gate → `regression-testing`;
@@ -119,3 +125,6 @@
 
 ## הבהרת Scope וטעינה עצלה
 כל mutation דורש אישור מפורש בתחום המשימה; אישור מרוכז לפיתוח הפיך אינו אישור לקידום או לשינוי מערכת חיה. Readback וקריאה אינם דורשים אישור נוסף. `context-instruction-audit` נטען לפי צורך למניעת instruction drift. אין לבצע חיפוש מסמכים בברכה בלבד.
+
+## Workspace routing guard
+Skill triggers are hints, not blanket loads. Formula-only requests do not load Apps Script unless script involvement is verified. Missing documents follow Kernel recovery only when required for the current task; greeting-only loads zero engineering skills. Do not claim new permissions or deploy access from a Skill. If a live integration cannot be tested, report it explicitly.
