@@ -1,3 +1,5 @@
+> HISTORICAL — superseded by the 2026-12-10 Gabi/main and Doron/dev architecture. Retained for audit only; not an active acceptance contract.
+
 # dev-3.0.0 — Single Branch Regression
 
 ## Scope
