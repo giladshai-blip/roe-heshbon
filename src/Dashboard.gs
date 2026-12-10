@@ -151,7 +151,7 @@ function buildDashboardV56HelperData_(sheet) {
     ['מרווח במסגרת בשפל',''],
     ['התראה פעילה',''],
     ['פירוט התראה',''],
-    ['שפל 30 יום — דינמי',''],
+    ['שפל 30 יום — Core (תצוגה חוזרת)',''],
     ['תאריך/י שפל',''],
     ['טווח אזור שפל',''],
     ['ימים באזור שפל',''],
@@ -175,24 +175,6 @@ function buildDashboardV56HelperData_(sheet) {
   sheet.getRange('Z17').setFormula(`=IFERROR(INDEX(FILTER('התראות מערכת'!E2:E,'התראות מערכת'!I2:I="פתוח"),1),"אין התראות פתוחות")`);
   sheet.getRange('Z18').setFormula(`=IFERROR(INDEX(FILTER('התראות מערכת'!F2:F,'התראות מערכת'!I2:I="פתוח"),1),"")`);
 
-  const frame = `INDEX('הגדרות'!B:B,MATCH("מסגרת עו״ש מאומתת",'הגדרות'!A:A,0))`;
-  const rateLow = `INDEX('הגדרות'!B:B,MATCH("ריבית חובה עו״ש — נמוכה",'הגדרות'!A:A,0))`;
-  const rateHigh = `INDEX('הגדרות'!B:B,MATCH("ריבית חובה עו״ש — גבוהה",'הגדרות'!A:A,0))`;
-  const rateOver = `INDEX('הגדרות'!B:B,MATCH("ריבית חריגה עו״ש",'הגדרות'!A:A,0))`;
-  const lowZoneThreshold = `INDEX('הגדרות'!B:B,MATCH("סף אזור שפל 30 יום",'הגדרות'!A:A,0))`;
-  const dates = `VSTACK('תזרים'!A2:A40,'גאנט תזרים שנתי'!A16:A420)`;
-  const balances = `VSTACK('תזרים'!G2:G40,'גאנט תזרים שנתי'!I16:I420)`;
-
-  sheet.getRange('Z19').setFormula(`=LET(d,${dates},b,${balances},MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))))`);
-  sheet.getRange('Z20').setFormula(`=LET(d,${dates},b,${balances},m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),TEXTJOIN(", ",TRUE,TEXT(FILTER(d,d>=TODAY(),d<TODAY()+30,ROUND(b,2)=ROUND(m,2)),"dd/MM/yyyy")))`);
-  sheet.getRange('Z21').setFormula(`=LET(d,${dates},b,${balances},m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),z,FILTER(d,d>=TODAY(),d<TODAY()+30,b<=m+${lowZoneThreshold}),IF(ROWS(z)=1,TEXT(INDEX(z,1),"dd/MM/yyyy"),TEXT(MIN(z),"dd/MM")&"–"&TEXT(MAX(z),"dd/MM/yyyy")))`);
-  sheet.getRange('Z22').setFormula(`=LET(d,${dates},b,${balances},m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),ROWS(FILTER(d,d>=TODAY(),d<TODAY()+30,b<=m+${lowZoneThreshold})))`);
-  sheet.getRange('Z23').setFormula(interestFormulaV510_(dates, balances, frame, rateLow, rateOver, false, lowZoneThreshold));
-  sheet.getRange('Z24').setFormula(interestFormulaV510_(dates, balances, frame, rateHigh, rateOver, false, lowZoneThreshold));
-  sheet.getRange('Z25').setFormula(interestFormulaV510_(dates, balances, frame, rateLow, rateOver, true, lowZoneThreshold));
-  sheet.getRange('Z26').setFormula(interestFormulaV510_(dates, balances, frame, rateHigh, rateOver, true, lowZoneThreshold));
-  sheet.getRange('Z27').setFormula(`=LET(d,${dates},b,${balances},COUNTIF(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b)),"<0"))`);
-
   sheet.getRange('Z2:Z4').setNumberFormat('#,##0.00 ₪');
   sheet.getRange('Z5').setNumberFormat('0.0');
   sheet.getRange('Z6:Z9').setNumberFormat('#,##0.00 ₪');
@@ -203,13 +185,6 @@ function buildDashboardV56HelperData_(sheet) {
   sheet.getRange('Z22').setNumberFormat('0');
   sheet.getRange('Z23:Z26').setNumberFormat('#,##0.00 ₪');
   sheet.getRange('Z27').setNumberFormat('0');
-}
-
-function interestFormulaV510_(dates, balances, frame, normalRate, overRate, lowZoneOnly, lowZoneThreshold) {
-  const filterExpr = lowZoneOnly
-    ? `LET(m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),FILTER(b,d>=TODAY(),d<TODAY()+30,b<=m+${lowZoneThreshold},ISNUMBER(b)))`
-    : `FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))`;
-  return `=LET(d,${dates},b,${balances},f,${filterExpr},debt,ARRAYFORMULA(IF(f<0,-f,0)),frm,${frame},r,${normalRate},ro,${overRate},SUM(ARRAYFORMULA(IF(debt<=frm,debt,frm)*r/365+IF(debt>frm,debt-frm,0)*ro/365)))`;
 }
 
 function writeDashboardCoreKpisV510_(sheet, snapshot) {
@@ -231,6 +206,7 @@ function writeDashboardCoreKpisV510_(sheet, snapshot) {
   sheet.getRange('Z14').setValue(credit.targetUtilizationPct);
   sheet.getRange('Z15').setValue(snapshot.checkingFrame);
   sheet.getRange('Z16').setValue(snapshot.remainingFrameAtLow);
+  sheet.getRange('Z19:Z27').setValues(forecastRiskViewValues_(snapshot.risk30).map(function(v){return [v];}));
 }
 
 function refreshDashboardForecastKpiV56(optionalSheet, optionalSnapshot) {
@@ -240,6 +216,8 @@ function refreshDashboardForecastKpiV56(optionalSheet, optionalSnapshot) {
   const s = optionalSnapshot || getFinancialSnapshotV510_();
   if (s.coveredDays !== 30 || !isFinite(s.low30)) {
     sheet.getRange('Z4').setValue('לא זמין').setNote('תחזית 30 יום אינה מלאה.');
+    sheet.getRange('Z16').setValue('לא זמין');
+    sheet.getRange('Z19:Z27').setValues(Array.from({length:9},function(){return ['לא זמין'];}));
     return {covered:s.coveredDays, minimum:NaN, minimumDate:''};
   }
   writeDashboardCoreKpisV510_(sheet, s);
