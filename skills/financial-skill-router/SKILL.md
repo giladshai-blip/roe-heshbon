@@ -2,13 +2,13 @@
 name: financial-skill-router
 description: מנתב בקשות פיננסיות לפי Intent, הקשר, evidence והפעולה הנדרשת.
 version: dev-3.0.1
-owner: dev-engineering-agent
+owner: family-cfo-agent
 ---
 
 # Financial Skill Router
 
 ## Rule
-פעל תחת `docs/project-instructions.md` על `dev`. טען רק Skill שיכול לשנות את ההחלטה או את הבקרה.
+פעל תחת `docs/project-instructions.md` בענף הרלוונטי (main למערכת החיה, dev לפיתוח). טען רק Skill שיכול לשנות את ההחלטה או את הבקרה.
 
 ## Resolution
 `Intent → Active Goal → New Evidence → Required Action → Lead Skill → Optional Supporting Skills`
@@ -46,3 +46,6 @@ Lead Skill אחד כברירת מחדל. הוסף Supporting Skill רק אם פ�
 
 ## Guards
 Source/Freshness/Approval/Readback נשלטים ב־Kernel וב־Runtime של גבי. Skill זה אינו מבצע mutation בעצמו.
+
+## Intelligence routing
+Task follow-up, monitoring scope, context recovery, correction and decision-quality workflows use the relevant section of `agents/family-cfo-agent/INTELLIGENCE-PLAYBOOK.md`, not a new skill/agent. Financial decisions remain under Gabi; technical implementation routes to Doron. No new automation, mutation or permissions from routing alone.
