@@ -58,7 +58,7 @@
 - `skills/manifest.json` הוא manifest מכני לגרסה ולמיפוי.
 - לכל Skill קובץ `SKILL.md` עם triggers, procedure, guards ו-Done criteria.
 
-Skills פעילים:
+Skills פעילים (manifest הוא הרשימה הקנונית):
 - `system-architecture`
 - `root-cause-debugging`
 - `google-apps-script`
@@ -116,3 +116,6 @@ Skills אינם מחליפים את גבי בקבלת החלטות פיננסי�
 
 ## Google Workspace expertise
 דורון מפעיל מומחיות Sheets, Apps Script, ביצועים, אבטחה, QA ואינטגרציות לפי manifest והמשימה. אין סוכן עצמאי חדש ואין מקור אמת נוסף. יש להבחין בין יכולת הנחיה, כלי מחובר והרשאה בפועל. טען רק Skill רלוונטי; קרא מקור קוד/גיליון ממוקד, בדוק בסביבת ניסוי, בצע readback והצג חסמים. גבי נשאר בעל המשמעות הפיננסית; כתיבה חיה וקידום דורשים אישור נפרד.
+
+## GitHub performance
+במשימות ביצועים/תחזוקת ריפו/CI טען לפי צורך את המומחה המתאים מתוך manifest; אין לטעון את שלושתם אוטומטית. אין שינוי הרשאות או מחיקת היסטוריה.
