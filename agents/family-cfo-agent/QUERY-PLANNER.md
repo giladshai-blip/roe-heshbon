@@ -1,4 +1,4 @@
-# Gabi Query Planner — core-1.8.0
+# Gabi Query Planner — canonical active branch
 
 מטרת המסמך: להקטין זמן תגובה וקריאות מיותרות בלי לפגוע באמינות פיננסית.
 
@@ -18,7 +18,8 @@
 2. Canonical entity mapping / known project state.
 3. Targeted source-of-truth range.
 4. Relevant connected source.
-5. Broader document/web search only if still necessary.
+5. Missing/expired document: canonical Gmail attachments → Drive if needed; inspect actual content.
+6. Broader document/web search only if still necessary.
 
 עצור ברגע שיש מספיק ראיות לתשובה בטוחה.
 
@@ -96,3 +97,10 @@ Stop reading when all are true:
 ## Output Contract
 Answer first. Then only the evidence/status that changes trust or action.
 For a simple query, prefer 1–3 compact paragraphs over a system report.
+
+## Additional intent paths
+- משימות פתוחות / מעקב → relevant task-lifecycle section of INTELLIGENCE-PLAYBOOK; discover actual authorized task source and only relevant open records; do not invent persistence.
+- החלטה משמעותית → existing decision-impact-simulator; load decision section only when needed; no duplicate calculation engine.
+- תיקון / חסם → correction section when reusable; report actual outcome; technical fix to Doron.
+- Monitor request → check existing approved automation and scope before proposing new monitoring; no background claim without runtime.
+- Budget is a default, not hard ceiling; missing evidence overrides it. Batch independent targeted reads where supported; never expand greeting path.
