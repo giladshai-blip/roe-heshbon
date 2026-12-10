@@ -8,37 +8,63 @@ function runMockSyncCases(source) {
     {name:'duplicate in API batch',existing:[],incoming:[['a',10],['a',10]],expect:[1,0,0,1]},
     {name:'formula drift after transaction write',existing:[],incoming:[['a',10]],drift:true},
     {name:'incomplete preflight read',existing:[],incoming:[['a',10]],incomplete:true},
-    {name:'concurrent sync locked',existing:[],incoming:[['a',10]],locked:true}
+    {name:'concurrent sync locked',existing:[],incoming:[['a',10]],locked:true},
+    {name:'invalid budget stops before write',existing:[],incoming:[['a',10]],badBudget:true},
+    {name:'health block restores freshness',existing:[],incoming:[['a',10]],healthFail:true},
+    {name:'late formula drift restores freshness',existing:[],incoming:[['a',10]],lateDrift:true},
+    {name:'log failure restores freshness',existing:[],incoming:[['a',10]],logFail:true},
+    {name:'retry after health failure is idempotent',existing:[],incoming:[['a',10]],retry:true},
+    {name:'retry after formula drift is blocked',existing:[],incoming:[['a',10]],driftRetry:true},
+    {name:'interrupted commit marker restored and replayed',existing:[],incoming:[['a',10]],interrupted:true},
+    {name:'external freshness edit blocks replay',existing:[],incoming:[['a',10]],externalEdit:true},
+    {name:'retry across month boundary blocked',existing:[],incoming:[['a',10]],monthChanged:true}
   ];
   function simulate(c) {
-    let rows=c.existing.map(x=>[x[0],x[1],...Array(19).fill('')]),writes=0,refresh=false,release=false,healthCalls=0,marker=false,logs=[];
+    let rows=c.existing.map(x=>[x[0],x[1],...Array(19).fill('')]),writes=0,refresh=false,release=false,healthCalls=0,marker=false,logs=[],journal={},previous=new Date('2026-12-10T12:00:00Z'),fresh=new Date(previous),healthFail=!!(c.healthFail||c.retry),drift=!!(c.drift||c.driftRetry),lateDrift=!!c.lateDrift,logFail=!!c.logFail,month='2026-12';
+    const props={getScriptProperties:()=>({getProperty:k=>journal[k]||null,setProperty:(k,v)=>{journal[k]=v;},deleteProperty:k=>{delete journal[k];}})};
+    const pending=()=>Object.keys(journal).length>0;
+    const freshRestored=()=>fresh.getTime()===previous.getTime();
     const api={LockService:{getScriptLock:()=>({tryLock:()=>!c.locked,releaseLock:()=>{release=true;}})},SpreadsheetApp:{flush:()=>{}}};
     const mock={
       validateRequiredSheets_:()=>{},validateSyncSchema_:()=>{},validateModelLayout_:()=>{},
-      getRiseupPat_:()=> 'synthetic',getAutomaticBankBalance_:()=>0,getSyncMonths_:()=>['2026-12'],formatMonth_:()=> '2026-12',
-      riseupGet_:(url)=>url.includes('/transactions')?{transactions:c.incoming.map(x=>({id:x[0],amount:x[1]}))}:{},
+      getRiseupPat_:()=> 'synthetic',getAutomaticBankBalance_:()=>0,getSyncMonths_:()=>['2026-12'],formatMonth_:()=>month,sha256_:s=>s,findConfigRow_:()=>1,getConfigParam_:()=>'',
+      riseupGet_:(url)=>url.includes('/transactions')?{transactions:c.incoming.map(x=>({id:x[0],amount:x[1]}))}:c.badBudget?{}:{envelopes:[]},
       normalizeTransaction_:(tx)=>[tx.id,tx.amount,...Array(19).fill('')],
       transactionKeyFromRow_:row=>row[0]||'',rowsEquivalent_:(a,b)=>a[0]===b[0]&&a[1]===b[1],
       syncBudget_:()=>false,applyModelIntegrityFixes_:()=>{},ensureAutomaticBankBalanceFormula_:()=>{},sortTransactionsChronologically_:()=>{},refreshDuplicateFormulas_:()=>{},
       getPlannedReconciliationV59_:()=>({eligible:0,matched:0,review:0}),refreshFinancialViewsV510_:()=>{refresh=true;},
       getSheet_:(key)=>({getLastRow:()=>rows.length+1,getRange:(...args)=>{
+        if(key==='CONFIG')return {getFormula:()=>'',getValue:()=>fresh,setValue:v=>{fresh=v;marker=!freshRestored();},clearContent:()=>{fresh='';}};
         if(key==='TRANSACTIONS')return {getValues:()=>rows.map(r=>r.slice()),setValues:(v)=>{rows=v;writes++;}};
         const range=args[0],dims={'K4:N20':[17,4],'E1:K32':[32,7],'K1:K32':[32,1],'B2:B2':[1,1],'B5:E19':[15,4]}[range];
-        return {getFormulas:()=>c.incomplete?[]:Array.from({length:dims[0]},(_,i)=>Array.from({length:dims[1]},(_,j)=>c.drift&&refresh&&key==='CENTRAL_QA'&&range==='B2:B2'?'=2':'=1'))};
+        return {getFormulas:()=>c.incomplete?[]:Array.from({length:dims[0]},(_,i)=>Array.from({length:dims[1]},(_,j)=>(drift&&refresh||lateDrift&&marker)&&key==='CENTRAL_QA'&&range==='B2:B2'?'=2':'=1'))};
       }}),
       ensureGridSize_:()=>{},setConfigParam_:(name)=>{if(name==='תאריך רענון אחרון')marker=true;},
-      healthCheckV56_:()=>{healthCalls++;return {ok:true,status:'WARNING',summary:'synthetic warning'};},
-      logSync_:x=>logs.push(x),safeLogSync_:x=>logs.push(x),showSyncToast_:()=>{}
+      healthCheckV56_:()=>{healthCalls++;return {ok:!healthFail,status:healthFail?'ERROR':'WARNING',summary:'synthetic warning'};},
+      logSync_:x=>{if(logFail)throw Error('synthetic log failure');logs.push(x);},safeLogSync_:x=>logs.push(x),showSyncToast_:()=>{}
     };
     const bind=Object.keys(mock).map(k=>k+'=mock.'+k+';').join('\n');
-    const invoke=new Function('mock','LockService','SpreadsheetApp',source+'\n'+bind+'\nreturn syncRiseUpV5();');
-    let result,err;try{result=invoke(mock,api.LockService,api.SpreadsheetApp);}catch(e){err=e;}
+    const invoke=new Function('mock','LockService','SpreadsheetApp','PropertiesService',source+'\n'+bind+'\nreturn syncRiseUpV5();');
+    const call=()=>invoke(mock,api.LockService,api.SpreadsheetApp,props);
+    let result,err;
+    if(c.interrupted||c.externalEdit||c.monthChanged){
+      const make=new Function('mock','LockService','SpreadsheetApp','PropertiesService',source+'\n'+bind+'\nconst j=beginSyncRecovery_(\'regular\',captureSyncFormulaGuard_());publishSyncRefresh_(j);');
+      make(mock,api.LockService,api.SpreadsheetApp,props);if(c.externalEdit)fresh=new Date('2026-12-10T13:00:00Z');if(c.monthChanged)month='2027-01';
+    }
+    try{result=call();}catch(e){err=e;}
+    if(c.badBudget)return !!err&&writes===0&&!pending()&&freshRestored();
+    if(c.healthFail||c.lateDrift||c.logFail)return !!err&&writes===1&&pending()&&freshRestored()&&logs.at(-1).syncState==='RECOVERY_PENDING';
+    if(c.retry){if(!err||!pending()||!freshRestored())return false;healthFail=false;refresh=false;const next=call();return next.success&&next.metrics.inserted===0&&next.metrics.unchanged===1&&writes===1&&!pending()&&!freshRestored();}
+    if(c.driftRetry){if(!err||!pending())return false;try{call();return false;}catch(e){return /SYNC_RECOVERY_FORMULA_DRIFT/.test(e.message)&&writes===1&&freshRestored();}}
+    if(c.interrupted)return result?.success&&writes===1&&!pending()&&!freshRestored();
+    if(c.externalEdit)return /SYNC_RECOVERY_REFRESH_CONFLICT/.test(String(err))&&writes===0&&pending()&&fresh.toISOString()==='2026-12-10T13:00:00.000Z';
+    if(c.monthChanged)return /SYNC_RECOVERY_MONTH_CHANGED/.test(String(err))&&writes===0&&pending()&&freshRestored();
     if(c.locked)return result===null&&writes===0&&!marker&&logs[0]?.syncState==='LOCKED';
     if(c.incomplete)return !!err&&writes===0&&!marker&&release&&logs[0]?.status==='ERROR';
     if(c.drift)return /SYNC_FORMULA_DRIFT/.test(String(err))&&writes===1&&!marker&&healthCalls===0&&release&&logs[0]?.status==='ERROR';
     if(err)throw err;
     const m=result.metrics;
-    return result.success&&m.formulaGuard.checked===133&&JSON.stringify([m.inserted,m.updated,m.unchanged,m.duplicates])===JSON.stringify(c.expect)&&marker&&release&&healthCalls===1&&logs[0].status==='WARNING'&&writes===(c.expect[0]+c.expect[1]>0?1:0);
+    return result.success&&m.formulaGuard.checked===133&&JSON.stringify([m.inserted,m.updated,m.unchanged,m.duplicates])===JSON.stringify(c.expect)&&marker&&release&&healthCalls===1&&logs[0].status==='WARNING'&&!pending()&&writes===(c.expect[0]+c.expect[1]>0?1:0);
   }
   return cases.map(c=>{try{return {name:c.name,status:simulate(c)?'PASS':'FAIL'};}catch(e){return{name:c.name,status:'FAIL',error:String(e.message||e)};}});
 }
