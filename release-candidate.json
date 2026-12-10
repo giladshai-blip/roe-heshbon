@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "kind": "scoped-script-release-candidate",
+  "status": "locked-pending-promotion-and-native-acceptance",
+  "branch": "release/rolling-runtime-candidate-20261210",
+  "approved": false,
+  "productionInstalled": false,
+  "productionWritesEnabled": false,
+  "approvedBase": "core-1.10.0",
+  "developmentSource": "dev-3.0.1",
+  "legacyBuildId": "V5.10.1",
+  "runtimeProfile": "rolling-qa59-core-candidate",
+  "candidateVersion": null,
+  "versionResolution": {
+    "state": "pending-integrated-version-resolution",
+    "reason": "Scoped candidate derived from approved main, not full dev release. Main/dev divergence 149 ahead / 12 behind at inspection; do not label this as full dev-3.0.1 promotion. Retain canonical active release.json unchanged until explicit release resolution and promotion."
+  },
+  "scope": [
+    "src/Code.gs",
+    "src/RollingRuntimeTests.gs"
+  ],
+  "source": {
+    "devCodeCommit": "13d2f6b9708661b1e2b4da54e00af271ba218e8b",
+    "devTestsCommit": "de44427049ca71b3ab909c45524470e397b0a9b7",
+    "candidateCodeBlob": "8b71cb648df0c1a709e0b80f85db9ef85ab6ce50",
+    "candidateTestsBlob": "406d94a708aec6f7132eff28201030ec07be20de"
+  },
+  "validation": {
+    "pureTests": {
+      "pass": 16,
+      "fail": 0
+    },
+    "coreReadOnlySnapshot": {
+      "centralChecks": 59,
+      "pass": 50,
+      "warn": 9,
+      "block": 0,
+      "forecastDays": 30,
+      "rollingModels": "3/3 technical checks pass",
+      "schema": "pass",
+      "layout": "pass"
+    },
+    "devNativeSync": {
+      "status": "WARNING",
+      "inserted": 4,
+      "updated": 6,
+      "duplicates": 0,
+      "formulaParity": 8528,
+      "centralChecks": 59,
+      "pass": 49,
+      "warn": 10,
+      "block": 0
+    },
+    "nativeCandidateAcceptance": "not-run",
+    "nativeProductionSync": "not-run"
+  },
+  "promotionGate": [
+    "Resolve numeric release version and all active component metadata on the scoped release; do not merge unrelated DEV changes.",
+    "Review exact bound Apps Script project and confirm rollback backup of installed code.",
+    "Run native read-only acceptance for final candidate in approved environment.",
+    "Obtain explicit approval to promote and separately activate CORE writes.",
+    "Retest final activation patch, preserving target guards and version metadata.",
+    "After approved installation, verify real sync, log, formula integrity and central gate."
+  ],
+  "retainedDependencies": [
+    "Legacy forecast sheets remain referenced by existing formulas and some central controls; do not delete them.",
+    "Dashboard source remains present as optional legacy component; no automatic dashboard refresh in candidate Core."
+  ],
+  "rollback": {
+    "repository": "approved main / current installed script backup",
+    "data": "no financial data changes authorized or made in preparation"
+  }
+}
