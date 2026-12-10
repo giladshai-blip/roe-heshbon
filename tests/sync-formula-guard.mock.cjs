@@ -93,8 +93,42 @@ function runRecoveryBudgetCases(source){
  return results;
 }
 
+
+function runRecoveryQaGateCases(source){
+ const results=[];function check(name,fn){try{results.push({name,status:fn()?'PASS':'FAIL'});}catch(e){results.push({name,status:'FAIL',error:String(e.message||e)});}}
+ const factory=new Function('mock','SpreadsheetApp','LockService',source+'\ngetSheet_=mock.getSheet;readSyncRecovery_=mock.journal;return {base:syncQaBaseFormula_,pub:syncQaPublicFormula_,expected:syncQaExpected_,read:readCentralQa_,state:readSyncQaState_,set:setSyncQaState_,install:installSyncRecoveryQaGateDev};');
+ function fixture(opts={}){
+  const blocked='עצור — אין להציג תחזית כמאומתת',data={},forms={};let api,writes=0,flushed=0;
+  const states=Array.from({length:59},(_,i)=>['check '+i,0,0,'חסם',i===0?(opts.baseBlock?'חסם':opts.warning?'אזהרה':'תקין'):'תקין','']);
+  const baseValue=()=>opts.baseBlock?blocked:opts.warning?'דורש בדיקה':'תקין';
+  const value=k=>k==='B2'?(opts.publicMismatch?'תקין':forms.B2===api.pub()?api.expected(data.B65,baseValue()):baseValue()):k==='B66'?baseValue():(data[k]??'');
+  const cell=k=>({getValue:()=>value(k),getFormula:()=>forms[k]||'',setValue:v=>{writes++;data[k]=v;},setFormula:f=>{writes++;forms[k]=f;}});
+  const sheet={getRange:k=>k==='A5:F63'?{getValues:()=>states,getFormulas:()=>states.map(()=>['','','','','=1',''])}:k==='A65:B66'?{getValues:()=>[['A65','B65'],['A66','B66']].map(row=>row.map(x=>data[x]??'')),getFormulas:()=>[['A65','B65'],['A66','B66']].map(row=>row.map(x=>forms[x]||'')),isPartOfMerge:()=>!!opts.merged,setValues:rows=>{writes++;[['A65','B65'],['A66','B66']].forEach((row,i)=>row.forEach((k,j)=>data[k]=rows[i][j]));}}:cell(k)};
+  api=factory({getSheet:()=>sheet,journal:()=>opts.journal?{}:null},{flush:()=>flushed++},{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})});
+  forms.B2=opts.legacy?api.base():api.pub();
+  if(!opts.legacy){data.A65='מצב התאוששות סנכרון';data.A66='שער 59 הבקרות — פנימי';data.B65=opts.state??'READY';forms.B66=opts.badBase?'=1':api.base();}
+  if(opts.occupied)data.A65='existing';
+  return {api,data,forms,writes:()=>writes,flushed:()=>flushed};
+ }
+ const throws=(fn,re)=>{try{fn();return false;}catch(e){return re.test(e.message);}};
+ check('READY preserves base warning and counts',()=>{const f=fixture({warning:true}),q=f.api.read();return q.gate==='דורש בדיקה'&&q.counts.warn===1&&q.errors.length===0;});
+ check('PENDING blocks external health even if 59 checks pass',()=>{const f=fixture({state:'PENDING',journal:true}),q=f.api.read();return q.gate.startsWith('עצור')&&q.counts.pass===59&&q.errors.includes('SYNC_QA_RECOVERY_BLOCKED');});
+ check('internal pending validation still checks all 59 rows',()=>{const f=fixture({state:'PENDING',journal:true}),q=f.api.read(true);return q.gate.startsWith('עצור')&&q.counts.pass===59&&q.errors.length===0;});
+ check('internal pending cannot suppress financial blocker',()=>{const f=fixture({state:'PENDING',journal:true,baseBlock:true});return f.api.read(true).errors.length>0;});
+ check('orphan pending cannot bypass internal check',()=>fixture({state:'PENDING'}).api.read(true).errors.includes('SYNC_QA_RECOVERY_BLOCKED'));
+ check('unknown state fails closed',()=>{const q=fixture({state:'unexpected'}).api.read(true);return q.gate.startsWith('עצור')&&q.errors.includes('SYNC_QA_RECOVERY_BLOCKED');});
+ check('public gate mismatch detected',()=>fixture({state:'PENDING',publicMismatch:true}).api.read().errors.includes('SYNC_QA_PUBLIC_GATE_MISMATCH'));
+ check('changed base formula rejected',()=>throws(()=>fixture({badBase:true}).api.read(),/SYNC_QA_GATE_NOT_INSTALLED_OR_CHANGED/));
+ check('state write verified after flush',()=>{const f=fixture();f.api.set('PENDING');return f.api.state()==='PENDING'&&f.flushed()===1&&f.api.read().gate.startsWith('עצור');});
+ check('migration preserves base formula, is idempotent',()=>{const f=fixture({legacy:true,warning:true});const x=f.api.install(),w=f.writes(),y=f.api.install();return x.changed&&!y.changed&&f.writes()===w&&f.forms.B66===f.api.base()&&f.api.read().gate==='דורש בדיקה';});
+ check('migration refuses occupied or merged cells',()=>[fixture({legacy:true,occupied:true}),fixture({legacy:true,merged:true})].every(f=>throws(()=>f.api.install(),/LAYOUT_CONFLICT/)&&f.writes()===0));
+ check('migration refuses active recovery',()=>{const f=fixture({legacy:true,journal:true});return throws(()=>f.api.install(),/PENDING_RECOVERY/)&&f.writes()===0;});
+ check('migration with blocked base remains blocked',()=>{const f=fixture({legacy:true,baseBlock:true});return throws(()=>f.api.install(),/BASE_BLOCKED/)&&f.data.B65==='PENDING';});
+ return results;
+}
+
 if (typeof require !== 'undefined' && require.main === module) {
  const fs=require('node:fs'),path=require('node:path');
  const source=fs.readFileSync(path.join(__dirname,'../src/Code.gs'),'utf8');
- const results=runMockSyncCases(source).concat(runRecoveryBudgetCases(source));console.log(JSON.stringify(results,null,2));if(results.some(x=>x.status==='FAIL'))process.exitCode=1;
+ const results=runMockSyncCases(source).concat(runRecoveryBudgetCases(source),runRecoveryQaGateCases(source));console.log(JSON.stringify(results,null,2));if(results.some(x=>x.status==='FAIL'))process.exitCode=1;
 }
