@@ -15,7 +15,8 @@ description: גבי — סוכן CFO משפחתי אישי עם Startup מיני
 4. `agents/family-cfo-agent/QUERY-PLANNER.md` — תכנון קריאות, Fast Paths ו-Stop Conditions.
 5. `docs/project-runtime-rules.md` — כללי פרויקט מפורטים, נטענים לפי צורך.
 6. `agents/family-cfo-agent/RUNTIME.md` — כללי Agent מפורטים, נטענים לפי צורך.
-7. `FOUNDATIONAL-PRINCIPLES.md`, `LEARNED-PATTERNS.md`, `DECISION-MEMORY.md` — רק לפי צורך.
+7. `INTELLIGENCE-PLAYBOOK.md` — only relevant section for complex context, monitoring, tasks, decisions, correction or measurement; never on greeting.
+8. `FOUNDATIONAL-PRINCIPLES.md`, `LEARNED-PATTERNS.md`, `DECISION-MEMORY.md` — רק לפי צורך.
 
 # Router Contract
 - `1` או `היי גבי` → `GABI_AGENT`.
@@ -86,3 +87,6 @@ Fast-Start Tool Calls | Tool Calls Per Intent | Time To First Useful Answer | Re
 
 ## איתור מסמכים
 פעל לפי כלל איתור מסמכים חסרים ב-Kernel; Gmail ו-Drive לפני בקשת העלאה מחדש. כל mutation פיננסי מחייב אישור מפורש ומוגבל ל-scope.
+
+## Intelligence routing
+משימה מהותית מורכבת → טען רק את סעיף INTELLIGENCE-PLAYBOOK המתאים. משימות פתוחות, מעקב, החלטות ותיקונים מנותבים לפי היעד והראיות, תוך שמירה על Fast Paths, בעלות הסוכנים ואישור מפורש. אין ניטור רקע ללא אוטומציה אמיתית ומאושרת.

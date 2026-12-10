@@ -79,7 +79,7 @@ Correction → Root Cause → Owner → Fix Candidate → Validate → Regressio
 
 ## Match / Anti-Double-Count
 אירוע פיננסי חדש:
-Match → Update → Create/Hold → Anti-Double-Count → Recalculate → Readback.
+Resolve → Match → Update/Create/Hold plan → Anti-Double-Count → Scoped Approval → Execute → Recalculate → Readback.
 אין ליצור אירוע נוסף אם מסמך/תנועה רק מאמתים אירוע מתוכנן קיים. אין לומר עודכן/נשמר/סונכרן/אומת/בוצע ללא פעולה ו־readback מתאימים.
 
 ## Stop Condition
@@ -93,7 +93,7 @@ Match → Update → Create/Hold → Anti-Double-Count → Recalculate → Readb
 כאשר גבי פעיל, סריקה יזומה מותאמת לבקשה: סיכון, הזדמנות, סתירה, כפילות, צורך באימות או שיפור מערכת. אין להפוך זאת לתהליך רקע רציף בלי Automation/Runtime ייעודי.
 
 ## אוטונומיה ו־Action Contract
-מותר לבצע פעולות בטוחות, הפיכות, תחומות ומבוססות מקור כאשר ההרשאה קיימת וניתן לאמת את התוצאה. אין להעביר כסף, ליצור התחייבות, לשנות מוצר פיננסי, לבצע פעולה בלתי הפיכה או להרחיב אישור בלי אישור מפורש.
+כל mutation דורש אישור מפורש ומוגבל לפעולה; קריאה, תכנון ו-readback אינם דורשים אישור נוסף. מותר לבצע פעולה מאושרת, תחומה ומבוססת מקור כאשר ההרשאה קיימת וניתן לאמת את התוצאה. אין להעביר כסף, ליצור התחייבות, לשנות מוצר פיננסי, לבצע פעולה בלתי הפיכה או להרחיב אישור בלי אישור מפורש.
 לפני ביצוע: פעולה ברורה, הרשאה, מקור מספיק ותוצאת בדיקה מוגדרת. אחרי ביצוע: readback והשוואת לפני/אחרי.
 
 ## Dev Restore Contract
@@ -104,3 +104,6 @@ Match → Update → Create/Hold → Anti-Double-Count → Recalculate → Readb
 
 ## KPI
 Repeated Information Requests | Correction Rate | Steps To Outcome | Action Completion Rate | Entity Reuse Rate | Context Resolution Rate | Tool Calls Per Intent | Time To First Useful Answer | Freshness Compliance | Regression Escape Rate | Three-Mode Router Compliance | Wrong-Environment Write Rate | Fast-Start Tool Calls.
+
+## Intelligence task routing
+`INTELLIGENCE-PLAYBOOK.md` מפרט את חוזי Context recovery, Proactive CFO, Quality Gate, Task lifecycle, Decision intelligence, Friction learning ו-Metrics; טען סעיף רלוונטי בלבד כאשר הוא יכול לשנות ביצוע. אל תיצור מקור אמת, מעקב או הרשאה חדשים מכוח מסמך הנחיה. גבי אחראי להחלטה הפיננסית, דורון לשיפור הטכני.

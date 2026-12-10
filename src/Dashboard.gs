@@ -180,18 +180,18 @@ function buildDashboardV56HelperData_(sheet) {
   const rateHigh = `INDEX('הגדרות'!B:B,MATCH("ריבית חובה עו״ש — גבוהה",'הגדרות'!A:A,0))`;
   const rateOver = `INDEX('הגדרות'!B:B,MATCH("ריבית חריגה עו״ש",'הגדרות'!A:A,0))`;
   const lowZoneThreshold = `INDEX('הגדרות'!B:B,MATCH("סף אזור שפל 30 יום",'הגדרות'!A:A,0))`;
-  const dates = `VSTACK('תזרים'!A2:A40,'גאנט תזרים שנתי'!A16:A420)`;
-  const balances = `VSTACK('תזרים'!G2:G40,'גאנט תזרים שנתי'!I16:I420)`;
+  const dates = `VSTACK('תזרים'!A2:A,'גאנט תזרים שנתי'!A16:A)`;
+  const balances = `VSTACK('תזרים'!G2:G,'גאנט תזרים שנתי'!I16:I)`;
 
-  sheet.getRange('Z19').setFormula(`=LET(d,${dates},b,${balances},MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))))`);
-  sheet.getRange('Z20').setFormula(`=LET(d,${dates},b,${balances},m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),TEXTJOIN(", ",TRUE,TEXT(FILTER(d,d>=TODAY(),d<TODAY()+30,ROUND(b,2)=ROUND(m,2)),"dd/MM/yyyy")))`);
-  sheet.getRange('Z21').setFormula(`=LET(d,${dates},b,${balances},m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),z,FILTER(d,d>=TODAY(),d<TODAY()+30,b<=m+${lowZoneThreshold}),IF(ROWS(z)=1,TEXT(INDEX(z,1),"dd/MM/yyyy"),TEXT(MIN(z),"dd/MM")&"–"&TEXT(MAX(z),"dd/MM/yyyy")))`);
-  sheet.getRange('Z22').setFormula(`=LET(d,${dates},b,${balances},m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),ROWS(FILTER(d,d>=TODAY(),d<TODAY()+30,b<=m+${lowZoneThreshold})))`);
+  // Z19 is an alias of the canonical reactive Z4 (written by writeDashboardCoreKpisV510_).
+  sheet.getRange('Z20').setFormula(`=IF(ISNUMBER($Z$4),LET(d,${dates},b,${balances},m,$Z$4,TEXTJOIN(", ",TRUE,TEXT(FILTER(d,d>=TODAY(),d<TODAY()+30,ROUND(b,2)=ROUND(m,2)),"dd/MM/yyyy"))),"לא זמין")`);
+  sheet.getRange('Z21').setFormula(`=IF(ISNUMBER($Z$4),LET(d,${dates},b,${balances},m,$Z$4,z,FILTER(d,d>=TODAY(),d<TODAY()+30,b<=m+${lowZoneThreshold}),IF(ROWS(z)=1,TEXT(INDEX(z,1),"dd/MM/yyyy"),TEXT(MIN(z),"dd/MM")&"–"&TEXT(MAX(z),"dd/MM/yyyy"))),"לא זמין")`);
+  sheet.getRange('Z22').setFormula(`=IF(ISNUMBER($Z$4),LET(d,${dates},b,${balances},m,$Z$4,ROWS(FILTER(d,d>=TODAY(),d<TODAY()+30,b<=m+${lowZoneThreshold}))),"לא זמין")`);
   sheet.getRange('Z23').setFormula(interestFormulaV510_(dates, balances, frame, rateLow, rateOver, false, lowZoneThreshold));
   sheet.getRange('Z24').setFormula(interestFormulaV510_(dates, balances, frame, rateHigh, rateOver, false, lowZoneThreshold));
   sheet.getRange('Z25').setFormula(interestFormulaV510_(dates, balances, frame, rateLow, rateOver, true, lowZoneThreshold));
   sheet.getRange('Z26').setFormula(interestFormulaV510_(dates, balances, frame, rateHigh, rateOver, true, lowZoneThreshold));
-  sheet.getRange('Z27').setFormula(`=LET(d,${dates},b,${balances},COUNTIF(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b)),"<0"))`);
+  sheet.getRange('Z27').setFormula(`=IF(ISNUMBER($Z$4),LET(d,${dates},b,${balances},COUNTIF(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b)),"<0")),"לא זמין")`);
 
   sheet.getRange('Z2:Z4').setNumberFormat('#,##0.00 ₪');
   sheet.getRange('Z5').setNumberFormat('0.0');
@@ -207,9 +207,9 @@ function buildDashboardV56HelperData_(sheet) {
 
 function interestFormulaV510_(dates, balances, frame, normalRate, overRate, lowZoneOnly, lowZoneThreshold) {
   const filterExpr = lowZoneOnly
-    ? `LET(m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),FILTER(b,d>=TODAY(),d<TODAY()+30,b<=m+${lowZoneThreshold},ISNUMBER(b)))`
+    ? `LET(m,$Z$4,FILTER(b,d>=TODAY(),d<TODAY()+30,b<=m+${lowZoneThreshold},ISNUMBER(b)))`
     : `FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))`;
-  return `=LET(d,${dates},b,${balances},f,${filterExpr},debt,ARRAYFORMULA(IF(f<0,-f,0)),frm,${frame},r,${normalRate},ro,${overRate},SUM(ARRAYFORMULA(IF(debt<=frm,debt,frm)*r/365+IF(debt>frm,debt-frm,0)*ro/365)))`;
+  return `=IF(ISNUMBER($Z$4),LET(d,${dates},b,${balances},f,${filterExpr},debt,ARRAYFORMULA(IF(f<0,-f,0)),frm,${frame},r,${normalRate},ro,${overRate},SUM(ARRAYFORMULA(IF(debt<=frm,debt,frm)*r/365+IF(debt>frm,debt-frm,0)*ro/365))),"לא זמין")`;
 }
 
 function writeDashboardCoreKpisV510_(sheet, snapshot) {
@@ -217,8 +217,8 @@ function writeDashboardCoreKpisV510_(sheet, snapshot) {
   const credit = snapshot.credit || {};
   const safety = snapshot.safetyBuffer || {};
   sheet.getRange('Z2').setValue(snapshot.currentBalance);
-  sheet.getRange('Z3').setValue(snapshot.monthEnd);
-  sheet.getRange('Z4').setValue(snapshot.low30).setNote('מקור: Core getFinancialSnapshotV510_ | תאריך שפל: ' + snapshot.low30Date);
+  const forecastFormulas = forecastViewFormulasV510_();
+  Object.keys(forecastFormulas).forEach(function(cell){sheet.getRange(cell).setFormula(forecastFormulas[cell]).setNote('מקור: תחזית קנונית של Core — מתעדכן עם גיליונות המקור');});
   sheet.getRange('Z5').setValue(credit.aggregateUtilizationPct);
   sheet.getRange('Z6').setValue(safety.target);
   sheet.getRange('Z7').setValue(safety.current);
@@ -230,7 +230,7 @@ function writeDashboardCoreKpisV510_(sheet, snapshot) {
   sheet.getRange('Z13').setValue(credit.maxCardName || 'לא זמין');
   sheet.getRange('Z14').setValue(credit.targetUtilizationPct);
   sheet.getRange('Z15').setValue(snapshot.checkingFrame);
-  sheet.getRange('Z16').setValue(snapshot.remainingFrameAtLow);
+
 }
 
 function refreshDashboardForecastKpiV56(optionalSheet, optionalSnapshot) {
@@ -238,11 +238,11 @@ function refreshDashboardForecastKpiV56(optionalSheet, optionalSnapshot) {
   const sheet = optionalSheet || getDashboardV56Sheet_();
   if (typeof getFinancialSnapshotV510_ !== 'function') throw new Error('Core V5.10.1 אינו מותקן.');
   const s = optionalSnapshot || getFinancialSnapshotV510_();
+  writeDashboardCoreKpisV510_(sheet, s);
   if (s.coveredDays !== 30 || !isFinite(s.low30)) {
-    sheet.getRange('Z4').setValue('לא זמין').setNote('תחזית 30 יום אינה מלאה.');
+    SpreadsheetApp.flush();
     return {covered:s.coveredDays, minimum:NaN, minimumDate:''};
   }
-  writeDashboardCoreKpisV510_(sheet, s);
   SpreadsheetApp.flush();
   return {covered:s.coveredDays, minimum:s.low30, minimumDate:s.low30Date};
 }
@@ -260,12 +260,12 @@ function buildDashboardV56Layout_(sheet) {
 
   buildSectionHeaderV56_(sheet,'A10:H10','מה זה אומר');
   mergeAndSetV56_(sheet,'A11:H14','');
-  sheet.getRange('A11').setFormula(`=IF($Z$3<0,"אם לא נעשה שינוי, סוף החודש צפוי להיות במינוס של "&TEXT(ABS($Z$3),"#,##0 ₪")&". נקודת השפל הצפויה ב־30 יום היא "&TEXT($Z$4,"#,##0 ₪")&".",IF($Z$9<0,"התקציב החודשי עדיין שלילי ב־"&TEXT(ABS($Z$9),"#,##0 ₪")&" לחודש.","התזרים החודשי מאוזן או חיובי. אפשר לעבור בהדרגה לבניית כרית ביטחון וחיסכון."))`);
+  sheet.getRange('A11').setFormula(`=IF(OR(NOT(ISNUMBER($Z$3)),NOT(ISNUMBER($Z$4))),"התחזית אינה מלאה — נדרש אימות",IF($Z$3<0,"אם לא נעשה שינוי, סוף החודש צפוי להיות במינוס של "&TEXT(ABS($Z$3),"#,##0 ₪")&". נקודת השפל הצפויה ב־30 יום היא "&TEXT($Z$4,"#,##0 ₪")&".",IF($Z$9<0,"התקציב החודשי עדיין שלילי ב־"&TEXT(ABS($Z$9),"#,##0 ₪")&" לחודש.","התזרים החודשי מאוזן או חיובי. אפשר לעבור בהדרגה לבניית כרית ביטחון וחיסכון.")))`);
   styleTextPanelV56_(sheet.getRange('A11:H14'));
 
   buildSectionHeaderV56_(sheet,'I10:P10','המלצה מרכזית');
   mergeAndSetV56_(sheet,'I11:P14','');
-  sheet.getRange('I11').setFormula(`=IF($Z$3<0,"המטרה הראשונה היא לצמצם את הפער עד סוף החודש בלי להגדיל אשראי חדש. בדקו הוצאות משתנות, תשלומים שניתן לדחות וחיובים שניתן להזיז למועד בטוח יותר.",IF($Z$9<0,"המטרה הבאה היא לסגור גירעון חודשי של "&TEXT(ABS($Z$9),"#,##0 ₪")&" לחודש.",IF($Z$7<$Z$6,"התזרים יציב. עכשיו בונים כרית ביטחון. חסרים "&TEXT($Z$8,"#,##0 ₪")&" ליעד.","המצב יציב יחסית. אפשר להתקדם לחיסכון והשקעות בהתאם לסדר העדיפויות.")))`);
+  sheet.getRange('I11').setFormula(`=IF(OR(NOT(ISNUMBER($Z$3)),NOT(ISNUMBER($Z$4))),"התחזית אינה מלאה — נדרש אימות",IF($Z$3<0,"המטרה הראשונה היא לצמצם את הפער עד סוף החודש בלי להגדיל אשראי חדש. בדקו הוצאות משתנות, תשלומים שניתן לדחות וחיובים שניתן להזיז למועד בטוח יותר.",IF($Z$9<0,"המטרה הבאה היא לסגור גירעון חודשי של "&TEXT(ABS($Z$9),"#,##0 ₪")&" לחודש.",IF($Z$7<$Z$6,"התזרים יציב. עכשיו בונים כרית ביטחון. חסרים "&TEXT($Z$8,"#,##0 ₪")&" ליעד.","המצב יציב יחסית. אפשר להתקדם לחיסכון והשקעות בהתאם לסדר העדיפויות."))))`);
   styleTextPanelV56_(sheet.getRange('I11:P14'));
   sheet.getRange('I11:P14').setBackground('#FFF7E6');
 
