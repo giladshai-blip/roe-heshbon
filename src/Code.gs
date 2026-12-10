@@ -448,7 +448,7 @@ function syncRecoveryStore_(){return PropertiesService.getScriptProperties();}
 function readSyncRecovery_(){
  const raw=syncRecoveryStore_().getProperty('RISEUP_SYNC_RECOVERY_V1');if(!raw)return null;
  let j;try{j=JSON.parse(raw);}catch(e){throw Error('SYNC_RECOVERY_INVALID_JOURNAL');}
- if(!j||j.version!==1||j.target!==V56.SPREADSHEET_ID||!['regular','history'].includes(j.mode)||typeof j.digest!=='string'||!['WRITING','COMMITTING'].includes(j.phase)||!Number.isFinite(j.startedAt)||!(j.previousRefresh===null||Number.isFinite(j.previousRefresh))||!(j.proposedRefresh===null||Number.isFinite(j.proposedRefresh)))throw Error('SYNC_RECOVERY_INVALID_JOURNAL');
+ if(!j||j.version!==1||j.target!==V56.SPREADSHEET_ID||!['regular','history'].includes(j.mode)||typeof j.digest!=='string'||typeof j.month!=='string'||!['WRITING','COMMITTING'].includes(j.phase)||!Number.isFinite(j.startedAt)||!(j.previousRefresh===null||Number.isFinite(j.previousRefresh))||!(j.proposedRefresh===null||Number.isFinite(j.proposedRefresh)))throw Error('SYNC_RECOVERY_INVALID_JOURNAL');
  return j;
 }
 function saveSyncRecovery_(j){syncRecoveryStore_().setProperty('RISEUP_SYNC_RECOVERY_V1',JSON.stringify(j));}
@@ -469,20 +469,20 @@ function restorePendingRefresh_(j){
 function preflightSyncRecovery_(mode,snapshot){
  const j=readSyncRecovery_();if(!j)return null;
  restorePendingRefresh_(j);if(j.mode!==mode)throw Error('SYNC_RECOVERY_MODE_CONFLICT');
- if(j.digest!==syncRecoveryDigest_(snapshot))throw Error('SYNC_RECOVERY_FORMULA_DRIFT');return j;
+ if(j.digest!==syncRecoveryDigest_(snapshot))throw Error('SYNC_RECOVERY_FORMULA_DRIFT');
+ if(j.month!==formatMonth_(new Date()))throw Error('SYNC_RECOVERY_MONTH_CHANGED');return j;
 }
 function beginSyncRecovery_(mode,snapshot){
- const j={version:1,target:V56.SPREADSHEET_ID,mode:mode,digest:syncRecoveryDigest_(snapshot),phase:'WRITING',startedAt:Date.now(),previousRefresh:mode==='regular'?syncRefreshMillis_(syncRefreshCell_()):null,proposedRefresh:null};
+ const j={version:1,target:V56.SPREADSHEET_ID,mode:mode,month:formatMonth_(new Date()),digest:syncRecoveryDigest_(snapshot),phase:'WRITING',startedAt:Date.now(),previousRefresh:mode==='regular'?syncRefreshMillis_(syncRefreshCell_()):null,proposedRefresh:null};
  saveSyncRecovery_(j);return j;
 }
 function publishSyncRefresh_(j){
  const cell=syncRefreshCell_();if(syncRefreshMillis_(cell)!==j.previousRefresh)throw Error('SYNC_RECOVERY_REFRESH_CONFLICT');
- j.phase='COMMITTING';j.proposedRefresh=Date.now();saveSyncRecovery_(j);
+ j.phase='COMMITTING';j.proposedRefresh=Math.floor(Date.now()/1000)*1000;saveSyncRecovery_(j);
  cell.setValue(new Date(j.proposedRefresh));SpreadsheetApp.flush();if(syncRefreshMillis_(cell)!==j.proposedRefresh)throw Error('SYNC_RECOVERY_REFRESH_WRITE_FAILED');
 }
 function handleSyncRecoveryFailure_(j){
- if(!j)return 'NO_WRITE_STARTED';
- try{restorePendingRefresh_(j);return 'RECOVERY_PENDING';}catch(e){return 'RECOVERY_MANUAL_REQUIRED';}
+ try{if(!j){const pending=readSyncRecovery_();return pending?'RECOVERY_MANUAL_REQUIRED':'NO_WRITE_STARTED';}restorePendingRefresh_(j);return 'RECOVERY_PENDING';}catch(e){return 'RECOVERY_MANUAL_REQUIRED';}
 }
 function getSyncRecoveryStatusV5(){
  const j=readSyncRecovery_();return j?{pending:true,mode:j.mode,phase:j.phase,startedAt:new Date(j.startedAt),formulaMatches:j.digest===syncRecoveryDigest_(captureSyncFormulaGuard_())}:{pending:false};
