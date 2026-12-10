@@ -29,12 +29,12 @@ const DASHBOARD_V56 = {
   HELPER_END_COL: 26
 };
 
-function installDashboardV5100() { return installDashboardV56(); }
-function refreshDashboardV5100() { return installDashboardV56(); }
-function installDashboardV510() { return installDashboardV56(); }
-function refreshDashboardV510() { return installDashboardV56(); }
+function installDashboardV5100() {assertDashboardDisabled_(); return installDashboardV56(); }
+function refreshDashboardV5100() {assertDashboardDisabled_(); return installDashboardV56(); }
+function installDashboardV510() {assertDashboardDisabled_(); return installDashboardV56(); }
+function refreshDashboardV510() {assertDashboardDisabled_(); return installDashboardV56(); }
 
-function installDashboardV56() {
+function installDashboardV56() {assertDashboardDisabled_();
   activateDashboardV510CoreVersion_();
   const ss = SpreadsheetApp.openById(DASHBOARD_V56.SPREADSHEET_ID);
   const sheet = getDashboardV56Sheet_();
@@ -86,9 +86,9 @@ function installDashboardV56() {
   };
 }
 
-function refreshDashboardV56() { return installDashboardV56(); }
+function refreshDashboardV56() {assertDashboardDisabled_(); return installDashboardV56(); }
 
-function clearDashboardV56() {
+function clearDashboardV56() {assertDashboardDisabled_();
   const ss = SpreadsheetApp.openById(DASHBOARD_V56.SPREADSHEET_ID);
   const sheet = getDashboardV56Sheet_();
   sheet.getCharts().forEach(function(chart){ sheet.removeChart(chart); });
@@ -100,20 +100,20 @@ function clearDashboardV56() {
   ss.toast('לוח המחוונים נוקה', 'רואה חשבון', 5);
 }
 
-function installDashboardV55() { return installDashboardV56(); }
-function refreshDashboardV55() { return refreshDashboardV56(); }
-function clearDashboardV55() { return clearDashboardV56(); }
-function installCleanDashboardV54() { return installDashboardV56(); }
-function refreshCleanDashboardV54() { return refreshDashboardV56(); }
-function clearCleanDashboardV54() { return clearDashboardV56(); }
+function installDashboardV55() {assertDashboardDisabled_(); return installDashboardV56(); }
+function refreshDashboardV55() {assertDashboardDisabled_(); return refreshDashboardV56(); }
+function clearDashboardV55() {assertDashboardDisabled_(); return clearDashboardV56(); }
+function installCleanDashboardV54() {assertDashboardDisabled_(); return installDashboardV56(); }
+function refreshCleanDashboardV54() {assertDashboardDisabled_(); return refreshDashboardV56(); }
+function clearCleanDashboardV54() {assertDashboardDisabled_(); return clearDashboardV56(); }
 
-function activateDashboardV510CoreVersion_() {
+function activateDashboardV510CoreVersion_() {assertDashboardDisabled_();
   try {
     if (typeof V56 !== 'undefined' && V56) V56.DASHBOARD_VERSION = DASHBOARD_V56.VERSION;
   } catch (e) {}
 }
 
-function ensureDashboardRiskConfigV510_() {
+function ensureDashboardRiskConfigV510_() {assertDashboardDisabled_();
   if (typeof getConfigParam_ !== 'function' || typeof setConfigParam_ !== 'function') {
     throw new Error('Core V5.10.1 חסר: פונקציות הגדרות אינן זמינות.');
   }
@@ -131,7 +131,7 @@ function ensureDashboardRiskConfigV510_() {
   });
 }
 
-function buildDashboardV56HelperData_(sheet) {
+function buildDashboardV56HelperData_(sheet) {assertDashboardDisabled_();
   const helper = [
     ['מדד','ערך'],
     ['יתרת עו״ש מחושבת',''],
@@ -212,7 +212,7 @@ function interestFormulaV510_(dates, balances, frame, normalRate, overRate, lowZ
   return `=LET(d,${dates},b,${balances},f,${filterExpr},debt,ARRAYFORMULA(IF(f<0,-f,0)),frm,${frame},r,${normalRate},ro,${overRate},SUM(ARRAYFORMULA(IF(debt<=frm,debt,frm)*r/365+IF(debt>frm,debt-frm,0)*ro/365)))`;
 }
 
-function writeDashboardCoreKpisV510_(sheet, snapshot) {
+function writeDashboardCoreKpisV510_(sheet, snapshot) {assertDashboardDisabled_();
   const budget = snapshot.budget || {};
   const credit = snapshot.credit || {};
   const safety = snapshot.safetyBuffer || {};
@@ -233,7 +233,7 @@ function writeDashboardCoreKpisV510_(sheet, snapshot) {
   sheet.getRange('Z16').setValue(snapshot.remainingFrameAtLow);
 }
 
-function refreshDashboardForecastKpiV56(optionalSheet, optionalSnapshot) {
+function refreshDashboardForecastKpiV56(optionalSheet, optionalSnapshot) {assertDashboardDisabled_();
   activateDashboardV510CoreVersion_();
   const sheet = optionalSheet || getDashboardV56Sheet_();
   if (typeof getFinancialSnapshotV510_ !== 'function') throw new Error('Core V5.10.1 אינו מותקן.');
@@ -247,7 +247,7 @@ function refreshDashboardForecastKpiV56(optionalSheet, optionalSnapshot) {
   return {covered:s.coveredDays, minimum:s.low30, minimumDate:s.low30Date};
 }
 
-function buildDashboardV56Layout_(sheet) {
+function buildDashboardV56Layout_(sheet) {assertDashboardDisabled_();
   mergeAndSetV56_(sheet,'A1:P2','המצב הכספי שלנו');
   sheet.getRange('A1:P2').setBackground('#16324F').setFontColor('#FFFFFF').setFontSize(22).setFontWeight('bold').setHorizontalAlignment('center').setVerticalAlignment('middle');
   mergeAndSetV56_(sheet,'A3:P3','תמונה פשוטה וברורה של המצב — יתרת העו״ש מחושבת מעוגן מאומת ועסקאות מסונכרנות, לא יתרה חיה מהבנק');
@@ -309,7 +309,7 @@ function buildDashboardV56Layout_(sheet) {
   buildRiskPanelV510_(sheet);
 }
 
-function buildRiskPanelV510_(sheet) {
+function buildRiskPanelV510_(sheet) {assertDashboardDisabled_();
   buildSectionHeaderV56_(sheet,'A35:P35','שפל וריבית — 30 יום');
 
   buildRiskMetricV510_(sheet,'A36:D36','A37:D37','A38:D38','נקודת השפל','=TEXT($Z$19,"#,##0 ₪")','=$Z$20');
@@ -322,7 +322,7 @@ function buildRiskPanelV510_(sheet) {
   sheet.getRange('A39:P39').setBackground('#F2F5F8').setFontColor('#536273').setFontSize(9).setFontStyle('italic').setWrap(true).setHorizontalAlignment('center').setVerticalAlignment('middle');
 }
 
-function buildRiskMetricV510_(sheet, labelRange, valueRange, subRange, label, valueFormula, subFormula) {
+function buildRiskMetricV510_(sheet, labelRange, valueRange, subRange, label, valueFormula, subFormula) {assertDashboardDisabled_();
   mergeAndSetV56_(sheet,labelRange,label);
   mergeAndSetV56_(sheet,valueRange,'');
   mergeAndSetV56_(sheet,subRange,'');
@@ -335,7 +335,7 @@ function buildRiskMetricV510_(sheet, labelRange, valueRange, subRange, label, va
   sheet.getRange(subRange).setFontSize(10).setFontColor('#5B6B7A').setHorizontalAlignment('center').setVerticalAlignment('middle').setWrap(true);
 }
 
-function configureDashboardV56Grid_(sheet) {
+function configureDashboardV56Grid_(sheet) {assertDashboardDisabled_();
   for (let c=1;c<=16;c++) sheet.setColumnWidth(c,78);
   for (let r=1;r<=40;r++) sheet.setRowHeight(r,30);
   sheet.setRowHeight(1,34);
@@ -351,7 +351,7 @@ function configureDashboardV56Grid_(sheet) {
   sheet.setRowHeight(39,42);
 }
 
-function buildMetricCardV56_(sheet,rangeA1,label,formula,numberFormat) {
+function buildMetricCardV56_(sheet,rangeA1,label,formula,numberFormat) {assertDashboardDisabled_();
   const range=sheet.getRange(rangeA1), row=range.getRow(), col=range.getColumn(), cols=range.getNumColumns();
   sheet.getRange(row,col,1,cols).merge();
   sheet.getRange(row+1,col,range.getNumRows()-1,cols).merge();
@@ -360,12 +360,12 @@ function buildMetricCardV56_(sheet,rangeA1,label,formula,numberFormat) {
   range.setBackground('#FFFFFF').setBorder(true,true,true,true,false,false,'#D7E0E8',SpreadsheetApp.BorderStyle.SOLID_MEDIUM);
 }
 
-function buildSectionHeaderV56_(sheet,rangeA1,text) {
+function buildSectionHeaderV56_(sheet,rangeA1,text) {assertDashboardDisabled_();
   mergeAndSetV56_(sheet,rangeA1,text);
   sheet.getRange(rangeA1).setBackground('#DCEAF7').setFontColor('#16324F').setFontSize(12).setFontWeight('bold').setHorizontalAlignment('right').setVerticalAlignment('middle');
 }
 
-function buildTaskRowV56_(sheet,row,number,priorityFormula,taskFormula) {
+function buildTaskRowV56_(sheet,row,number,priorityFormula,taskFormula) {assertDashboardDisabled_();
   sheet.getRange(row,1,1,2).merge();
   sheet.getRange(row,3,1,3).merge();
   sheet.getRange(row,6,1,11).merge();
@@ -375,18 +375,18 @@ function buildTaskRowV56_(sheet,row,number,priorityFormula,taskFormula) {
   sheet.getRange(row,1,1,16).setBackground('#FFFFFF').setVerticalAlignment('middle').setBorder(false,false,true,false,false,false,'#E3E8ED',SpreadsheetApp.BorderStyle.SOLID);
 }
 
-function styleTextPanelV56_(range) {
+function styleTextPanelV56_(range) {assertDashboardDisabled_();
   range.setBackground('#FFFFFF').setFontColor('#2B3A48').setFontSize(11).setWrap(true).setHorizontalAlignment('right').setVerticalAlignment('middle').setBorder(true,true,true,true,false,false,'#D7E0E8',SpreadsheetApp.BorderStyle.SOLID);
 }
 
-function styleMiniMetricV56_(range) {
+function styleMiniMetricV56_(range) {assertDashboardDisabled_();
   range.setBackground('#FFFFFF').setFontColor('#2B3A48').setHorizontalAlignment('center').setVerticalAlignment('middle').setBorder(true,true,true,true,false,false,'#D7E0E8',SpreadsheetApp.BorderStyle.SOLID);
   const sh=range.getSheet(), row=range.getRow(), col=range.getColumn(), rows=range.getNumRows(), cols=range.getNumColumns();
   sh.getRange(row,col,1,cols).setFontWeight('bold').setFontColor('#5B6B7A');
   sh.getRange(row+1,col,Math.max(1,rows-1),cols).setFontSize(14).setFontWeight('bold').setFontColor('#16324F').setWrap(true);
 }
 
-function applyDashboardV56ConditionalFormatting_(sheet) {
+function applyDashboardV56ConditionalFormatting_(sheet) {assertDashboardDisabled_();
   const rules=[];
   addCardRulesV56_(rules,sheet,'A5:D8','$Z$2');
   addCardRulesV56_(rules,sheet,'E5:H8','$Z$3');
@@ -401,7 +401,7 @@ function applyDashboardV56ConditionalFormatting_(sheet) {
   sheet.setConditionalFormatRules(rules);
 }
 
-function addCardRulesV56_(rules,sheet,rangeA1,helperRef) {
+function addCardRulesV56_(rules,sheet,rangeA1,helperRef) {assertDashboardDisabled_();
   const range=sheet.getRange(rangeA1);
   rules.push(
     SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied('=AND(ISNUMBER('+helperRef+'),'+helperRef+'<0)').setBackground('#FDECEC').setRanges([range]).build(),
@@ -410,32 +410,32 @@ function addCardRulesV56_(rules,sheet,rangeA1,helperRef) {
   );
 }
 
-function mergeAndSetV56_(sheet,rangeA1,value) {
+function mergeAndSetV56_(sheet,rangeA1,value) {assertDashboardDisabled_();
   const range=sheet.getRange(rangeA1);
   range.merge();
   range.getCell(1,1).setValue(value);
   return range;
 }
 
-function unmergeDashboardV56_(sheet) {
+function unmergeDashboardV56_(sheet) {assertDashboardDisabled_();
   const whole=sheet.getRange(1,1,sheet.getMaxRows(),sheet.getMaxColumns());
   whole.getMergedRanges().forEach(function(range){ range.breakApart(); });
 }
 
-function ensureDashboardV56Grid_(sheet) {
+function ensureDashboardV56Grid_(sheet) {assertDashboardDisabled_();
   const requiredColumns=26, requiredRows=40;
   if(sheet.getMaxColumns()<requiredColumns) sheet.insertColumnsAfter(sheet.getMaxColumns(),requiredColumns-sheet.getMaxColumns());
   if(sheet.getMaxRows()<requiredRows) sheet.insertRowsAfter(sheet.getMaxRows(),requiredRows-sheet.getMaxRows());
 }
 
-function getDashboardV56Sheet_() {
+function getDashboardV56Sheet_() {assertDashboardDisabled_();
   const ss=SpreadsheetApp.openById(DASHBOARD_V56.SPREADSHEET_ID);
   const sheet=ss.getSheetByName(DASHBOARD_V56.DASHBOARD_SHEET_NAME);
   if(!sheet) throw new Error('לא נמצא גיליון בשם "'+DASHBOARD_V56.DASHBOARD_SHEET_NAME+'".');
   return sheet;
 }
 
-function guardDashboardV561_(sheet) {
+function guardDashboardV561_(sheet) {assertDashboardDisabled_();
   sheet.getRange('A3').setValue('יתרת העו״ש היא אומדן מעוגן מאומת. התחזיות תלויות בתאריכים ובהנחות שבמערכת.');
   const essential='AND(ISNUMBER($Z$2),ISNUMBER($Z$3),ISNUMBER($Z$4),ISNUMBER($Z$6),ISNUMBER($Z$7),ISNUMBER($Z$8),ISNUMBER($Z$9))';
   ['A11','I11','F17','F18'].forEach(function(cell){
@@ -454,7 +454,7 @@ function guardDashboardV561_(sheet) {
   });
 }
 
-function runDashboardSelfTestV5100() {
+function runDashboardSelfTestV5100() {assertDashboardDisabled_();
   activateDashboardV510CoreVersion_();
   const sheet = getDashboardV56Sheet_();
   const checks = [
@@ -472,3 +472,6 @@ function runDashboardSelfTestV5100() {
   SpreadsheetApp.getUi().alert('Dashboard '+DASHBOARD_V56.VERSION, summary, SpreadsheetApp.getUi().ButtonSet.OK);
   return {ok: failed.length===0, checks: checks, summary: summary};
 }
+
+// Retired optional component: retain source and identifiers for rollback only.
+function assertDashboardDisabled_(){throw new Error('רכיב הדשבורד הושבת במועמד; אין לבצע התקנה או רענון');}
