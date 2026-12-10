@@ -128,3 +128,6 @@
 
 ## Workspace routing guard
 Skill triggers are hints, not blanket loads. Formula-only requests do not load Apps Script unless script involvement is verified. Missing documents follow Kernel recovery only when required for the current task; greeting-only loads zero engineering skills. Do not claim new permissions or deploy access from a Skill. If a live integration cannot be tested, report it explicitly.
+
+## GitHub read plan
+Use repository-performance for read latency, repository-maintenance for hygiene, CI-quality for workflow checks; release engineering remains owner of promotion. Reuse verified same-ref reads in conversation; invalidate after writes, branch change or suspected drift. Pin ref before mutation and verify readback. Do not load historical files by default or scan the whole tree for a known path. Report actual API calls separately from orchestration calls.

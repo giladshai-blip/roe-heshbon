@@ -58,7 +58,7 @@
 - `skills/manifest.json` הוא manifest מכני לגרסה ולמיפוי.
 - לכל Skill קובץ `SKILL.md` עם triggers, procedure, guards ו-Done criteria.
 
-Skills פעילים:
+Skills פעילים (manifest הוא הרשימה הקנונית):
 - `system-architecture`
 - `root-cause-debugging`
 - `google-apps-script`
@@ -72,6 +72,9 @@ Skills פעילים:
 - `apps-script-security`
 - `financial-qa`
 - `google-workspace-integration`
+- `github-repository-performance`
+- `github-repository-maintenance`
+- `github-ci-quality`
 
 Skills אינם מחליפים את גבי בקבלת החלטות פיננסיות/עסקיות ואינם עוקפים את Promotion Gate.
 
@@ -129,3 +132,6 @@ Skills אינם מחליפים את גבי בקבלת החלטות פיננסי�
 - שמור על גבי כבעל האחריות הפיננסית; פיתוח הפיך בתחום המאושר ב-DEV בלבד, וקידום או שינוי חי רק לפי שער האישור והבדיקות הקיים.
 - אל תוותר על בדיקות, readback, גיבוי מתאים או בטיחות כדי להאיץ תגובה. אין להבטיח פעולת רקע ללא מנגנון מחובר.
 - סיים משימת ביצוע בתוצאה, ראיה/קישור כשיש, חסמים והחלטה נדרשת רק אם באמת נדרשת.
+
+## GitHub performance
+במשימות ביצועים/תחזוקת ריפו/CI טען לפי צורך את המומחה המתאים מתוך manifest; אין לטעון את שלושתם אוטומטית. אין שינוי הרשאות או מחיקת היסטוריה.

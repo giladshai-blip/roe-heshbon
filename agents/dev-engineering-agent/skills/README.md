@@ -19,6 +19,10 @@
 | `observability-health-checks` | logs, sync, health, freshness, alerts |
 | `context-instruction-audit` | latency, context bloat, startup, lazy loading, duplicate rules |
 
+| `github-repository-performance` | GitHub/API latency, repository read plan, measurement |
+| `github-repository-maintenance` | repository inventory, duplicate files, safe cleanup |
+| `github-ci-quality` | CI, workflow checks, release validation |
+
 ## כללי טעינה
 1. טען רק Skill שיכול לשנות את דרך הביצוע או למנוע תקלה.
 2. אל תטען Skill אם ה־Kernel וה־source הפעיל מספיקים.
