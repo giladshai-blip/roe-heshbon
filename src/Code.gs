@@ -482,7 +482,8 @@ function publishSyncRefresh_(j){
  cell.setValue(new Date(j.proposedRefresh));SpreadsheetApp.flush();if(syncRefreshMillis_(cell)!==j.proposedRefresh)throw Error('SYNC_RECOVERY_REFRESH_WRITE_FAILED');
 }
 function handleSyncRecoveryFailure_(j){
- try{if(!j){const pending=readSyncRecovery_();return pending||readSyncQaState_()!=='READY'?'RECOVERY_MANUAL_REQUIRED':'NO_WRITE_STARTED';}setSyncQaState_('PENDING');saveSyncRecovery_(j);restorePendingRefresh_(j);return 'RECOVERY_PENDING';}catch(e){return 'RECOVERY_MANUAL_REQUIRED';}
+ if(!j){try{return readSyncRecovery_()||readSyncQaState_()!=='READY'?'RECOVERY_MANUAL_REQUIRED':'NO_WRITE_STARTED';}catch(e){return 'RECOVERY_MANUAL_REQUIRED';}}
+ let failed=false;try{setSyncQaState_('PENDING');}catch(e){failed=true;}try{saveSyncRecovery_(j);}catch(e){failed=true;}try{restorePendingRefresh_(j);}catch(e){failed=true;}return failed?'RECOVERY_MANUAL_REQUIRED':'RECOVERY_PENDING';
 }
 function getSyncRecoveryStatusV5(){
  const j=readSyncRecovery_();return j?{pending:true,mode:j.mode,phase:j.phase,startedAt:new Date(j.startedAt),formulaMatches:j.digest===syncRecoveryDigest_(captureSyncFormulaGuard_())}:{pending:false};
