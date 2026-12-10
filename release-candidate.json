@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "kind": "scoped-script-release-candidate",
-  "status": "locked-pending-promotion-and-native-acceptance",
+  "status": "locked-awaiting-native-acceptance-and-explicit-promotion",
   "branch": "release/rolling-runtime-candidate-20261210",
   "approved": false,
   "productionInstalled": false,
@@ -10,25 +10,44 @@
   "developmentSource": "dev-3.0.1",
   "legacyBuildId": "V5.10.1",
   "runtimeProfile": "rolling-qa59-core-candidate",
-  "candidateVersion": null,
+  "candidateVersion": "dev-3.1.0",
   "versionResolution": {
-    "state": "pending-integrated-version-resolution",
-    "reason": "Scoped candidate derived from approved main, not full dev release. Main/dev divergence 149 ahead / 12 behind at inspection; do not label this as full dev-3.0.1 promotion. Retain canonical active release.json unchanged until explicit release resolution and promotion."
+    "state": "proposed-scoped-minor-candidate-not-active",
+    "reason": "New compatible rolling runtime and diagnostics capability advances the existing dev-3.0.1 lineage by one minor. Candidate is based on main; this is a proposed identifier, not a promotion of the entire dev branch. Active releases remain unchanged. Component and canonical release metadata must be updated together in a separately approved promotion patch.",
+    "approvedBase": "core-1.10.0",
+    "developmentSource": "dev-3.0.1",
+    "plannedComponentVersions": {
+      "appsScriptCore": "core-3.1.0",
+      "dashboard": "core-3.1.0",
+      "familyCfoAgent": "core-3.1.0",
+      "devEngineeringAgent": "core-3.1.0",
+      "cashflowLiquidityAgent": "core-3.1.0",
+      "financialPlanningAgent": "core-3.1.0",
+      "householdControllerAgent": "core-3.1.0",
+      "incomeTaxAgent": "core-3.1.0",
+      "protectionRetirementAgent": "core-3.1.0",
+      "conversationRouter": "core-3.1.0"
+    },
+    "retiredComponent": "dashboard (source retained solely for rollback; do not install or run)"
   },
   "scope": [
     "src/Code.gs",
+    "src/Dashboard.gs",
     "src/RollingRuntimeTests.gs"
   ],
   "source": {
     "devCodeCommit": "13d2f6b9708661b1e2b4da54e00af271ba218e8b",
     "devTestsCommit": "de44427049ca71b3ab909c45524470e397b0a9b7",
-    "candidateCodeBlob": "8b71cb648df0c1a709e0b80f85db9ef85ab6ce50",
-    "candidateTestsBlob": "406d94a708aec6f7132eff28201030ec07be20de"
+    "candidateCodeBlob": "4badbc97efaf6976738ceb68e5d9339092695b74",
+    "candidateTestsBlob": "8cb085492e5c86318c3853e01e101218eb7a4a0d",
+    "candidateDashboardBlob": "331b014e82b6bd9bad61e44ac03911db20503a69"
   },
   "validation": {
     "pureTests": {
-      "pass": 16,
-      "fail": 0
+      "pass": 18,
+      "fail": 0,
+      "coreMutatingEntrypointsBlocked": 25,
+      "dashboardEntrypointsDisabled": 35
     },
     "coreReadOnlySnapshot": {
       "centralChecks": 59,
@@ -55,19 +74,40 @@
     "nativeProductionSync": "not-run"
   },
   "promotionGate": [
-    "Resolve numeric release version and all active component metadata on the scoped release; do not merge unrelated DEV changes.",
-    "Review exact bound Apps Script project and confirm rollback backup of installed code.",
-    "Run native read-only acceptance for final candidate in approved environment.",
-    "Obtain explicit approval to promote and separately activate CORE writes.",
-    "Retest final activation patch, preserving target guards and version metadata.",
-    "After approved installation, verify real sync, log, formula integrity and central gate."
+    "Run runRollingRuntimeAcceptance in a separate standalone Apps Script project containing all three candidate source files. Do not bind it to or replace the active CORE project. No PAT, triggers, setup or sync. Confirm logged passed:true and pureTests:18.",
+    "Verify installed CORE script backup and project identity before any deployment.",
+    "Approve the scoped release identifier and exact promotion scope; align release.json and active component documentation in the final patch, not by merging unrelated dev commits.",
+    "Retest the activation patch and separately obtain explicit permission to install/enable CORE writes.",
+    "After approved activation, verify real sync, formula integrity, central gate, and rollback availability."
   ],
   "retainedDependencies": [
-    "Legacy forecast sheets remain referenced by existing formulas and some central controls; do not delete them.",
-    "Dashboard source remains present as optional legacy component; no automatic dashboard refresh in candidate Core."
+    "Legacy forecast sheets remain referenced by formulas and central checks; do not delete them.",
+    "Dashboard code retained for rollback but all legacy dashboard entrypoints are explicitly disabled; existing dashboard sheet unchanged."
   ],
   "rollback": {
     "repository": "approved main / current installed script backup",
     "data": "no financial data changes authorized or made in preparation"
+  },
+  "proposedProductionVersion": "core-3.1.0",
+  "nativeAcceptanceInstructions": {
+    "mode": "standalone Apps Script, read-only candidate",
+    "files": [
+      "src/Code.gs",
+      "src/Dashboard.gs",
+      "src/RollingRuntimeTests.gs"
+    ],
+    "function": "runRollingRuntimeAcceptance",
+    "expected": {
+      "passed": true,
+      "pureTests": 18,
+      "coveredDays": 30,
+      "models": {
+        "annual": "תקין",
+        "plan": "תקין",
+        "wealth": "תקין"
+      },
+      "forecastVerified": false
+    },
+    "note": "Current counts may change with freshness and source updates; no central blockers are required. Lock is a code safeguard, not a Google permission boundary. Do not add triggers or credentials."
   }
 }
