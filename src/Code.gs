@@ -172,7 +172,7 @@ function syncRiseUpV5() {
     if(!health.ok){failedHealth=health;throw Error('SYNC_HEALTH_BLOCKED');}
     metrics.formulaGuard=assertSyncFormulaGuard_(formulaGuardBefore);
     logSync_({time:startedAt,action:'RiseUp Sync '+V56.VERSION,status:health.status,records:all.length,message:'חודשים: '+metrics.months.join(', ')+' | חדשות: '+metrics.inserted+' | עודכנו: '+metrics.updated+' | ללא שינוי: '+metrics.unchanged+' | כפילויות API: '+metrics.duplicates+' | Formula Guard PASS: '+metrics.formulaGuard.checked+' | תכנון נסרק: '+metrics.reconciliation.eligible+' | התאמות בטוחות: '+metrics.reconciliation.matched+' | לבדיקה: '+metrics.reconciliation.review,tokenRef:metrics.tokenRef,riseupLastUpdatedAt:metrics.riseupLastUpdatedAt,syncState:metrics.inserted||metrics.updated||metrics.budgetUpdated?'UPDATED':'SKIPPED_UNCHANGED',durationMs:Date.now()-startMs,inserted:metrics.inserted,updated:metrics.updated,duplicates:metrics.duplicates,balanceBefore:metrics.balanceBefore,balanceAfter:metrics.balanceAfter,health:health.summary});
-    clearSyncRecovery_();
+    finishSyncRecovery_(recovery);
     try{showSyncToast_(metrics,health);}catch(e){console.warn('Sync completed; toast unavailable');}
     return {success:health.ok,metrics:metrics,health:health};
   }catch(e){const recoveryState=handleSyncRecoveryFailure_(recovery);safeLogSync_({time:startedAt,action:'RiseUp Sync '+V56.VERSION,status:'ERROR',records:0,message:String(e.message||e),syncState:recoveryState,durationMs:Date.now()-startMs,health:failedHealth?failedHealth.summary:'ERROR'});throw e;}
@@ -196,7 +196,7 @@ function syncRiseUpHistory12MonthsV5(){
     if(!health.ok){failedHealth=health;throw Error('SYNC_HEALTH_BLOCKED');}
     assertSyncFormulaGuard_(formulaGuardBefore);
     logSync_({action:'RiseUp History 12M '+V56.VERSION,status:health.status,records:all.length,message:'נטענו 12 חודשים | '+details.join(' | ')+' | Formula Guard PASS: '+formulaGuard.checked,syncState:'HISTORY_BACKFILL',durationMs:Date.now()-start,inserted:result.inserted,updated:result.updated,duplicates:result.duplicates,health:health.summary});
-    clearSyncRecovery_();
+    finishSyncRecovery_(recovery);
     try{getSpreadsheet_().toast('היסטוריית 12 חודשים סונכרנה','רואה חשבון',7);}catch(e){console.warn('History completed; toast unavailable');}return result;
   }catch(e){const recoveryState=handleSyncRecoveryFailure_(recovery);safeLogSync_({action:'RiseUp History 12M '+V56.VERSION,status:'ERROR',records:0,message:String(e.message||e),syncState:recoveryState,durationMs:Date.now()-start,health:failedHealth?failedHealth.summary:'ERROR'});throw e;}finally{lock.releaseLock();}
 }
@@ -233,7 +233,7 @@ function healthCheckV56_(allowPendingSync){
  validateRequiredSheets_();validateSyncSchema_();validateModelLayout_();
  if(allowPendingSync!==true&&readSyncRecovery_())errors.push('SYNC_RECOVERY_PENDING: סנכרון קודם טרם הושלם');
  const ss=getSpreadsheet_();if(ss.getSpreadsheetTimeZone()!==V56.TIMEZONE)errors.push('אזור הזמן בגיליון אינו Asia/Jerusalem');
- central=readCentralQa_();errors.push.apply(errors,central.errors);warnings.push.apply(warnings,central.warnings);
+ central=readCentralQa_(allowPendingSync);errors.push.apply(errors,central.errors);warnings.push.apply(warnings,central.warnings);
  const anchor=getConfigParam_('תאריך ושעת יתרת עו״ש'),balance=numberOrNaN_(getConfigParam_('יתרת עו״ש נוכחית ידנית'));autoBalance=numberOrNaN_(getConfigParam_('יתרת עו״ש מחושבת אוטומטית'));
  if(!isValidDate_(anchor)||anchor.getTime()>Date.now()||!isFinite(balance)||!isFinite(autoBalance))errors.push('עוגן או יתרת עו״ש מחושבת אינם תקינים');
  const autoRow=findConfigRow_('יתרת עו״ש מחושבת אוטומטית',false);if(!autoRow||getSheet_('CONFIG').getRange(autoRow,2).getFormula()!==bankBalanceFormula_('B'+findConfigRow_('יתרת עו״ש נוכחית ידנית',false),'B'+findConfigRow_('תאריך ושעת יתרת עו״ש',false)))errors.push('נוסחת העו״ש אינה תואמת למקור');
@@ -347,7 +347,7 @@ function evaluateCentralQa_(gate,gateFormula,rows,formulas){
  if(expected.startsWith('עצור')&&!errors.length)errors.push('שער בקרת תקינות חסום');
  return{counts:counts,gate:gate,errors:errors,warnings:warnings};
 }
-function readCentralQa_(){const sh=getSheet_('CENTRAL_QA'),range=sh.getRange('A5:F63'),gate=sh.getRange('B2');return evaluateCentralQa_(String(gate.getValue()),gate.getFormula(),range.getValues(),range.getFormulas());}
+function readCentralQa_(allowPendingSync){const sh=getSheet_('CENTRAL_QA'),range=sh.getRange('A5:F63'),q=readSyncQaLayout_(),state=String(q.state.getValue()),base=String(q.base.getValue()),gate=String(q.gate.getValue());const result=evaluateCentralQa_(base,q.base.getFormula(),range.getValues(),range.getFormulas());result.gate=gate;result.recoveryState=state;if(gate!==syncQaExpected_(state,base))result.errors.push('SYNC_QA_PUBLIC_GATE_MISMATCH');if(state!=='READY'&&!(allowPendingSync===true&&state==='PENDING'&&readSyncRecovery_()))result.errors.push('SYNC_QA_RECOVERY_BLOCKED');return result;}
 function readRollingModelStatus_(){const a=getSheet_('ROLLING_FORECAST'),p=getSheet_('ROLLING_PLAN'),w=getSheet_('ROLLING_WEALTH');return{annual:{start:a.getRange('B3').getValue(),end:a.getRange('B4').getValue(),assumptions:a.getRange('B12').getValue(),status:a.getRange('N27').getValue()},plan:{assumptions:p.getRange('B9').getValue(),status:p.getRange('O21').getValue()},wealth:{reconciliation:w.getRange('B20').getValue(),status:w.getRange('I25').getValue()},verified:false};}
 
 function getBudgetMetricsV510_(){
@@ -467,14 +467,14 @@ function restorePendingRefresh_(j){
  SpreadsheetApp.flush();if(syncRefreshMillis_(cell)!==j.previousRefresh)throw Error('SYNC_RECOVERY_REFRESH_RESTORE_FAILED');
 }
 function preflightSyncRecovery_(mode,snapshot){
- const j=readSyncRecovery_();if(!j)return null;
+ const j=readSyncRecovery_();checkSyncQaPreflight_(j);if(!j)return null;
  restorePendingRefresh_(j);if(j.mode!==mode)throw Error('SYNC_RECOVERY_MODE_CONFLICT');
  if(j.digest!==syncRecoveryDigest_(snapshot))throw Error('SYNC_RECOVERY_FORMULA_DRIFT');
  if(j.month!==formatMonth_(new Date()))throw Error('SYNC_RECOVERY_MONTH_CHANGED');return j;
 }
 function beginSyncRecovery_(mode,snapshot){
  const j={version:1,target:V56.SPREADSHEET_ID,mode:mode,month:formatMonth_(new Date()),digest:syncRecoveryDigest_(snapshot),phase:'WRITING',startedAt:Date.now(),previousRefresh:mode==='regular'?syncRefreshMillis_(syncRefreshCell_()):null,proposedRefresh:null};
- saveSyncRecovery_(j);return j;
+ setSyncQaState_('PENDING');saveSyncRecovery_(j);return j;
 }
 function publishSyncRefresh_(j){
  const cell=syncRefreshCell_();if(syncRefreshMillis_(cell)!==j.previousRefresh)throw Error('SYNC_RECOVERY_REFRESH_CONFLICT');
@@ -482,8 +482,54 @@ function publishSyncRefresh_(j){
  cell.setValue(new Date(j.proposedRefresh));SpreadsheetApp.flush();if(syncRefreshMillis_(cell)!==j.proposedRefresh)throw Error('SYNC_RECOVERY_REFRESH_WRITE_FAILED');
 }
 function handleSyncRecoveryFailure_(j){
- try{if(!j){const pending=readSyncRecovery_();return pending?'RECOVERY_MANUAL_REQUIRED':'NO_WRITE_STARTED';}restorePendingRefresh_(j);return 'RECOVERY_PENDING';}catch(e){return 'RECOVERY_MANUAL_REQUIRED';}
+ try{if(!j){const pending=readSyncRecovery_();return pending||readSyncQaState_()!=='READY'?'RECOVERY_MANUAL_REQUIRED':'NO_WRITE_STARTED';}setSyncQaState_('PENDING');saveSyncRecovery_(j);restorePendingRefresh_(j);return 'RECOVERY_PENDING';}catch(e){return 'RECOVERY_MANUAL_REQUIRED';}
 }
 function getSyncRecoveryStatusV5(){
  const j=readSyncRecovery_();return j?{pending:true,mode:j.mode,phase:j.phase,startedAt:new Date(j.startedAt),formulaMatches:j.digest===syncRecoveryDigest_(captureSyncFormulaGuard_())}:{pending:false};
+}
+
+
+/** Sheet-visible sync gate. The original 59 checks remain separate from sync state. */
+function syncQaBaseFormula_(){return '=IFERROR(IF(OR(COUNTA(A5:A63)<>59,COUNTIF(E5:E63,"תקין")+COUNTIF(E5:E63,"אזהרה")+COUNTIF(E5:E63,"חסם")<>59,COUNTIF(E5:E63,"חסם")>0),"עצור — אין להציג תחזית כמאומתת",IF(COUNTIF(E5:E63,"אזהרה")>0,"דורש בדיקה","תקין")),"עצור — אין להציג תחזית כמאומתת")';}
+function syncQaPublicFormula_(){return '=IFERROR(IF(AND(B65="READY",OR(B66="תקין",B66="דורש בדיקה")),B66,"עצור — אין להציג תחזית כמאומתת"),"עצור — אין להציג תחזית כמאומתת")';}
+function syncQaBlocked_(){return 'עצור — אין להציג תחזית כמאומתת';}
+function syncQaExpected_(state,base){return state==='READY'&&['תקין','דורש בדיקה'].includes(base)?base:syncQaBlocked_();}
+function readSyncQaLayout_(){
+ const sh=getSheet_('CENTRAL_QA'),gate=sh.getRange('B2'),state=sh.getRange('B65'),base=sh.getRange('B66');
+ if(sh.getRange('A65').getValue()!=='מצב התאוששות סנכרון'||sh.getRange('A66').getValue()!=='שער 59 הבקרות — פנימי'||gate.getFormula()!==syncQaPublicFormula_()||base.getFormula()!==syncQaBaseFormula_()||state.getFormula())throw Error('SYNC_QA_GATE_NOT_INSTALLED_OR_CHANGED');
+ return {gate:gate,state:state,base:base};
+}
+function readSyncQaState_(){return String(readSyncQaLayout_().state.getValue());}
+function setSyncQaState_(state){
+ if(!['READY','PENDING'].includes(state))throw Error('SYNC_QA_STATE_INVALID');
+ const q=readSyncQaLayout_();q.state.setValue(state);SpreadsheetApp.flush();
+ if(String(q.state.getValue())!==state||String(q.gate.getValue())!==syncQaExpected_(state,String(q.base.getValue())))throw Error('SYNC_QA_STATE_READBACK_FAILED');
+}
+function checkSyncQaPreflight_(j){
+ const state=readSyncQaState_();
+ if(!j&&state!=='READY')throw Error('SYNC_QA_ORPHAN_OR_INVALID_STATE');
+ if(j&&state!=='PENDING')setSyncQaState_('PENDING');
+}
+function finishSyncRecovery_(j){
+ if(!j||readSyncQaState_()!=='PENDING')throw Error('SYNC_QA_FINISH_WITHOUT_PENDING');
+ clearSyncRecovery_();
+ setSyncQaState_('READY');
+}
+/** Explicit, one-time migration in the DEV spreadsheet only. Does not run sync. */
+function installSyncRecoveryQaGateDev(){
+ if(V56.RUNTIME_PROFILE!=='rolling-qa59-dev')throw Error('SYNC_QA_INSTALL_DEV_ONLY');
+ const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw Error('SYNC_QA_INSTALL_LOCKED');
+ try{
+  if(readSyncRecovery_())throw Error('SYNC_QA_INSTALL_PENDING_RECOVERY');
+  const sh=getSheet_('CENTRAL_QA'),gate=sh.getRange('B2'),reserved=sh.getRange('A65:B66');
+  if(gate.getFormula()===syncQaPublicFormula_()){const q=readSyncQaLayout_();if(q.state.getValue()!=='READY')throw Error('SYNC_QA_INSTALL_EXISTING_PENDING');return {installed:true,changed:false};}
+  if(gate.getFormula()!==syncQaBaseFormula_()||reserved.getValues().some(r=>r.some(v=>v!==''))||reserved.getFormulas().some(r=>r.some(v=>v!==''))||reserved.isPartOfMerge())throw Error('SYNC_QA_INSTALL_LAYOUT_CONFLICT');
+  const original=gate.getFormula();
+  reserved.setValues([['מצב התאוששות סנכרון','PENDING'],['שער 59 הבקרות — פנימי','']]);
+  sh.getRange('B66').setFormula(original);gate.setFormula(syncQaPublicFormula_());SpreadsheetApp.flush();
+  const q=readSyncQaLayout_();if(q.gate.getValue()!==syncQaBlocked_())throw Error('SYNC_QA_INSTALL_BLOCK_READBACK_FAILED');
+  const rows=sh.getRange('A5:F63'),qa=evaluateCentralQa_(String(q.base.getValue()),q.base.getFormula(),rows.getValues(),rows.getFormulas());
+  if(qa.errors.length)throw Error('SYNC_QA_INSTALL_BASE_BLOCKED');
+  setSyncQaState_('READY');return {installed:true,changed:true,checks:qa.counts.total};
+ }finally{lock.releaseLock();}
 }
