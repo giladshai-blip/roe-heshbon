@@ -23,3 +23,17 @@ function runRollingRuntimeTests(){
  test('DEV target cannot be production',()=>V56.RUNTIME_PROFILE!=='rolling-qa59-dev'||V56.SPREADSHEET_ID==='1v-q4tojPLgTYCTXBfmCG_nTaLVSG5HTYtJTlew8lrvE');
  return{passed:tests.filter(t=>t.status==='PASS').length,failed:tests.filter(t=>t.status==='FAIL').length,tests};
 }
+
+/** Native Apps Script acceptance for DEV only. No writes, network calls or triggers. */
+function runRollingRuntimeAcceptance(){
+ if(V56.RUNTIME_PROFILE!=='rolling-qa59-dev'||V56.SPREADSHEET_ID!=='1v-q4tojPLgTYCTXBfmCG_nTaLVSG5HTYtJTlew8lrvE')throw Error('Acceptance is DEV-only');
+ const active=SpreadsheetApp.getActiveSpreadsheet();if(active&&active.getId()!==V56.SPREADSHEET_ID)throw Error('Open the DEV spreadsheet, not CORE');
+ const pure=runRollingRuntimeTests();if(pure.failed)throw Error('Pure regression failure: '+JSON.stringify(pure.tests.filter(t=>t.status==='FAIL')));
+ validateRequiredSheets_();validateSyncSchema_();validateModelLayout_();
+ const qa=readCentralQa_(),window=getForecast30DayMetrics_(),models=readRollingModelStatus_();
+ if(qa.errors.length)throw Error('Central QA: '+qa.errors.join(' | '));
+ if(window.covered!==30||!Number.isFinite(window.minimum))throw Error('Incomplete rolling window');
+ if([models.annual.status,models.plan.status,models.wealth.status].some(v=>v!=='תקין'))throw Error('Rolling model check failed');
+ const result={passed:true,pureTests:pure.passed,centralQa:qa.counts,gate:qa.gate,coveredDays:window.covered,models:{annual:models.annual.status,plan:models.plan.status,wealth:models.wealth.status},forecastVerified:false};
+ Logger.log(JSON.stringify(result));return result;
+}
