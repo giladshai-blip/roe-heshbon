@@ -1,0 +1,13 @@
+# Gabi experiment — deferred engineering findings
+Scope: read-only financial experiment; no production edits. Doron collects issues for a later consolidated fix, only when a conversation turn is processed. No background monitoring. No personal financial amounts, account identifiers or asset details stored here.
+
+| ID | Priority | Status | Finding / evidence | Acceptance |
+| --- | --- | --- | --- | --- |
+| EXP-01 | High | Patch in feature branch; integration pending | Dashboard Z3/Z4/Z16 were stale scalar values while Z19 and cashflow source recalculated. See tests/dev-3.0.1-dashboard-reactive-kpi-regression.md. | Isolated workbook integration passes; no stale values after source change; no deployment until approved. |
+| EXP-02 | High | Open | Five-year plan rows 5 and 49 (legacy scenario block) use same linked forecast but historical October dates and old overdraft-exit narrative conflict with active annual Gantt (year-end 2027 still negative). | Single year-end date convention, first temporary exit separated from stable exit, legacy scenario labels removed or clearly archived. |
+| EXP-03 | High | Open | Five-year plan cashflow includes pending investment-account redemption; expanded net-worth formula row 34 also carries children savings row 33 forward from pre-redemption asset base. Conditional double-count risk if redemption assumed received without asset reduction; do not change historical balance or treat gross as confirmed net. | Reconcile actual redemption once; scenario models both sides of internal transfer, net/gross and any tax; no double count. |
+| EXP-04 | Medium | Open | Five-year plan row 33 source note describes older asset date/value than its linked Assets C4; freshness note describes sync error while current sync log reports WARNING / unchanged. | Derive date/status and provenance from canonical current records, distinguish bank verification, sync status and upstream data timestamps. |
+| EXP-05 | Medium | Open | Emergency buffer row 8 is a target only; liquid savings row 29 stays zero throughout; no funded allocation policy in projection. | Gabi approves explicit allocation rule; cash and reserve transfers reconcile without inflating total wealth. |
+| EXP-06 | Medium | Open | Plan assumes full-year pension contributions in first year and household second salary from year three; legacy salary-start note differs from active Gantt. | Align salary timing; label assumptions, validate first-year contribution schedule and provide no-second-salary sensitivity. |
+ 
+No fixes requested during experiment beyond prior EXP-01 patch. Future findings can be appended following scope and readback.
