@@ -142,6 +142,7 @@ function syncRiseUpV5() {
   const metrics={inserted:0,updated:0,unchanged:0,duplicates:0,months:[],tokenRef:'',riseupLastUpdatedAt:'',budgetUpdated:false,balanceBefore:'',balanceAfter:'',reconciliation:null};
   try{
     validateRequiredSheets_();validateSyncSchema_();validateModelLayout_();
+    const formulaGuardBefore=captureSyncFormulaGuard_();
     const pat=getRiseupPat_();
     metrics.balanceBefore=getAutomaticBankBalance_();metrics.months=getSyncMonths_();
     let all=[];
@@ -152,15 +153,19 @@ function syncRiseUpV5() {
     if(budget&&budget._meta&&budget._meta.tokenRef)metrics.tokenRef=budget._meta.tokenRef;
     if(budget&&budget.lastUpdatedAt)metrics.riseupLastUpdatedAt=new Date(budget.lastUpdatedAt);
     metrics.budgetUpdated=syncBudget_(currentMonth,budget);
-    setConfigParam_('תאריך רענון אחרון',new Date(),'','RiseUp Sync '+V56.VERSION);
-    setConfigParam_('מצב hash',metrics.budgetUpdated?'UPDATED':'SKIPPED_UNCHANGED','','Budget hash');
     applyModelIntegrityFixes_();ensureAutomaticBankBalanceFormula_();sortTransactionsChronologically_();refreshDuplicateFormulas_();SpreadsheetApp.flush();
     metrics.reconciliation=getPlannedReconciliationV59_();
     refreshFinancialViewsV510_();
     SpreadsheetApp.flush();
+    metrics.formulaGuard=assertSyncFormulaGuard_(formulaGuardBefore);
+    setConfigParam_('תאריך רענון אחרון',new Date(),'','RiseUp Sync '+V56.VERSION);
+    setConfigParam_('מצב hash',metrics.budgetUpdated?'UPDATED':'SKIPPED_UNCHANGED','','Budget hash');
+    SpreadsheetApp.flush();
+    // Check again after completion markers: never report formula drift as a successful sync.
+    metrics.formulaGuard=assertSyncFormulaGuard_(formulaGuardBefore);
     metrics.balanceAfter=getAutomaticBankBalance_();
     const health=healthCheckV56_();
-    logSync_({time:startedAt,action:'RiseUp Sync '+V56.VERSION,status:health.status,records:all.length,message:'חודשים: '+metrics.months.join(', ')+' | חדשות: '+metrics.inserted+' | עודכנו: '+metrics.updated+' | ללא שינוי: '+metrics.unchanged+' | כפילויות API: '+metrics.duplicates+' | תכנון נסרק: '+metrics.reconciliation.eligible+' | התאמות בטוחות: '+metrics.reconciliation.matched+' | לבדיקה: '+metrics.reconciliation.review,tokenRef:metrics.tokenRef,riseupLastUpdatedAt:metrics.riseupLastUpdatedAt,syncState:metrics.budgetUpdated?'UPDATED':'SKIPPED_UNCHANGED',durationMs:Date.now()-startMs,inserted:metrics.inserted,updated:metrics.updated,duplicates:metrics.duplicates,balanceBefore:metrics.balanceBefore,balanceAfter:metrics.balanceAfter,health:health.summary});
+    logSync_({time:startedAt,action:'RiseUp Sync '+V56.VERSION,status:health.status,records:all.length,message:'חודשים: '+metrics.months.join(', ')+' | חדשות: '+metrics.inserted+' | עודכנו: '+metrics.updated+' | ללא שינוי: '+metrics.unchanged+' | כפילויות API: '+metrics.duplicates+' | Formula Guard PASS: '+metrics.formulaGuard.checked+' | תכנון נסרק: '+metrics.reconciliation.eligible+' | התאמות בטוחות: '+metrics.reconciliation.matched+' | לבדיקה: '+metrics.reconciliation.review,tokenRef:metrics.tokenRef,riseupLastUpdatedAt:metrics.riseupLastUpdatedAt,syncState:metrics.budgetUpdated?'UPDATED':'SKIPPED_UNCHANGED',durationMs:Date.now()-startMs,inserted:metrics.inserted,updated:metrics.updated,duplicates:metrics.duplicates,balanceBefore:metrics.balanceBefore,balanceAfter:metrics.balanceAfter,health:health.summary});
     showSyncToast_(metrics,health);return {success:health.ok,metrics:metrics,health:health};
   }catch(e){safeLogSync_({time:startedAt,action:'RiseUp Sync '+V56.VERSION,status:'ERROR',records:0,message:String(e.message||e),durationMs:Date.now()-startMs,health:'ERROR'});throw e;}
   finally{lock.releaseLock();}
@@ -171,14 +176,15 @@ function runV5Now(){const ui=SpreadsheetApp.getUi();try{const r=syncRiseUpV5();i
 function syncRiseUpHistory12MonthsV5(){
   const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw new Error('סנכרון אחר פעיל.');const start=Date.now();
   try{
-    validateRequiredSheets_();validateSyncSchema_();validateModelLayout_();const pat=getRiseupPat_();const months=[];const now=new Date();months.push.apply(months,syncMonthsAt_(now,12).reverse());
+    validateRequiredSheets_();validateSyncSchema_();validateModelLayout_();const formulaGuardBefore=captureSyncFormulaGuard_();const pat=getRiseupPat_();const months=[];const now=new Date();months.push.apply(months,syncMonthsAt_(now,12).reverse());
     let all=[];const details=[];
     months.forEach(function(m){const r=riseupGet_('/api/external/transactions?cashflowMonth='+encodeURIComponent(m),pat);const txs=requireTransactions_(r);details.push(m+': '+txs.length);all=all.concat(withCashflowMonth_(txs,m));});
     const result=upsertTransactions_(all);applyModelIntegrityFixes_();ensureAutomaticBankBalanceFormula_();SpreadsheetApp.flush();sortTransactionsChronologically_();refreshDuplicateFormulas_();
     refreshFinancialViewsV510_();
     SpreadsheetApp.flush();
+    const formulaGuard=assertSyncFormulaGuard_(formulaGuardBefore);
     const health=healthCheckV56_();
-    logSync_({action:'RiseUp History 12M '+V56.VERSION,status:health.status,records:all.length,message:'נטענו 12 חודשים | '+details.join(' | '),syncState:'HISTORY_BACKFILL',durationMs:Date.now()-start,inserted:result.inserted,updated:result.updated,duplicates:result.duplicates,health:health.summary});
+    logSync_({action:'RiseUp History 12M '+V56.VERSION,status:health.status,records:all.length,message:'נטענו 12 חודשים | '+details.join(' | ')+' | Formula Guard PASS: '+formulaGuard.checked,syncState:'HISTORY_BACKFILL',durationMs:Date.now()-start,inserted:result.inserted,updated:result.updated,duplicates:result.duplicates,health:health.summary});
     getSpreadsheet_().toast('היסטוריית 12 חודשים סונכרנה','רואה חשבון',7);return result;
   }catch(e){safeLogSync_({action:'RiseUp History 12M '+V56.VERSION,status:'ERROR',records:0,message:String(e.message||e),durationMs:Date.now()-start});throw e;}finally{lock.releaseLock();}
 }
@@ -366,3 +372,58 @@ function plannedReconciliationTextScoreV59_(a,b){const stop={'של':1,'את':1,'
 function plannedReconciliationNormalizeV59_(value){return String(value||'').toLowerCase().replace(/["'׳״.,()\[\]{}:;\-–—_/\\]/g,' ').replace(/\s+/g,' ').trim();}
 function headerMapV59_(headers){const map={};headers.forEach(function(h,i){map[String(h||'').trim()]=i;});return map;}
 function auditTransactions_(rows){const result={duplicates:0,invalid:0,missingMonth:0,legacySeen:0,ccTotal:0,ccIncome:0,noId:0},seen=Object.create(null),validDirections=['הכנסה','הוצאה','העברה פנימית'];rows.forEach(function(r){const key=transactionKeyFromRow_(r);if(!key)return;if(seen[key])result.duplicates++;seen[key]=true;if(!String(r[0]||'').trim())result.noId++;if(!isValidDate_(r[1])||!isFinite(numberOrNaN_(r[5]))||Number(r[5])<0||validDirections.indexOf(String(r[6]||'').trim())===-1)result.invalid++;if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(r[2]||'')))result.missingMonth++;if(!isValidDate_(r[20])||(isValidDate_(r[1])&&dayKey_(r[20])===dayKey_(r[1])))result.legacySeen++;if(r[7]==='creditCard'){result.ccTotal++;if(r[6]==='הכנסה')result.ccIncome++;}});return result;}
+
+/** DEV candidate: detect scoped formula changes; never restore or overwrite formulas automatically. */
+function captureSyncFormulaGuard_(sheetReader) {
+  const read=sheetReader||function(key,a1){return getSheet_(key).getRange(a1).getFormulas();};
+  const result={};
+  function add(key,range,firstRow,firstCol,rows,cols){
+    const grid=read(key,range);
+    rows.forEach(function(row){cols.forEach(function(col){
+      const line=grid[row-firstRow],formula=line&&line[col-firstCol];
+      if(typeof formula!=='string')throw new Error('קריאת נוסחאות לא מלאה: '+key+' R'+row+'C'+col);
+      result[key+'!R'+row+'C'+col]=formula;
+    });});
+  }
+  const sequence=function(a,b){return Array.from({length:b-a+1},function(_,i){return i+a;});};
+  add('PLANNED_CASHFLOW','K4:N20',4,11,[4,5,7,16,17,20],[11,12,13,14]);
+  add('CASHFLOW','E1:K32',1,5,sequence(2,32),[5]);
+  add('CASHFLOW','K1:K32',1,11,sequence(1,32),[11]);
+  add('CENTRAL_QA','B2:B2',2,2,[2],[2]);
+  add('CENTRAL_QA','B5:E19',5,2,sequence(5,19),[2,3,5]);
+  return result;
+}
+
+function compareSyncFormulaGuard_(before,after){
+  const keys=Array.from(new Set(Object.keys(before).concat(Object.keys(after)))).sort();
+  const changed=keys.filter(function(key){return !Object.prototype.hasOwnProperty.call(before,key)||!Object.prototype.hasOwnProperty.call(after,key)||before[key]!==after[key];});
+  return {ok:changed.length===0,checked:keys.length,changed:changed};
+}
+
+function assertSyncFormulaGuard_(before,sheetReader){
+  const result=compareSyncFormulaGuard_(before,captureSyncFormulaGuard_(sheetReader));
+  if(!result.ok)throw new Error('SYNC_FORMULA_DRIFT: '+result.changed.length+' תאים השתנו: '+result.changed.slice(0,12).join(', '));
+  return result;
+}
+
+function runSyncFormulaGuardTests(){
+  const tests=[];
+  function test(name,fn){try{if(fn()!==true)throw Error('Assertion failed');tests.push({name,status:'PASS'});}catch(e){tests.push({name,status:'FAIL',detail:String(e.message||e)});}}
+  function fixture(changes){
+    return function(key,range){
+      const dimensions={'K4:N20':[4,11,17,4],'E1:K32':[1,5,32,7],'K1:K32':[1,11,32,1],'B2:B2':[2,2,1,1],'B5:E19':[5,2,15,4]};
+      const d=dimensions[range];return Array.from({length:d[2]},function(_,i){return Array.from({length:d[3]},function(_,j){const id=key+'!R'+(d[0]+i)+'C'+(d[1]+j);return Object.prototype.hasOwnProperty.call(changes,id)?changes[id]:(id==='PLANNED_CASHFLOW!R4C14'?'':'=1');});});
+    };
+  }
+  const baseline=captureSyncFormulaGuard_(fixture({}));
+  test('133 scoped cells, no irrelevant rows',()=>Object.keys(baseline).length===133&&!('PLANNED_CASHFLOW!R6C11' in baseline)&&!('CASHFLOW!R1C5' in baseline));
+  test('unchanged formulas pass',()=>assertSyncFormulaGuard_(baseline,fixture({})).ok);
+  test('existing formula overwritten by value is detected',()=>!compareSyncFormulaGuard_(baseline,captureSyncFormulaGuard_(fixture({'CASHFLOW!R2C5':''}))).ok);
+  test('changed formula detected',()=>!compareSyncFormulaGuard_(baseline,captureSyncFormulaGuard_(fixture({'CENTRAL_QA!R2C2':'=2'}))).ok);
+  test('new formula in previously blank cell detected',()=>!compareSyncFormulaGuard_(baseline,captureSyncFormulaGuard_(fixture({'PLANNED_CASHFLOW!R4C14':'=2'}))).ok);
+  test('unrelated cell ignored',()=>assertSyncFormulaGuard_(baseline,fixture({'PLANNED_CASHFLOW!R6C11':'=2'})).ok);
+  test('drift throws without formula text',()=>{try{assertSyncFormulaGuard_(baseline,fixture({'CASHFLOW!R2C5':'=999'}));return false;}catch(e){return /SYNC_FORMULA_DRIFT/.test(e.message)&&!e.message.includes('=999');}});
+  test('incomplete read fails closed',()=>{try{captureSyncFormulaGuard_(()=>[]);return false;}catch(e){return /קריאת נוסחאות/.test(e.message);}});
+  test('missing snapshot cell detected',()=>{const other=Object.assign({},baseline);delete other['CASHFLOW!R2C5'];return !compareSyncFormulaGuard_(baseline,other).ok;});
+  return {passed:tests.filter(t=>t.status==='PASS').length,failed:tests.filter(t=>t.status==='FAIL').length,tests:tests};
+}
