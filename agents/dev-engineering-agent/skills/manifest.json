@@ -183,6 +183,42 @@
         "מסמך שפג",
         "אינטגרציה"
       ]
+    },
+    {
+      "id": "github-repository-performance",
+      "path": "agents/dev-engineering-agent/skills/github-repository-performance/SKILL.md",
+      "triggers": [
+        "repository performance",
+        "repo optimization",
+        "GitHub latency",
+        "API calls",
+        "ריפו",
+        "ביצועי גיטהאב"
+      ]
+    },
+    {
+      "id": "github-repository-maintenance",
+      "path": "agents/dev-engineering-agent/skills/github-repository-maintenance/SKILL.md",
+      "triggers": [
+        "repository hygiene",
+        "repository audit",
+        "dead files",
+        "duplicate docs",
+        "branch cleanup",
+        "ריפו ניקוי"
+      ]
+    },
+    {
+      "id": "github-ci-quality",
+      "path": "agents/dev-engineering-agent/skills/github-ci-quality/SKILL.md",
+      "triggers": [
+        "GitHub Actions",
+        "CI",
+        "checks",
+        "workflow performance",
+        "release checks",
+        "בדיקות גיטהאב"
+      ]
     }
   ]
 }
