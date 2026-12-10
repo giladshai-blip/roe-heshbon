@@ -69,8 +69,21 @@ function runMockSyncCases(source) {
   return cases.map(c=>{try{return {name:c.name,status:simulate(c)?'PASS':'FAIL'};}catch(e){return{name:c.name,status:'FAIL',error:String(e.message||e)};}});
 }
 
+
+function runRecoveryBudgetCases(source){
+ const results=[];function check(name,fn){try{results.push({name,status:fn()?'PASS':'FAIL'});}catch(e){results.push({name,status:'FAIL',error:String(e.message||e)});}}
+ const factory=new Function('mock',source+'\ngetConfigParam_=mock.getConfigParam;sha256_=mock.sha256;parseDateSafe_=mock.parseDate;getSheet_=mock.getSheet;ensureGridSize_=()=>{};setConfigParam_=mock.setConfig;return {prepare:prepareSyncBudget_,apply:syncBudget_};');
+ const fixture=(initialHash='',failClear=false)=>{let hash=initialHash,writes=0,clears=0;const mock={getConfigParam:()=>hash,sha256:s=>s,parseDate:()=>'',setConfig:(k,v)=>{hash=v;},getSheet:()=>({getLastRow:()=>4,getRange:()=>({setValues:()=>{writes++;},clearContent:()=>{if(failClear)throw Error('clear failed');clears++;}})})};return {api:factory(mock),state:()=>({hash,writes,clears})};};
+ const response={envelopes:[{id:'a',originalAmount:10,balancedAmount:12}]},month='2026-12';
+ check('budget preparation performs no sheet writes',()=>{const f=fixture();const p=f.api.prepare(month,response);return p.rows.length===1&&f.state().writes===0&&f.state().hash==='';});
+ check('invalid amount rejected before write',()=>{const f=fixture();try{f.api.prepare(month,{envelopes:[{originalAmount:'invalid'}]});return false;}catch(e){return f.state().writes===0;}});
+ check('unchanged budget skipped normally but rewritten on recovery',()=>{const f=fixture();const p=f.api.prepare(month,response),g=fixture(p.hash);return g.api.apply(month,response)===false&&g.state().writes===0&&g.api.apply(month,response,undefined,true)===true&&g.state().writes===1&&g.state().clears===1;});
+ check('partial budget write keeps previous hash for retry',()=>{const f=fixture('old',true);try{f.api.apply(month,response);return false;}catch(e){return f.state().writes===1&&f.state().hash==='old';}});
+ return results;
+}
+
 if (typeof require !== 'undefined' && require.main === module) {
  const fs=require('node:fs'),path=require('node:path');
  const source=fs.readFileSync(path.join(__dirname,'../src/Code.gs'),'utf8');
- const results=runMockSyncCases(source);console.log(JSON.stringify(results,null,2));if(results.some(x=>x.status==='FAIL'))process.exitCode=1;
+ const results=runMockSyncCases(source).concat(runRecoveryBudgetCases(source));console.log(JSON.stringify(results,null,2));if(results.some(x=>x.status==='FAIL'))process.exitCode=1;
 }
