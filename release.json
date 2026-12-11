@@ -2,7 +2,7 @@
   "schema": 3,
   "channel": "dev",
   "version": "dev-3.0.1",
-  "status": "reconciliation-in-progress",
+  "status": "offline-validated-native-acceptance-blocked",
   "architecture": "gabi-production-doron-development",
   "repository": {
     "defaultBranch": "dev",
@@ -109,5 +109,19 @@
   "restore": {
     "strategy": "latest-approved-main-or-explicit-backup-ref",
     "defaultBranch": "main"
+  },
+  "acceptance": {
+    "offline": {
+      "status": "PASS",
+      "reportedChecks": 119,
+      "testCommit": "43c574e140ef8d0339308cfa6d38e7619511ce01",
+      "testEntry": "tests/dev-3.0.1-integrated-offline.cjs",
+      "report": "tests/dev-3.0.1-final-offline-acceptance-20261211.md"
+    },
+    "native": {
+      "status": "BLOCKED",
+      "reason": "DEV recovery migration not installed; native Apps Script execution and formula acceptance not verified"
+    },
+    "promotionReady": false
   }
 }
