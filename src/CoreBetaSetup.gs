@@ -80,3 +80,10 @@ function runCoreBetaPostSyncCheck(){
   Logger.log(JSON.stringify(result));return result;
  }finally{lock.releaseLock();}
 }
+
+/** Preserve the existing installable on-open handler across the CORE beta cutover. Menu setup only. */
+function onOpenAccountantUIV1(){
+ assertCoreBoundTarget_();
+ onOpen();
+ if(typeof verificationCenterOnOpenV1==='function')verificationCenterOnOpenV1();
+}
