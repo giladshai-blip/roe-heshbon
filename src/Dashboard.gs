@@ -36,7 +36,7 @@ function refreshDashboardV510() { return installDashboardV56(); }
 
 function installDashboardV56() {
   activateDashboardV510CoreVersion_();
-  const ss = SpreadsheetApp.openById(DASHBOARD_V56.SPREADSHEET_ID);
+  const ss = assertDevBoundTarget_();
   const sheet = getDashboardV56Sheet_();
   const qa = readCentralQa_();
   if(qa.errors.length)throw Error('Dashboard preflight: QA or recovery blocked');
@@ -94,7 +94,7 @@ function refreshDashboardV56() { return installDashboardV56(); }
 
 function clearDashboardV56() {
   activateDashboardV510CoreVersion_();
-  const ss = SpreadsheetApp.openById(DASHBOARD_V56.SPREADSHEET_ID);
+  const ss = assertDevBoundTarget_();
   const sheet = getDashboardV56Sheet_();
   sheet.getCharts().forEach(function(chart){ sheet.removeChart(chart); });
   unmergeDashboardV56_(sheet);
@@ -117,6 +117,7 @@ function activateDashboardV510CoreVersion_() {
   if(V56.DASHBOARD_VERSION!==DASHBOARD_V56.VERSION)throw Error('Dashboard release mismatch');
   if(V56.SPREADSHEET_ID!==DASHBOARD_V56.SPREADSHEET_ID)throw Error('Dashboard spreadsheet target mismatch');
   if(V56.RUNTIME_PROFILE!=='rolling-qa59-dev')throw Error('Dashboard requires isolated DEV Core');
+  assertDevBoundTarget_();
 }
 
 function ensureDashboardRiskConfigV510_() {
@@ -194,6 +195,7 @@ function buildDashboardV56HelperData_(sheet, optionalSnapshot) {
 }
 
 function writeDashboardForecastFormulasV510_(sheet) {
+  if(sheet.getParent().getId()!==DASHBOARD_V56.SPREADSHEET_ID||sheet.getName()!==DASHBOARD_V56.DASHBOARD_SHEET_NAME)throw Error('Dashboard formula target mismatch');
   const frame = `INDEX('הגדרות'!B:B,MATCH("מסגרת עו״ש מאומתת",'הגדרות'!A:A,0))`;
   const rateLow = `INDEX('הגדרות'!B:B,MATCH("ריבית חובה עו״ש — נמוכה",'הגדרות'!A:A,0))`;
   const rateHigh = `INDEX('הגדרות'!B:B,MATCH("ריבית חובה עו״ש — גבוהה",'הגדרות'!A:A,0))`;
@@ -446,7 +448,7 @@ function ensureDashboardV56Grid_(sheet) {
 
 function getDashboardV56Sheet_() {
   activateDashboardV510CoreVersion_();
-  const ss=SpreadsheetApp.openById(DASHBOARD_V56.SPREADSHEET_ID);
+  const ss=assertDevBoundTarget_();
   const sheet=ss.getSheetByName(DASHBOARD_V56.DASHBOARD_SHEET_NAME);
   if(!sheet) throw new Error('לא נמצא גיליון בשם "'+DASHBOARD_V56.DASHBOARD_SHEET_NAME+'".');
   return sheet;
