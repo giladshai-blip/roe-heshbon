@@ -1,6 +1,6 @@
 /**
  * CORE candidate: run from the EXISTING CORE Apps Script project.
- * Reads live CORE and executes formula acceptance in a newly created private test copy.
+ * Reads live CORE and executes formula acceptance in the existing verified private test copy.
  * Never writes financial data, QA, formulas, release labels, properties or triggers in live CORE.
  * Existing sync remains blocked by candidate Code.gs until a validated release.
  */
@@ -19,12 +19,12 @@ function runCoreFinalSetup(){
  const triggers=ScriptApp.getProjectTriggers().map(t=>({handler:t.getHandlerFunction(),event:String(t.getEventType())}));
  Logger.log('PASS: live layout, 59 controls, 30-day window; QA='+qa.status);
  Logger.log('Visible trigger inventory (current account): '+JSON.stringify(triggers));
- // Copy only into the current user's My Drive root; never share the copy.
- const owner=Session.getEffectiveUser().getEmail();if(!owner)throw Error('PRIVATE_COPY_OWNER_UNVERIFIED');
- const source=DriveApp.getFileById(core.getId()),root=DriveApp.getRootFolder();
- const file=source.makeCopy('CORE - PRIVATE NATIVE TEST '+Utilities.formatDate(new Date(),V56.TIMEZONE,'yyyy-MM-dd HH-mm-ss'),root);
- if(file.getId()===core.getId()||file.getSharingAccess()!==DriveApp.Access.PRIVATE||!file.getOwner()||file.getOwner().getEmail()!==owner||file.getEditors().some(u=>u.getEmail()!==owner)||file.getViewers().some(u=>u.getEmail()!==owner))throw Error('PRIVATE_COPY_VERIFICATION_FAILED: no changes to CORE');
- const copy=SpreadsheetApp.openById(file.getId());
+ // Reuse the copy created by the previous attempt; do not create another.
+ const copyId='14WdXHa176Hu6tNzk6L6ibZWcdRLz9LQDBaUlypM7uLI';
+ if(copyId===core.getId())throw Error('COPY_TARGET_MISMATCH');
+ verifyCorePrivateCopy_(copyId);
+ Logger.log('PASS: private copy permission metadata verified');
+ const copy=SpreadsheetApp.openById(copyId);
  if(copy.getId()===core.getId()||copy.getSpreadsheetTimeZone()!==V56.TIMEZONE)throw Error('COPY_TARGET_MISMATCH');
  Logger.log('Private test copy: '+copy.getUrl());
  const cloned=coreCandidateReadWindow_(copy),copyQa=coreCandidateQa_(copy);
@@ -73,4 +73,18 @@ function coreCandidateQa_(ss){
  const status=String(base.getValue()),q=evaluateCentralQa_(status,base.getFormula(),rows.getValues(),rows.getFormulas());
  if(q.errors.length)throw Error('QA_BLOCKED: '+q.errors.length+' checks');
  return {state,status,counts:q.counts};
+}
+
+/** Check authoritative Drive permissions immediately before opening the existing copy. No permission mutations. */
+function verifyCorePrivateCopy_(id){
+ const fields='id,name,mimeType,trashed,ownedByMe,shared,driveId,permissions(type,role,deleted)';
+ const url='https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?supportsAllDrives=true&fields='+encodeURIComponent(fields);
+ const resp=UrlFetchApp.fetch(url,{method:'get',headers:{Authorization:'Bearer '+ScriptApp.getOAuthToken()},muteHttpExceptions:true});
+ if(resp.getResponseCode()!==200)throw Error('PRIVATE_COPY_METADATA_HTTP_'+resp.getResponseCode()+': no changes to CORE');
+ const m=JSON.parse(resp.getContentText());
+ if(!isCorePrivateCopyMetadata_(m,id))throw Error('PRIVATE_COPY_METADATA_REJECTED: owner-only permissions required; no changes to CORE');
+ return true;
+}
+function isCorePrivateCopyMetadata_(m,id){
+ return !!m&&m.id===id&&typeof m.name==='string'&&m.name.startsWith('CORE - PRIVATE NATIVE TEST ')&&m.mimeType==='application/vnd.google-apps.spreadsheet'&&m.trashed===false&&m.ownedByMe===true&&m.shared===false&&!m.driveId&&Array.isArray(m.permissions)&&m.permissions.length===1&&m.permissions[0].type==='user'&&m.permissions[0].role==='owner'&&m.permissions[0].deleted!==true;
 }
