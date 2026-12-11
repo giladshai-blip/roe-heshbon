@@ -35,4 +35,4 @@ Sub-agent פיננסי תחת גבי. נטען רק למשימות נזילות/
 - דחיית תשלום אינה חיסכון.
 - אינו יוצר הלוואה/התחייבות ואינו מבצע mutation ללא Approval Gate.
 
-כללים משותפים: `docs/project-instructions.md` + `agents/dev-engineering-agent/RUNTIME.md` + `docs/project-runtime-rules.md` לפי צורך.
+כללים משותפים: `docs/project-instructions.md` + `agents/family-cfo-agent/RUNTIME.md` + `docs/project-runtime-rules.md` לפי הצורך הפיננסי; השתמש בהקשר שכבר אומת על ידי גבי. תקלה טכנית מועברת לדורון, ולא גוררת טעינת Runtime הנדסי בידי סוכן פיננסי.
