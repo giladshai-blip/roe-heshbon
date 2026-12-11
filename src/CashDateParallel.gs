@@ -2,6 +2,7 @@
 function buildCashDateParallelAnnual_(input,calculate){return buildCashDateAnnualScenarioShared_(input,calculate);}
 
 function publishCashDateParallel(){
+ if(typeof V56!=='undefined'&&V56.RUNTIME_PROFILE==='rolling-qa59-dev')throw Error('Legacy CORE-only operation is disabled in DEV');
  const ss=SpreadsheetApp.getActiveSpreadsheet(),id="1a172bDSpW5L4gDXgrZDmh82NBgB2eOM2dUNiyCl1dbM";
  if(!ss||ss.getId()!==id)throw Error("Run only from the financial source spreadsheet");
  const get=n=>{const s=ss.getSheetByName(n);if(!s)throw Error("Missing sheet "+n);return s;};
