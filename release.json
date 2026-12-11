@@ -2,7 +2,7 @@
   "schema": 3,
   "channel": "dev",
   "version": "dev-3.0.1",
-  "status": "offline-validated-core-isolation-native-release-blocked",
+  "status": "isolated-native-formula-validated-integrated-release-blocked",
   "architecture": "gabi-production-doron-development",
   "repository": {
     "defaultBranch": "dev",
@@ -121,7 +121,35 @@
     },
     "native": {
       "status": "PARTIAL",
-      "reason": "CORE candidate native formula acceptance succeeded in private copy before the latest bound-project isolation change; current DEV Apps Script and end-to-end live sync recovery have not been verified. Production was restored by owner; installed source backup and release parity remain unresolved.",
+      "reason": "Isolated native formula/forecast acceptance passed; native integrated sync/recovery, actual installed source backup/restore rehearsal and release parity remain unverified.",
+      "isolatedFormulaAcceptance": {
+        "status": "PASS",
+        "sourceCommit": "510fb9d1c13119b52a0762e473afb909b4f32cab",
+        "harnessCommit": "71deb12e0081de08a5a66577da7feeb7ccd5846a",
+        "completedAt": "2026-12-11T20:17:33+02:00",
+        "pureAssertions": 38,
+        "centralQa": {
+          "pass": 49,
+          "warn": 10,
+          "block": 0,
+          "total": 59
+        },
+        "coverageDays": 30,
+        "modelChecks": 3,
+        "dashboardParity": true,
+        "readOnly": true,
+        "liveSyncTested": false,
+        "productionPromoted": false,
+        "independentSheetReadback": true
+      },
+      "workbookBackup": {
+        "status": "VERIFIED_SCOPE",
+        "ownerOnly": true,
+        "sheetCount": 39,
+        "layoutAndConfigurationMatch": true,
+        "boundScriptSourceVerified": false,
+        "restoreRehearsalVerified": false
+      },
       "evidence": "tests/dev-3.0.1-release-closure-20261211.md"
     },
     "promotionReady": false
