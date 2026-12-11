@@ -563,8 +563,9 @@ function checkCoreRecoveryReadOnly(){return checkCoreBankAnchorParityReadOnly();
 
 // Explicit CORE migration. Persist formula-only preimage before any change. No bank data or token in journal.
 const CORE_ANCHOR_JOURNAL_KEY='CORE_ANCHOR_PARITY_MIGRATION_V1';
-function coreAnchorJournal_(){
- const raw=syncRecoveryStore_().getProperty(CORE_ANCHOR_JOURNAL_KEY);if(!raw)return null;
+const CORE_ANCHOR_BACKUP_KEY='CORE_ANCHOR_PARITY_PREIMAGE_V1';
+function coreAnchorJournal_(key){
+ const raw=syncRecoveryStore_().getProperty(key||CORE_ANCHOR_JOURNAL_KEY);if(!raw)return null;
  let j;try{j=JSON.parse(raw);}catch(e){throw Error('CORE_ANCHOR_JOURNAL_INVALID');}
  if(!j||j.version!==1||j.target!==V56.SPREADSHEET_ID||!Array.isArray(j.old)||j.old.length!==2||j.old.some(f=>typeof f!=='string')||typeof j.balance!=='string'||!Array.isArray(j.next)||j.next.length!==2||j.next.some(f=>typeof f!=='string')||typeof j.nextBalance!=='string')throw Error('CORE_ANCHOR_JOURNAL_INVALID');
  if(JSON.stringify(bankAnchorParityPlan_(j.old))!==JSON.stringify(j.next)||j.nextBalance!==bankBalanceFormula_('B9','B12')||![legacyBankBalanceFormula_('B9','B12'),j.nextBalance].includes(j.balance))throw Error('CORE_ANCHOR_JOURNAL_INVALID');
@@ -651,7 +652,7 @@ function restoreCoreAnchorJournal_(j){
 }
 function rollbackCoreBankAnchorParity(){
  assertCoreBoundTarget_();const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw Error('CORE_ANCHOR_LOCK_BUSY');
- try{const j=coreAnchorJournal_();if(!j)throw Error('CORE_ANCHOR_NO_PENDING_MIGRATION');restoreCoreAnchorJournal_(j);const out={status:'CORE_ANCHOR_ROLLBACK_PASS',restorePreviousCodeRequired:true};console.log(JSON.stringify(out));return out;}finally{lock.releaseLock();}
+ try{let j=coreAnchorJournal_();if(!j){j=coreAnchorJournal_(CORE_ANCHOR_BACKUP_KEY);if(!j)throw Error('CORE_ANCHOR_NO_BACKUP');if(readSyncRecovery_()||readSyncQaState_()!=='READY')throw Error('CORE_ANCHOR_ROLLBACK_RECOVERY_CONFLICT');const c=coreAnchorCells_();if(c.pair.getFormulas()[0].some((f,i)=>f!==j.next[i])||c.balance.getFormula()!==j.nextBalance)throw Error('CORE_ANCHOR_ROLLBACK_CONFLICT');syncRecoveryStore_().setProperty(CORE_ANCHOR_JOURNAL_KEY,JSON.stringify(j));}restoreCoreAnchorJournal_(j);const out={status:'CORE_ANCHOR_ROLLBACK_PASS',restorePreviousCodeRequired:true};console.log(JSON.stringify(out));return out;}finally{lock.releaseLock();}
 }
 function installCoreBankAnchorParity(){
  assertCoreBoundTarget_();const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw Error('CORE_ANCHOR_LOCK_BUSY');
@@ -661,6 +662,8 @@ function installCoreBankAnchorParity(){
   const v=c.cash.getRange('C2:D2').getValues()[0],prior={income:v[0],expense:v[1],end:endOfCashflow_(c.cash.getRange('A2:G32').getValues()).value};
   if(![prior.income,prior.expense,prior.end].every(x=>typeof x==='number'&&isFinite(x)))throw Error('CORE_ANCHOR_PRIOR_VALUE_INVALID');
   const j={version:1,target:V56.SPREADSHEET_ID,old:s.old,balance:s.balance,next:s.next,nextBalance:s.nextBalance};
+  syncRecoveryStore_().setProperty(CORE_ANCHOR_BACKUP_KEY,JSON.stringify(j));
+  if(!coreAnchorJournal_(CORE_ANCHOR_BACKUP_KEY))throw Error('CORE_ANCHOR_BACKUP_READBACK_FAILED');
   syncRecoveryStore_().setProperty(CORE_ANCHOR_JOURNAL_KEY,JSON.stringify(j));
   try{
    if(!coreAnchorJournal_())throw Error('CORE_ANCHOR_JOURNAL_READBACK_FAILED');
