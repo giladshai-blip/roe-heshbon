@@ -2,7 +2,7 @@
   "schema": 3,
   "channel": "dev",
   "version": "dev-3.0.1",
-  "status": "offline-validated-native-acceptance-blocked",
+  "status": "core-native-acceptance-candidate-not-released",
   "architecture": "gabi-production-doron-development",
   "repository": {
     "defaultBranch": "dev",
@@ -112,16 +112,32 @@
   },
   "acceptance": {
     "offline": {
-      "status": "PASS",
-      "reportedChecks": 119,
-      "testCommit": "43c574e140ef8d0339308cfa6d38e7619511ce01",
-      "testEntry": "tests/dev-3.0.1-integrated-offline.cjs",
-      "report": "tests/dev-3.0.1-final-offline-acceptance-20261211.md"
+      "status": "PARTIAL",
+      "pureAssertions": 38,
+      "targetAndWriteGuardMocks": 11,
+      "syntaxChecks": 12,
+      "duplicateFunctionNames": 0
     },
     "native": {
-      "status": "BLOCKED",
-      "reason": "DEV recovery migration not installed; native Apps Script execution and formula acceptance not verified"
+      "status": "PENDING",
+      "entry": "src/FinalSetup.gs",
+      "function": "runCoreFinalSetup",
+      "scope": "Read-only live CORE; native formulas in verified private copy; no live sheet writes or sync",
+      "blockers": [
+        "native copy results not yet obtained",
+        "live sync recovery/failure acceptance not verified",
+        "installed script inventory and release/runtime drift unresolved",
+        "independent Gabi behavior tests pending"
+      ]
     },
     "promotionReady": false
+  },
+  "staging": {
+    "target": "CORE",
+    "executionEnabled": false,
+    "releaseAssigned": false,
+    "liveFinancialWritesEnabled": false,
+    "automaticSyncEnabled": false,
+    "diagnostic": "src/FinalSetup.gs"
   }
 }
