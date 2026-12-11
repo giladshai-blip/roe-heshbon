@@ -22,3 +22,11 @@
 
 ## Operator instruction
 Do not replace any Apps Script files in the functioning CORE project during DEV development. No further manual action on CORE is requested by this report.
+
+## Subsequent isolated native acceptance — 20:17 Asia/Jerusalem
+- Owner executed the read-only acceptance harness from commit 71deb12e0081de08a5a66577da7feeb7ccd5846a, using source snapshot 510fb9d1c13119b52a0762e473afb909b4f32cab.
+- Reported execution completed at 20:17:33: ISOLATED_RELEASE_ACCEPTANCE_PASS; 38/38 pure assertions; 49 pass, 10 warn, 0 block out of 59 controls; 30-day coverage; 3 rolling model checks; dashboard parity=true; readOnly=true; liveSyncTested=false; productionPromoted=false.
+- Independent Sheets readback confirmed test-copy QA READY with warning status, numeric forecast formulas in Z3/Z4/Z19, and all three rolling model status cells OK. Earlier connector-driven test verified PENDING blocked Z3/Z4/Z16/Z19:Z27; READY restored numeric output. These tests validate formula behavior and scoped native acceptance, not end-to-end RiseUp integration or installed production source.
+- CORE post-restore workbook backup was created 18:03:57 UTC; connector readback confirmed owner-only access, matching 39 tab names/dimensions/timezone and configuration A11:B32. Bound script source contents, trigger restoration and complete backup reproducibility have not been independently verified.
+- Live CORE config readback at this stage: refresh 2026-12-11 19:51:26, legacy Core build V5.10.1, dashboard label V5.8.0. No live writes or promotion performed.
+- Remaining blockers: installed CORE source inventory and verified restore rehearsal; isolated final integrated sync/failure/replay in native Apps Script (without production external effects); production mapping/version parity; independent agent behavior and financial assumption verification as applicable. Do not substitute the passing isolated formula test for these gates.
