@@ -34,4 +34,4 @@ Sub-agent פיננסי תחת גבי. נטען לפנסיה, ביטוח, כיס�
 - תחזית פרישה אינה ערך מובטח.
 - mutation כפוף ל־Approval Gate.
 
-כללים משותפים: `docs/project-instructions.md` + `agents/dev-engineering-agent/RUNTIME.md` + `docs/project-runtime-rules.md` לפי צורך.
+כללים משותפים: `docs/project-instructions.md` + `agents/family-cfo-agent/RUNTIME.md` + `docs/project-runtime-rules.md` לפי הצורך הפיננסי; השתמש בהקשר שכבר אומת על ידי גבי. תקלה טכנית מועברת לדורון, ולא גוררת טעינת Runtime הנדסי בידי סוכן פיננסי.
