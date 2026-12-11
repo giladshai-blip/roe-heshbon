@@ -238,6 +238,7 @@ function healthCheckV56_(allowPendingSync){
  const anchor=getConfigParam_('תאריך ושעת יתרת עו״ש'),balance=numberOrNaN_(getConfigParam_('יתרת עו״ש נוכחית ידנית'));autoBalance=numberOrNaN_(getConfigParam_('יתרת עו״ש מחושבת אוטומטית'));
  if(!isValidDate_(anchor)||anchor.getTime()>Date.now()||!isFinite(balance)||!isFinite(autoBalance))errors.push('עוגן או יתרת עו״ש מחושבת אינם תקינים');
  const autoRow=findConfigRow_('יתרת עו״ש מחושבת אוטומטית',false);if(!autoRow||getSheet_('CONFIG').getRange(autoRow,2).getFormula()!==bankBalanceFormula_('B'+findConfigRow_('יתרת עו״ש נוכחית ידנית',false),'B'+findConfigRow_('תאריך ושעת יתרת עו״ש',false)))errors.push('נוסחת העו״ש אינה תואמת למקור');
+ const anchorFormulas=getSheet_('CASHFLOW').getRange('C2:D2').getFormulas()[0];if(bankAnchorParityPlan_(anchorFormulas).some((f,i)=>f!==anchorFormulas[i]))errors.push('BANK_ANCHOR_FORECAST_PARITY_MISSING: נדרשת התקנת תיקון העוגן');
  const models=readRollingModelStatus_();if([models.annual.status,models.plan.status,models.wealth.status].some(function(v){return v!=='תקין';}))errors.push('בדיקות פנימיות של מנוע מתגלגל אינן תקינות');
  const horizon=getForecast30DayMetrics_();if(horizon.covered!==30)errors.push('תחזית 30 יום מכסה '+horizon.covered+' מתוך 30 ימים');
  const goalRow=findGoalRow_(),targetRow=findConfigRow_('יעד כרית ביטחון',false);if(getSheet_('CONFIG').getRange(targetRow,2).getFormula()!=="='יעדים'!B"+goalRow)errors.push('יעד ההגדרות אינו מפנה למקור היחיד ביעדים');
@@ -266,7 +267,7 @@ function getRiseupSyncTriggerCount_(){if(typeof ScriptApp==='undefined'||!Script
 function applyModelIntegrityFixes_(){validateModelLayout_();const goalRow=findGoalRow_(),config=getSheet_('CONFIG'),targetRow=findConfigRow_('יעד כרית ביטחון',false);const cell=config.getRange(targetRow,2),expected="='יעדים'!B"+goalRow;if(cell.getFormula()!==expected)cell.setFormula(expected); // Never rewrite legacy or rolling forecast formulas.
 }
 
-function ensureAutomaticBankBalanceFormula_(){const sh=getSheet_('CONFIG');const balanceRow=findConfigRow_('יתרת עו״ש נוכחית ידנית',false);const anchorRow=findConfigRow_('תאריך ושעת יתרת עו״ש',false);if(!balanceRow||!anchorRow)throw new Error('חסרים פרטי עוגן יתרת עו״ש בהגדרות');const row=findConfigRow_('יתרת עו״ש מחושבת אוטומטית',true);ensureGridSize_(sh,row,4);sh.getRange(row,1).setValue('יתרת עו״ש מחושבת אוטומטית');sh.getRange(row,2).setFormula(bankBalanceFormula_('B'+balanceRow,'B'+anchorRow));sh.getRange(row,2).setNumberFormat('#,##0.00 ₪');sh.getRange(row,3).setValue('₪');const note='אומדן: עוגן + תנועות בנק מיום שאחרי העוגן ועד היום, וכן תנועות ביום העוגן שנקלטו אחריו. firstSeenAt היסטורי אינו בהכרח אמין; נדרשת התאמה לבנק. עסקאות עתידיות אינן יתרה נוכחית.';sh.getRange(row,4).setValue(note);sh.getRange(row,2).setNote(note);}
+function ensureAutomaticBankBalanceFormula_(){const sh=getSheet_('CONFIG');const balanceRow=findConfigRow_('יתרת עו״ש נוכחית ידנית',false);const anchorRow=findConfigRow_('תאריך ושעת יתרת עו״ש',false);if(!balanceRow||!anchorRow)throw new Error('חסרים פרטי עוגן יתרת עו״ש בהגדרות');const row=findConfigRow_('יתרת עו״ש מחושבת אוטומטית',true);ensureGridSize_(sh,row,4);sh.getRange(row,1).setValue('יתרת עו״ש מחושבת אוטומטית');sh.getRange(row,2).setFormula(bankBalanceFormula_('B'+balanceRow,'B'+anchorRow));sh.getRange(row,2).setNumberFormat('#,##0.00 ₪');sh.getRange(row,3).setValue('₪');const note='אומדן: עוגן + תנועות בנק מיום שאחרי העוגן ועד היום, וכן תנועות ביום העוגן לפי מצב העוגן: כולן אם אינו כולל תנועות, אחרת רק אלו שנקלטו אחריו. firstSeenAt היסטורי אינו בהכרח אמין; נדרשת התאמה לבנק. עסקאות עתידיות אינן יתרה נוכחית.';sh.getRange(row,4).setValue(note);sh.getRange(row,2).setNote(note);}
 function backfillFirstSeenAt_(){return{changed:0};}
 function setupTransactionHeaders_(){const sh=getSheet_('TRANSACTIONS');ensureGridSize_(sh,1,V56.TRANSACTION_HEADERS.length);sh.getRange(1,1,1,V56.TRANSACTION_HEADERS.length).setValues([V56.TRANSACTION_HEADERS]);sh.setFrozenRows(1);}
 function setupBudgetHeaders_(){const sh=getSheet_('BUDGET');ensureGridSize_(sh,1,V56.BUDGET_HEADERS.length);sh.getRange(1,1,1,V56.BUDGET_HEADERS.length).setValues([V56.BUDGET_HEADERS]);sh.setFrozenRows(1);}
@@ -330,6 +331,7 @@ function bankDaySumFormula_(direction,day,after){
 function anchorDayBankMovementFormula_(direction,anchor,mode){
  return 'IF(REGEXMATCH('+mode+',"אינו כולל תנועות"),'+bankDaySumFormula_(direction,anchor,'')+','+bankDaySumFormula_(direction,anchor,anchor)+')';
 }
+function legacyBankBalanceFormula_(balance,anchor){function sum(direction,sameDay){const base="SUMIFS('תנועות'!F2:F,'תנועות'!H2:H,\"checkingAccount\",'תנועות'!G2:G,\""+direction+'\",';const dates=sameDay?"'תנועות'!B2:B,\">=\"&INT("+anchor+"),'תנועות'!B2:B,\"<\"&INT("+anchor+")+1,'תנועות'!U2:U,\">\"&"+anchor+",":"'תנועות'!B2:B,\">=\"&INT("+anchor+")+1,";return base+dates+"'תנועות'!B2:B,\"<\"&TODAY()+1)";}return '=IF(OR(NOT(ISNUMBER('+balance+')),NOT(ISNUMBER('+anchor+'))),"",'+balance+'+'+sum('הכנסה',false)+'-'+sum('הוצאה',false)+'+'+sum('הכנסה',true)+'-'+sum('הוצאה',true)+')';}
 function bankBalanceFormula_(balance,anchor){
  const mode=balance.replace(/B(\d+)$/,'D$1');
  if(mode===balance)throw Error('BANK_ANCHOR_REFERENCE_INVALID');
@@ -359,7 +361,7 @@ function installBankAnchorParityDev(){
   const cash=getSheet_('CASHFLOW'),cfg=getSheet_('CONFIG');
   if(findConfigRow_('יתרת עו״ש נוכחית ידנית',false)!==9||findConfigRow_('תאריך ושעת יתרת עו״ש',false)!==12||findConfigRow_('יתרת עו״ש מחושבת אוטומטית',false)!==21)throw Error('BANK_ANCHOR_CONFIG_LAYOUT_CHANGED');
   const pair=cash.getRange('C2:D2'),bal=cfg.getRange('B21'),old=pair.getFormulas()[0],before=bal.getFormula(),next=bankAnchorParityPlan_(old),target=bankBalanceFormula_('B9','B12');
-  if(!before||!before.startsWith('=IF(OR(NOT(ISNUMBER(B9)),NOT(ISNUMBER(B12)))'))throw Error('BANK_BALANCE_LAYOUT_CHANGED');
+  if(before!==target&&before!==legacyBankBalanceFormula_('B9','B12'))throw Error('BANK_BALANCE_LAYOUT_CHANGED');
   if(old.every((f,i)=>f===next[i])&&before===target)return {changed:false};
   try{
    pair.setFormulas([next]);bal.setFormula(target);SpreadsheetApp.flush();
