@@ -2,7 +2,7 @@
   "schema": 3,
   "channel": "dev",
   "version": "dev-3.0.1",
-  "status": "offline-validated-native-acceptance-blocked",
+  "status": "offline-validated-core-isolation-native-release-blocked",
   "architecture": "gabi-production-doron-development",
   "repository": {
     "defaultBranch": "dev",
@@ -113,14 +113,16 @@
   "acceptance": {
     "offline": {
       "status": "PASS",
-      "reportedChecks": 119,
-      "testCommit": "43c574e140ef8d0339308cfa6d38e7619511ce01",
-      "testEntry": "tests/dev-3.0.1-integrated-offline.cjs",
-      "report": "tests/dev-3.0.1-final-offline-acceptance-20261211.md"
+      "reportedChecks": 135,
+      "syntaxChecks": 14,
+      "testCommit": "8217fe625b4bc48090928e2096567fc76380f325",
+      "testEntry": "tests/dev-3.0.1-offline-regression.cjs",
+      "report": "tests/dev-3.0.1-release-closure-20261211.md"
     },
     "native": {
-      "status": "BLOCKED",
-      "reason": "DEV recovery migration not installed; native Apps Script execution and formula acceptance not verified"
+      "status": "PARTIAL",
+      "reason": "CORE candidate native formula acceptance succeeded in private copy before the latest bound-project isolation change; current DEV Apps Script and end-to-end live sync recovery have not been verified. Production was restored by owner; installed source backup and release parity remain unresolved.",
+      "evidence": "tests/dev-3.0.1-release-closure-20261211.md"
     },
     "promotionReady": false
   }
