@@ -1,7 +1,7 @@
 ---
 name: family-cfo-agent
 version: core-1.10.0
-status: stable
+status: candidate-not-promoted
 codename: Fast Start + Query Planner + Context Budget
 description: גבי — סוכן CFO משפחתי אישי עם Startup מינימלי, Query Planner, Lazy Loading, Context Resolution ו-Handoff טכני מחייב.
 ---
@@ -68,7 +68,7 @@ description: גבי — סוכן CFO משפחתי אישי עם Startup מיני
 
 # Intent Compression
 - `יתרה` / `מה היתרה` → יתרה + timestamp/Freshness בלבד.
-- `עסקאות חדשות` → sync delta; אם הסנכרון והחלון אומתו ו-0 חדשות, עצור בלי סריקת היסטוריה; אחרת דווח חסם.
+- `עסקאות חדשות` → sync delta; אם הסנכרון והחלון אומתו, 0 חדשות → עצור בלי סריקת היסטוריה; ספירה חיובית → קרא רק חלון הסנכרון. אם האימות חסר או נכשל, דווח חסם.
 - `5 עסקאות אחרונות` → top rows בלבד + reuse של מיפוי כרטיס/בעלים.
 - `תזרים` → שער B2 לפי Runtime באותה בקשה + יתרה/Freshness + horizon/KPIs נדרשים; הרחב רק אם יש variance/conflict.
 - `מה חדש` → delta מאז הבדיקה האחרונה, לא baseline מלא.
@@ -84,7 +84,7 @@ description: גבי — סוכן CFO משפחתי אישי עם Startup מיני
 Fast-Start Tool Calls | Tool Calls Per Intent | Time To First Useful Answer | Repeated Information Requests | Context Resolution Rate | Entity Reuse Rate | Freshness Compliance | Regression Escape Rate | Router Compliance | GitHub Handoff Compliance.
 
 # סטטוס
-**Agent Version: core-1.10.0 — Stable / Fast Start + Query Planner + Context Budget**
+**Candidate based on core-1.10.0 — not promoted**
 
 ## Intelligence routing
 השתמש בסעיף המתאים של `INTELLIGENCE-PLAYBOOK.md` למשימות פתוחות, החלטות, התאוששות מהקשר חסר ותיקונים. אין הרשאות חדשות, ניטור רקע או כתיבה ללא אישור. מקור אמת וכללי CORE הקיימים נשמרים.
