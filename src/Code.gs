@@ -17,10 +17,10 @@
 
 const V56 = {
   VERSION: 'V5.10.1',
-  DASHBOARD_VERSION: 'dev-3.0.1',
-  // DEV isolation: replace with verified CORE target only during approved promotion.
-  SPREADSHEET_ID: '1v-q4tojPLgTYCTXBfmCG_nTaLVSG5HTYtJTlew8lrvE',
-  RUNTIME_PROFILE: 'rolling-qa59-dev',
+  DASHBOARD_VERSION: 'core-3.0.1',
+  // Proposed CORE cutover target; not an approved or installed release.
+  SPREADSHEET_ID: '1a172bDSpW5L4gDXgrZDmh82NBgB2eOM2dUNiyCl1dbM',
+  RUNTIME_PROFILE: 'rolling-qa59-core',
   QA_CHECK_COUNT: 59,
   TIMEZONE: 'Asia/Jerusalem',
   API_BASE: 'https://input.riseup.co.il',
@@ -78,7 +78,7 @@ const V56 = {
 };
 
 function onOpen() {
-  assertDevBoundTarget_();
+  assertCoreBoundTarget_();
   SpreadsheetApp.getUi()
     .createMenu('💼 רואה חשבון')
     .addItem('🔄 סנכרון עכשיו', 'runV5Now')
@@ -87,7 +87,7 @@ function onOpen() {
 
 function onInstall() { onOpen(); }
 
-function setupV56() {assertDevBoundTarget_();
+function setupV56() {assertCoreBoundTarget_();
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) throw new Error('המערכת בשימוש. נסה שוב בעוד מספר שניות.');
   try {
@@ -126,17 +126,17 @@ function setupV57() { return setupV56(); }
 function setupV54() { return setupV56(); }
 function setupV5() { return setupV56(); }
 
-function setRiseupPatV5(pat) {assertDevBoundTarget_();
+function setRiseupPatV5(pat) {assertCoreBoundTarget_();
   if (!pat || typeof pat !== 'string') throw new Error('PAT חסר.');
   pat = pat.trim();
   if (!pat.startsWith('riseup_pat_')) throw new Error('PAT אינו בפורמט RiseUp תקין.');
   PropertiesService.getScriptProperties().setProperty('RISEUP_PAT', pat);
   getSpreadsheet_().toast('PAT נשמר ב-Script Properties', 'רואה חשבון', 5);
 }
-function clearRiseupPatV5(){assertDevBoundTarget_(); PropertiesService.getScriptProperties().deleteProperty('RISEUP_PAT'); }
-function getRiseupPat_(){assertDevBoundTarget_(); const pat=PropertiesService.getScriptProperties().getProperty('RISEUP_PAT'); if(!pat||!pat.startsWith('riseup_pat_')) throw new Error('RISEUP_PAT אינו מוגדר או אינו תקין.'); return pat; }
+function clearRiseupPatV5(){assertCoreBoundTarget_(); PropertiesService.getScriptProperties().deleteProperty('RISEUP_PAT'); }
+function getRiseupPat_(){assertCoreBoundTarget_(); const pat=PropertiesService.getScriptProperties().getProperty('RISEUP_PAT'); if(!pat||!pat.startsWith('riseup_pat_')) throw new Error('RISEUP_PAT אינו מוגדר או אינו תקין.'); return pat; }
 
-function syncRiseUpV5() {assertDevBoundTarget_();
+function syncRiseUpV5() {assertCoreBoundTarget_();
   const startedAt=new Date(),startMs=Date.now();
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(10000)){safeLogSync_({action:'RiseUp Sync '+V56.VERSION,status:'SKIPPED',records:0,message:'סנכרון אחר כבר פעיל',syncState:'LOCKED'});return null;}
@@ -182,7 +182,7 @@ function syncRiseUpV5() {assertDevBoundTarget_();
 
 function runV5Now(){const ui=SpreadsheetApp.getUi();try{const r=syncRiseUpV5();if(!r)return;ui.alert('הסנכרון הסתיים','חדשות: '+r.metrics.inserted+'\nעודכנו: '+r.metrics.updated+'\nיתרת עו״ש מחושבת: '+formatMoney_(r.metrics.balanceAfter)+'\n\n'+r.health.summary,ui.ButtonSet.OK);}catch(e){ui.alert('שגיאת סנכרון',String(e.message||e),ui.ButtonSet.OK);throw e;}}
 
-function syncRiseUpHistory12MonthsV5(){assertDevBoundTarget_();
+function syncRiseUpHistory12MonthsV5(){assertCoreBoundTarget_();
   const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw new Error('סנכרון אחר פעיל.');const start=Date.now();let recovery=null,failedHealth=null;
   try{
     validateRequiredSheets_();validateSyncSchema_();validateModelLayout_();const formulaGuardBefore=captureSyncFormulaGuard_();preflightSyncRecovery_('history',formulaGuardBefore);const pat=getRiseupPat_();const months=[];const now=new Date();months.push.apply(months,syncMonthsAt_(now,12).reverse());
@@ -202,13 +202,13 @@ function syncRiseUpHistory12MonthsV5(){assertDevBoundTarget_();
   }catch(e){const recoveryState=handleSyncRecoveryFailure_(recovery);safeLogSync_({action:'RiseUp History 12M '+V56.VERSION,status:'ERROR',records:0,message:String(e.message||e),syncState:recoveryState,durationMs:Date.now()-start,health:failedHealth?failedHealth.summary:'ERROR'});throw e;}finally{lock.releaseLock();}
 }
 
-function promptVerifiedBankBalanceV5(){assertDevBoundTarget_();const ui=SpreadsheetApp.getUi();const r=ui.prompt('עדכון יתרת עו״ש מאומתת','הזן יתרת עו״ש מהבנק. מספר שלילי למינוס.',ui.ButtonSet.OK_CANCEL);if(r.getSelectedButton()!==ui.Button.OK)return;const input=String(r.getResponseText()).replace(/,/g,'').replace(/₪/g,'').trim();if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(input))throw new Error('היתרה אינה מספר תקין');const value=Number(input);if(!isFinite(value))throw new Error('היתרה אינה מספר תקין');const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw new Error('סנכרון פעיל; נסה שוב לאחר סיומו');try{setConfigParam_('יתרת עו״ש נוכחית ידנית',value,'₪','עוגן מאומת ידנית; אינו יתרה חיה');setConfigParam_('תאריך ושעת יתרת עו״ש',new Date(),'תאריך/שעה','מועד אימות העוגן');ensureAutomaticBankBalanceFormula_();SpreadsheetApp.flush();refreshFinancialViewsV510_();SpreadsheetApp.flush();}finally{lock.releaseLock();}ui.alert('עודכן עוגן העו״ש',healthCheckV56_().summary,ui.ButtonSet.OK);}
+function promptVerifiedBankBalanceV5(){assertCoreBoundTarget_();const ui=SpreadsheetApp.getUi();const r=ui.prompt('עדכון יתרת עו״ש מאומתת','הזן יתרת עו״ש מהבנק. מספר שלילי למינוס.',ui.ButtonSet.OK_CANCEL);if(r.getSelectedButton()!==ui.Button.OK)return;const input=String(r.getResponseText()).replace(/,/g,'').replace(/₪/g,'').trim();if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(input))throw new Error('היתרה אינה מספר תקין');const value=Number(input);if(!isFinite(value))throw new Error('היתרה אינה מספר תקין');const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw new Error('סנכרון פעיל; נסה שוב לאחר סיומו');try{setConfigParam_('יתרת עו״ש נוכחית ידנית',value,'₪','עוגן מאומת ידנית; אינו יתרה חיה');setConfigParam_('תאריך ושעת יתרת עו״ש',new Date(),'תאריך/שעה','מועד אימות העוגן');ensureAutomaticBankBalanceFormula_();SpreadsheetApp.flush();refreshFinancialViewsV510_();SpreadsheetApp.flush();}finally{lock.releaseLock();}ui.alert('עודכן עוגן העו״ש',healthCheckV56_().summary,ui.ButtonSet.OK);}
 
-function refreshForecastsV5(){assertDevBoundTarget_();const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw new Error('סנכרון פעיל');try{validateRequiredSheets_();validateSyncSchema_();applyModelIntegrityFixes_();ensureAutomaticBankBalanceFormula_();sortTransactionsChronologically_();refreshDuplicateFormulas_();SpreadsheetApp.flush();refreshFinancialViewsV510_();SpreadsheetApp.flush();const h=healthCheckV56_();logSync_({action:'Forecast Refresh '+V56.VERSION,status:h.status,records:0,message:'רענון הפניות ללא שינוי הנחות',syncState:'FORECAST_REFRESH',health:h.summary});getSpreadsheet_().toast(h.summary,'רואה חשבון',8);return h;}finally{lock.releaseLock();}}
+function refreshForecastsV5(){assertCoreBoundTarget_();const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw new Error('סנכרון פעיל');try{validateRequiredSheets_();validateSyncSchema_();applyModelIntegrityFixes_();ensureAutomaticBankBalanceFormula_();sortTransactionsChronologically_();refreshDuplicateFormulas_();SpreadsheetApp.flush();refreshFinancialViewsV510_();SpreadsheetApp.flush();const h=healthCheckV56_();logSync_({action:'Forecast Refresh '+V56.VERSION,status:h.status,records:0,message:'רענון הפניות ללא שינוי הנחות',syncState:'FORECAST_REFRESH',health:h.summary});getSpreadsheet_().toast(h.summary,'רואה חשבון',8);return h;}finally{lock.releaseLock();}}
 
 function healthCheckV5(){const h=healthCheckV56_();SpreadsheetApp.getUi().alert('Health Check '+V56.VERSION,h.summary,SpreadsheetApp.getUi().ButtonSet.OK);return h;}
 
-function runRuntimeSelfTestV57(){assertDevBoundTarget_();
+function runRuntimeSelfTestV57(){assertCoreBoundTarget_();
   const tests=[];
   function test(name,fn){try{const detail=fn();tests.push({name:name,status:'PASS',detail:detail||''});}catch(e){tests.push({name:name,status:'FAIL',detail:String(e.message||e)});}}
   test('מבנה גיליונות',function(){validateRequiredSheets_();return 'כל גיליונות החובה קיימים';});
@@ -258,9 +258,9 @@ function checkDuplicatesV5(){const sh=getSheet_('TRANSACTIONS');const lr=sh.getL
 function scanVerificationStatusV5(){const sh=getSheet_('VERIFICATION');const lr=sh.getLastRow();const rows=lr>1?sh.getRange(2,1,lr-1,9).getDisplayValues():[];const result=summarizeVerification_(rows);SpreadsheetApp.getUi().alert('סריקת אימות','נושאים פעילים: '+result.active+' מתוך '+result.total,SpreadsheetApp.getUi().ButtonSet.OK);return result;}
 function showSystemStatusV5(){const h=healthCheckV56_();const sync=getConfigParam_('תאריך רענון אחרון');const anchor=getConfigParam_('תאריך ושעת יתרת עו״ש');const text='Core build: '+String(getConfigParam_('גרסת מערכת')||'')+'\nRuntime: '+V56.RUNTIME_PROFILE+'\nסנכרון אחרון: '+formatDateTime_(sync)+'\nאימות עו״ש: '+formatDateTime_(anchor)+'\n\n'+h.summary;SpreadsheetApp.getUi().alert('סטטוס מערכת',text,SpreadsheetApp.getUi().ButtonSet.OK);return text;}
 function openDashboardV5(){const ss=getSpreadsheet_(),sh=getSheet_('DASHBOARD');ss.setActiveSheet(sh);sh.getRange('A1').activate();}
-function installRiseupSyncTriggerV5(){assertDevBoundTarget_();deleteV5Triggers();ScriptApp.newTrigger('syncRiseUpV5').timeBased().everyHours(V56.SYNC_INTERVAL_HOURS).create();const count=getRiseupSyncTriggerCount_();if(count!==1)throw new Error('התקנת טריגר RiseUp לא הסתיימה במצב תקין; נמצאו '+count+' טריגרים');setConfigParam_('תדירות סנכרון RiseUp',V56.SYNC_INTERVAL_HOURS,'שעות','טריגר אוטומטי מאומת; syncRiseUpV5');getSpreadsheet_().toast('טריגר RiseUp הותקן: כל '+V56.SYNC_INTERVAL_HOURS+' שעות','רואה חשבון',5);return{intervalHours:V56.SYNC_INTERVAL_HOURS,triggerCount:count};}
+function installRiseupSyncTriggerV5(){assertCoreBoundTarget_();deleteV5Triggers();ScriptApp.newTrigger('syncRiseUpV5').timeBased().everyHours(V56.SYNC_INTERVAL_HOURS).create();const count=getRiseupSyncTriggerCount_();if(count!==1)throw new Error('התקנת טריגר RiseUp לא הסתיימה במצב תקין; נמצאו '+count+' טריגרים');setConfigParam_('תדירות סנכרון RiseUp',V56.SYNC_INTERVAL_HOURS,'שעות','טריגר אוטומטי מאומת; syncRiseUpV5');getSpreadsheet_().toast('טריגר RiseUp הותקן: כל '+V56.SYNC_INTERVAL_HOURS+' שעות','רואה חשבון',5);return{intervalHours:V56.SYNC_INTERVAL_HOURS,triggerCount:count};}
 function installHourlyTriggerV5(){return installRiseupSyncTriggerV5();}
-function deleteV5Triggers(){assertDevBoundTarget_();ScriptApp.getProjectTriggers().forEach(function(t){if(t.getHandlerFunction()==='syncRiseUpV5')ScriptApp.deleteTrigger(t);});}
+function deleteV5Triggers(){assertCoreBoundTarget_();ScriptApp.getProjectTriggers().forEach(function(t){if(t.getHandlerFunction()==='syncRiseUpV5')ScriptApp.deleteTrigger(t);});}
 function getRiseupSyncTriggerCount_(){if(typeof ScriptApp==='undefined'||!ScriptApp.getProjectTriggers)return-1;return ScriptApp.getProjectTriggers().filter(function(t){return t.getHandlerFunction()==='syncRiseUpV5';}).length;}
 
 function applyModelIntegrityFixes_(){validateModelLayout_();const goalRow=findGoalRow_(),config=getSheet_('CONFIG'),targetRow=findConfigRow_('יעד כרית ביטחון',false);const cell=config.getRange(targetRow,2),expected="='יעדים'!B"+goalRow;if(cell.getFormula()!==expected)cell.setFormula(expected); // Never rewrite legacy or rolling forecast formulas.
@@ -301,15 +301,15 @@ function findConfigRow_(name,create){const sh=getSheet_('CONFIG'),lr=Math.max(sh
 function getAutomaticBankBalance_(){const v=getConfigParam_('יתרת עו״ש מחושבת אוטומטית');return v===''?'':Number(v);}
 function getLastNumericValue_(sheet,col,startRow){const lr=sheet.getLastRow();if(lr<startRow)return NaN;const rows=sheet.getRange(startRow,col,lr-startRow+1,1).getValues();for(let i=rows.length-1;i>=0;i--){const n=numberOrNaN_(rows[i][0]);if(isFinite(n))return n;}return NaN;}
 function getSheet_(key){const name=V56.SHEET_NAMES[key]||key,sh=getSpreadsheet_().getSheetByName(name);if(!sh)throw new Error('לא נמצא גיליון: '+name);return sh;}
-/** DEV bound-project guard. Never open or mutate another workbook from a mismatched project. */
-function assertDevBoundTarget_(){
- const expected='1v-q4tojPLgTYCTXBfmCG_nTaLVSG5HTYtJTlew8lrvE';
- if(V56.RUNTIME_PROFILE!=='rolling-qa59-dev'||V56.SPREADSHEET_ID!==expected)throw Error('DEV_CONFIG_TARGET_MISMATCH');
+/** CORE target guard. Never open or mutate another workbook from a mismatched project. */
+function assertCoreBoundTarget_(){
+ const expected='1a172bDSpW5L4gDXgrZDmh82NBgB2eOM2dUNiyCl1dbM';
+ if(V56.RUNTIME_PROFILE!=='rolling-qa59-core'||V56.SPREADSHEET_ID!==expected)throw Error('CORE_CONFIG_TARGET_MISMATCH');
  const ss=SpreadsheetApp.getActiveSpreadsheet();
- if(!ss||ss.getId()!==expected)throw Error('DEV_BOUND_TARGET_MISMATCH');
+ if(!ss||ss.getId()!==expected)throw Error('CORE_BOUND_TARGET_MISMATCH');
  return ss;
 }
-function getSpreadsheet_(){return assertDevBoundTarget_();}
+function getSpreadsheet_(){return assertCoreBoundTarget_();}
 
 function logSync_(x){const sh=getSheet_('SYNC_LOG');setupSyncLogHeaders_();const values=[x.time||new Date(),x.action||'',x.status||'',x.records||0,x.message||'',x.cashflowHash||getConfigParam_('cashflowHash אחרון')||'',x.riseupLastUpdatedAt||'',x.syncState||'',x.tokenRef||'',x.durationMs||'',x.inserted||0,x.updated||0,x.duplicates||0,x.balanceBefore??'',x.balanceAfter??'',x.health||''];const headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];ensureGridSize_(sh,sh.getLastRow()+1,headers.length);sh.appendRow(headers.map(function(h){const i=V56.LOG_HEADERS.indexOf(h);return i<0?'':values[i];}));}
 function showSyncToast_(m,h){getSpreadsheet_().toast('חדשות '+m.inserted+' | עודכנו '+m.updated+' | עו״ש '+formatMoney_(m.balanceAfter)+'\n'+(h.status==='SUCCESS'?'🟢 תקין':h.ok?'🟡 אזהרות':'🔴 דורש בדיקה'),'RiseUp Sync '+V56.VERSION,8);}
@@ -453,7 +453,7 @@ function runSyncFormulaGuardTests(){
 
 
 /** Recovery journal: metadata only in Script Properties. Replay idempotent writes; never blindly restore financial rows. */
-function syncRecoveryStore_(){assertDevBoundTarget_();return PropertiesService.getScriptProperties();}
+function syncRecoveryStore_(){assertCoreBoundTarget_();return PropertiesService.getScriptProperties();}
 function readSyncRecovery_(){
  const raw=syncRecoveryStore_().getProperty('RISEUP_SYNC_RECOVERY_V1');if(!raw)return null;
  let j;try{j=JSON.parse(raw);}catch(e){throw Error('SYNC_RECOVERY_INVALID_JOURNAL');}
@@ -525,9 +525,9 @@ function finishSyncRecovery_(j){
  clearSyncRecovery_();
  setSyncQaState_('READY');
 }
-/** Explicit, one-time migration in the DEV spreadsheet only. Does not run sync. */
-function installSyncRecoveryQaGateDev(){assertDevBoundTarget_();
- if(V56.RUNTIME_PROFILE!=='rolling-qa59-dev')throw Error('SYNC_QA_INSTALL_DEV_ONLY');
+/** Explicit, one-time migration in the CORE spreadsheet only. Does not run sync. */
+function installSyncRecoveryQaGateCore(){assertCoreBoundTarget_();
+ if(V56.RUNTIME_PROFILE!=='rolling-qa59-core')throw Error('SYNC_QA_INSTALL_CORE_ONLY');
  const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw Error('SYNC_QA_INSTALL_LOCKED');
  try{
   if(readSyncRecovery_())throw Error('SYNC_QA_INSTALL_PENDING_RECOVERY');
