@@ -21,9 +21,9 @@
  */
 
 const DASHBOARD_V56 = {
-  SPREADSHEET_ID: '1v-q4tojPLgTYCTXBfmCG_nTaLVSG5HTYtJTlew8lrvE',
+  SPREADSHEET_ID: '1a172bDSpW5L4gDXgrZDmh82NBgB2eOM2dUNiyCl1dbM',
   DASHBOARD_SHEET_NAME: 'לוח מחוונים',
-  VERSION: 'dev-3.0.1',
+  VERSION: 'candidate-core-runtime-20261211',
   LEGACY_BUILD_ID: 'V5.10.0',
   HELPER_START_COL: 25,
   HELPER_END_COL: 26
@@ -113,6 +113,7 @@ function refreshCleanDashboardV54() { return refreshDashboardV56(); }
 function clearCleanDashboardV54() { return clearDashboardV56(); }
 
 function activateDashboardV510CoreVersion_() {
+  throw Error('CORE_CANDIDATE_NOT_RELEASED — dashboard installation disabled');
   if(typeof V56==='undefined'||!V56||typeof getFinancialSnapshotV510_!=='function')throw Error('Dashboard Core missing');
   if(V56.DASHBOARD_VERSION!==DASHBOARD_V56.VERSION)throw Error('Dashboard release mismatch');
   if(V56.SPREADSHEET_ID!==DASHBOARD_V56.SPREADSHEET_ID)throw Error('Dashboard spreadsheet target mismatch');
