@@ -150,7 +150,16 @@
         "boundScriptSourceVerified": false,
         "restoreRehearsalVerified": false
       },
-      "evidence": "tests/dev-3.0.1-release-closure-20261211.md"
+      "evidence": "tests/dev-3.0.1-release-closure-20261211.md",
+      "coreAnchorParityCandidate": {
+        "status": "MOCK_PASS_NATIVE_PENDING",
+        "source": "recovery/core-only/bank-anchor-parity/Code.gs",
+        "sourceCommit": "e5d4f18b14e4b1936f400cbd0e52e3e6f8a23261",
+        "mockChecks": 20,
+        "report": "tests/core-bank-anchor-parity-candidate-20261211.md",
+        "coreRecoveryNoChangeSyncVerified": true,
+        "productionPromoted": false
+      }
     },
     "promotionReady": false
   }
