@@ -30,6 +30,8 @@
 - Financial current-state request: עד 2 targeted reads — value + freshness/status.
 - Cross-source verification: עד 3 reads, ורק כאשר הסתירה משנה החלטה.
 - Deep investigation: אין תקרה קשיחה, אך כל read חייב להצדיק ערך חדש.
+- Before reading, group needed evidence by source/range and dependency. Batch independent ranges in a supported call where possible; keep dependent reads sequential. Reuse the verified spreadsheet ID and immutable same-ref GitHub context. If a batch is incomplete, retry only missing necessary ranges; absence is not a zero or a PASS.
+- Count actual source requests separately from orchestration calls. Do not claim time savings without measured comparable runs.
 
 ## Fast Paths
 
