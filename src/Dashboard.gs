@@ -1,6 +1,6 @@
 /**
  * ============================================================
- * רואה חשבון — Dashboard | Release dev-3.0.1 | Legacy Build V5.10.0
+ * רואה חשבון — Dashboard | Release core-3.0.1 | Legacy Build V5.10.0
  * ============================================================
  * מיועד ל-Core V5.10.1.
  *
@@ -21,9 +21,9 @@
  */
 
 const DASHBOARD_V56 = {
-  SPREADSHEET_ID: '1v-q4tojPLgTYCTXBfmCG_nTaLVSG5HTYtJTlew8lrvE',
+  SPREADSHEET_ID: '1a172bDSpW5L4gDXgrZDmh82NBgB2eOM2dUNiyCl1dbM',
   DASHBOARD_SHEET_NAME: 'לוח מחוונים',
-  VERSION: 'dev-3.0.1',
+  VERSION: 'core-3.0.1',
   LEGACY_BUILD_ID: 'V5.10.0',
   HELPER_START_COL: 25,
   HELPER_END_COL: 26
@@ -36,7 +36,7 @@ function refreshDashboardV510() { return installDashboardV56(); }
 
 function installDashboardV56() {
   activateDashboardV510CoreVersion_();
-  const ss = assertDevBoundTarget_();
+  const ss = assertCoreBoundTarget_();
   const sheet = getDashboardV56Sheet_();
   const qa = readCentralQa_();
   if(qa.errors.length)throw Error('Dashboard preflight: QA or recovery blocked');
@@ -94,7 +94,7 @@ function refreshDashboardV56() { return installDashboardV56(); }
 
 function clearDashboardV56() {
   activateDashboardV510CoreVersion_();
-  const ss = assertDevBoundTarget_();
+  const ss = assertCoreBoundTarget_();
   const sheet = getDashboardV56Sheet_();
   sheet.getCharts().forEach(function(chart){ sheet.removeChart(chart); });
   unmergeDashboardV56_(sheet);
@@ -116,8 +116,8 @@ function activateDashboardV510CoreVersion_() {
   if(typeof V56==='undefined'||!V56||typeof getFinancialSnapshotV510_!=='function')throw Error('Dashboard Core missing');
   if(V56.DASHBOARD_VERSION!==DASHBOARD_V56.VERSION)throw Error('Dashboard release mismatch');
   if(V56.SPREADSHEET_ID!==DASHBOARD_V56.SPREADSHEET_ID)throw Error('Dashboard spreadsheet target mismatch');
-  if(V56.RUNTIME_PROFILE!=='rolling-qa59-dev')throw Error('Dashboard requires isolated DEV Core');
-  assertDevBoundTarget_();
+  if(V56.RUNTIME_PROFILE!=='rolling-qa59-core')throw Error('Dashboard requires bound CORE');
+  assertCoreBoundTarget_();
 }
 
 function ensureDashboardRiskConfigV510_() {
@@ -448,7 +448,7 @@ function ensureDashboardV56Grid_(sheet) {
 
 function getDashboardV56Sheet_() {
   activateDashboardV510CoreVersion_();
-  const ss=assertDevBoundTarget_();
+  const ss=assertCoreBoundTarget_();
   const sheet=ss.getSheetByName(DASHBOARD_V56.DASHBOARD_SHEET_NAME);
   if(!sheet) throw new Error('לא נמצא גיליון בשם "'+DASHBOARD_V56.DASHBOARD_SHEET_NAME+'".');
   return sheet;
