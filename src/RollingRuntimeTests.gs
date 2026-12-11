@@ -20,8 +20,8 @@ function runRollingRuntimeTests(){
  test('missing forecast day cannot return a low',()=>{const f=fixture(2026,12,20);f.rolling.pop();const x=forecastWindow_(f.cash,f.rolling,f.now);return x.covered===29&&Number.isNaN(x.minimum)&&x.minimumDate==='';});
  test('duplicate date rejected',()=>{const f=fixture(2026,12,20);const r=[f.cash[0][0]];r[8]=0;f.rolling.push(r);try{forecastWindow_(f.cash,f.rolling,f.now);return false;}catch(e){return /כפל/.test(e.message);}});
  test('missing balance rejected',()=>{const f=fixture(2026,12,20);f.rolling[0][8]='';try{forecastWindow_(f.cash,f.rolling,f.now);return false;}catch(e){return /יתרה חסרה/.test(e.message);}});
- test('DEV target cannot be production',()=>V56.RUNTIME_PROFILE!=='rolling-qa59-dev'||V56.SPREADSHEET_ID==='1v-q4tojPLgTYCTXBfmCG_nTaLVSG5HTYtJTlew8lrvE');
- return{passed:tests.filter(t=>t.status==='PASS').length,failed:tests.filter(t=>t.status==='FAIL').length,tests};
+ test('staged CORE target and profile',()=>V56.RUNTIME_PROFILE==='rolling-qa59-core-candidate'&&V56.SPREADSHEET_ID==='1a172bDSpW5L4gDXgrZDmh82NBgB2eOM2dUNiyCl1dbM');
+ const result={passed:tests.filter(t=>t.status==='PASS').length,failed:tests.filter(t=>t.status==='FAIL').length,tests}; if(typeof Logger!=='undefined')Logger.log(JSON.stringify(result)); if(result.failed)throw Error('Rolling regression failed');return result;
 }
 
 /** Native Apps Script acceptance for DEV only. No writes, network calls or triggers. */
