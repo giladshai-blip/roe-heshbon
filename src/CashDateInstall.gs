@@ -2,6 +2,7 @@
 function buildCashDateAnnualScenario(input,calculate){return buildCashDateAnnualScenarioShared_(input,calculate);}
 
 function installCashDateForecast(){
+ throw Error('LEGACY_OPERATION_DISABLED: historical sandbox installer is not part of production cutover');
  const ss=SpreadsheetApp.getActiveSpreadsheet(),id="1crnnMPDRlCvCiaQ96YdXgcu9CDjdCPp0s4UfuAXh9wA";
  if(!ss||ss.getId()!==id)throw Error("Run only from verified backup spreadsheet, not production");
  const get=n=>{const s=ss.getSheetByName(n);if(!s)throw Error("Missing sheet "+n);return s;};
