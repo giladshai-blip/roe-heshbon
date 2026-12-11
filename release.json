@@ -2,7 +2,7 @@
   "schema": 3,
   "channel": "dev",
   "version": "dev-3.0.1",
-  "status": "beta-rehearsal-passed-backup-and-cutover-gates-open",
+  "status": "beta-local-compatibility-review-wix-and-manifest-open",
   "architecture": "gabi-production-doron-development",
   "repository": {
     "defaultBranch": "dev",
@@ -248,6 +248,28 @@
       "requiresNativeRehearsal": true,
       "requiresVerifiedBackup": true
     },
-    "promotionReady": false
+    "promotionReady": false,
+    "localCompatibility": {
+      "status": "PARTIAL",
+      "reviewed": [
+        "VerificationCenter.gs.gs",
+        "VerificationCenter.html",
+        "WixSync.gs",
+        "FinalSetup.gs"
+      ],
+      "duplicateFunctionNames": 0,
+      "menuHandlerPatch": {
+        "status": "PASS_OFFLINE",
+        "file": "src/CoreBetaSetup.gs",
+        "commit": "adef308524949c059a0b426e29c2c12116d9a6ac",
+        "checks": 3
+      },
+      "blockers": [
+        "appsscript.json not provided",
+        "Wix web-app deployment status/version/access not verified; existing site-open calls syncRiseUpV5, which requires bound active spreadsheet, and Wix still reads legacy annual Gantt",
+        "actual restored source backup content and rollback not independently verified"
+      ],
+      "productionChanged": false
+    }
   }
 }
