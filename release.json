@@ -152,13 +152,31 @@
       },
       "evidence": "tests/dev-3.0.1-release-closure-20261211.md",
       "coreAnchorParityCandidate": {
-        "status": "MOCK_PASS_NATIVE_PENDING",
+        "status": "NATIVE_PARITY_AND_UNCHANGED_SYNC_PASS",
         "source": "recovery/core-only/bank-anchor-parity/Code.gs",
         "sourceCommit": "e5d4f18b14e4b1936f400cbd0e52e3e6f8a23261",
         "mockChecks": 20,
         "report": "tests/core-bank-anchor-parity-candidate-20261211.md",
         "coreRecoveryNoChangeSyncVerified": true,
-        "productionPromoted": false
+        "productionPromoted": false,
+        "nativeReadback": true,
+        "nativeSync": {
+          "status": "PASS_WITH_EXISTING_WARNINGS",
+          "at": "2026-12-11T23:53:29+02:00",
+          "records": 247,
+          "formulaGuard": 133,
+          "inserted": 0,
+          "updated": 0,
+          "apiDuplicates": 0,
+          "centralQa": {
+            "pass": 49,
+            "warn": 10,
+            "block": 0
+          },
+          "recovery": "READY",
+          "changedTransactionSyncVerified": false
+        },
+        "bankInclusionVerified": false
       }
     },
     "promotionReady": false
