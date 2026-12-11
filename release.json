@@ -2,7 +2,7 @@
   "schema": 3,
   "channel": "dev",
   "version": "dev-3.0.1",
-  "status": "production-target-draft-not-deployable",
+  "status": "beta-package-prepared-rehearsal-required",
   "architecture": "gabi-production-doron-development",
   "repository": {
     "defaultBranch": "dev",
@@ -160,9 +160,50 @@
     "userApprovedPromotionIntent": true,
     "productionDeploymentAuthorizedByGate": false,
     "installed": false,
-    "scope": "target-mapping draft; version and component metadata reconciliation incomplete",
+    "scope": "prepared candidate; full mapped regression passed; native cutover rehearsal, installed source backup and release parity required",
     "mappedSyncMocksPassed": 38,
     "mappedFormulaTestsPassed": 9,
-    "wrongTargetGuardsPassed": 4
+    "wrongTargetGuardsPassed": 4,
+    "stage": "beta",
+    "sourcePackageCommit": "01c87a7a9aeed94033f9a77b9ecb67fff6735d64",
+    "components": {
+      "appsScriptCore": "core-3.0.1",
+      "dashboard": "core-3.0.1",
+      "devEngineeringAgent": "core-3.0.1",
+      "gabiLanguageStyle": "core-3.0.1",
+      "cashflowLiquidityAgent": "core-3.0.1",
+      "financialPlanningAgent": "core-3.0.1",
+      "householdControllerAgent": "core-3.0.1",
+      "incomeTaxAgent": "core-3.0.1",
+      "protectionRetirementAgent": "core-3.0.1",
+      "engineeringSkills": "core-3.0.1",
+      "familyCfoAgent": "core-3.0.1",
+      "conversationRouter": "core-3.0.1"
+    },
+    "offlineAcceptance": {
+      "status": "PASS",
+      "regression": 142,
+      "syntax": 15,
+      "rehearsalSyntax": "PASS",
+      "rehearsalSourceParity": "PASS",
+      "foreignTargetGuard": "PASS",
+      "runner": "tests/dev-3.0.1-core-beta-offline.cjs"
+    },
+    "nativeBetaRehearsal": {
+      "status": "PENDING",
+      "entry": "tests/dev-3.0.1-beta-rehearsal.gs",
+      "function": "runBetaRehearsal",
+      "expected": "BETA_REHEARSAL_PASS",
+      "scope": "designated private copy, no real RiseUp or trigger changes"
+    },
+    "activation": {
+      "entry": "src/CoreBetaSetup.gs",
+      "function": "runCoreBetaActivation",
+      "postSyncCheck": "runCoreBetaPostSyncCheck",
+      "status": "NOT_DEPLOYED",
+      "requiresNativeRehearsal": true,
+      "requiresVerifiedBackup": true
+    },
+    "promotionReady": false
   }
 }
