@@ -1,20 +1,5 @@
 /** #45: sandbox-only annual installation. Does not activate production, change triggers, or establish verified card dates. */
-function buildCashDateAnnualScenario(input,calculate){
- const {openingCents,baseBudgetCents,reserveCents,carCents,savingCents,buildingCents,firstSalaryCents,salaryCents,benefitCents,oneOffs,includeReserve}=input;
- let opening=openingCents;const months=[];
- for(let m=1;m<=12;m++){
- const month="2027-"+String(m).padStart(2,"0");
- const e=(id,day,cents,kind,inBudget)=>({id,day,cents,kind,inBudget,certainty:"estimated",settled:false});
- const events=[e("salary",9,m===1?firstSalaryCents:salaryCents,"income",false),e("benefit",28,benefitCents,"income",false),e("saving",15,savingCents,"expense",true),e("building",28,buildingCents,"expense",true)];
- if(m<=3)events.push(e("car",10,carCents,"expense",true));
- for(const x of oneOffs.filter(x=>x.month===month))events.push(e(x.id,x.day,x.cents,x.kind,false));
- const budget=baseBudgetCents-(m>3?carCents:0);
- const result=calculate({month,openingCents:opening,budgetCents:budget,reserveCents,events,residualDay:15,reserveDay:15,includeReserve});
- const expected=opening+events.filter(x=>x.kind==="income").reduce((s,x)=>s+x.cents,0)-budget-(includeReserve?reserveCents:0)-events.filter(x=>x.kind==="expense"&&!x.inBudget).reduce((s,x)=>s+x.cents,0);
- if(result.closingCents!==expected)throw Error("Monthly reconciliation failed "+month);
- months.push({month,...result});opening=result.closingCents;
- }return months;
-}
+function buildCashDateAnnualScenario(input,calculate){return buildCashDateAnnualScenarioShared_(input,calculate);}
 
 function installCashDateForecast(){
  const ss=SpreadsheetApp.getActiveSpreadsheet(),id="1crnnMPDRlCvCiaQ96YdXgcu9CDjdCPp0s4UfuAXh9wA";
