@@ -320,7 +320,58 @@ function formatDateTime_(d){return isValidDate_(d)?Utilities.formatDate(d,V56.TI
 function formatMoney_(n){return isFinite(numberOrNaN_(n))?Number(n).toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₪':'לא זמין';}
 function columnToLetter_(n){let s='';while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return s;}
 
-function bankBalanceFormula_(balance,anchor){function sum(direction,sameDay){const base="SUMIFS('תנועות'!F2:F,'תנועות'!H2:H,\"checkingAccount\",'תנועות'!G2:G,\""+direction+'\",';const dates=sameDay?"'תנועות'!B2:B,\">=\"&INT("+anchor+"),'תנועות'!B2:B,\"<\"&INT("+anchor+")+1,'תנועות'!U2:U,\">\"&"+anchor+",":"'תנועות'!B2:B,\">=\"&INT("+anchor+")+1,";return base+dates+"'תנועות'!B2:B,\"<\"&TODAY()+1)";}return '=IF(OR(NOT(ISNUMBER('+balance+')),NOT(ISNUMBER('+anchor+'))),"",'+balance+'+'+sum('הכנסה',false)+'-'+sum('הוצאה',false)+'+'+sum('הכנסה',true)+'-'+sum('הוצאה',true)+')';}
+// Keep the bank component of anchor-day forecast and calculated balance on one policy.
+// firstSeenAt is ingestion time, NOT bank posting time. Central QA B20 retains the uncertainty.
+function bankDaySumFormula_(direction,day,after){
+ if(direction!=='הכנסה'&&direction!=='הוצאה')throw Error('BANK_DIRECTION_INVALID');
+ const b="'תנועות'!B2:B",h="'תנועות'!H2:H",g="'תנועות'!G2:G",f="'תנועות'!F2:F",u="'תנועות'!U2:U";
+ return 'SUMIFS('+f+','+h+',"checkingAccount",'+g+',"'+direction+'",'+b+',">="&INT('+day+'),'+b+',"<"&INT('+day+')+1'+(after?','+u+',">"&'+after:'')+')';
+}
+function anchorDayBankMovementFormula_(direction,anchor,mode){
+ return 'IF(REGEXMATCH('+mode+',"אינו כולל תנועות"),'+bankDaySumFormula_(direction,anchor,'')+','+bankDaySumFormula_(direction,anchor,anchor)+')';
+}
+function bankBalanceFormula_(balance,anchor){
+ const mode=balance.replace(/B(\d+)$/,'D$1');
+ if(mode===balance)throw Error('BANK_ANCHOR_REFERENCE_INVALID');
+ function later(direction){return "SUMIFS('תנועות'!F2:F,'תנועות'!H2:H,\"checkingAccount\",'תנועות'!G2:G,\""+direction+"\",'תנועות'!B2:B,\">=\"&INT("+anchor+")+1,'תנועות'!B2:B,\"<\"&TODAY()+1)";}
+ return '=IF(OR(NOT(ISNUMBER('+balance+')),NOT(ISNUMBER('+anchor+'))),"",'+balance+'+'+later('הכנסה')+'-'+later('הוצאה')+'+'+anchorDayBankMovementFormula_('הכנסה',anchor,mode)+'-'+anchorDayBankMovementFormula_('הוצאה',anchor,mode)+')';
+}
+// Refuse unfamiliar formulas instead of overwriting planned events or card reconciliation.
+function anchorForecastFormula_(formula,direction){
+ const prefix='=IF(A2="","",';
+ const old='IF(REGEXMATCH(\'הגדרות\'!$D$9,"אינו כולל תנועות"),SUMIFS(\'תנועות\'!$F$2:$F,\'תנועות\'!$B$2:$B,">="&A2,\'תנועות\'!$B$2:$B,"<"&A2+1,\'תנועות\'!$H$2:$H,"checkingAccount",\'תנועות\'!$G$2:$G,"'+direction+'"),0)';
+ const next=anchorDayBankMovementFormula_(direction,"'הגדרות'!$B$12","'הגדרות'!$D$9");
+ if(formula.startsWith(prefix+next+'+SUMPRODUCT('))return formula;
+ if(!formula.startsWith(prefix+old+'+SUMPRODUCT('))throw Error('BANK_ANCHOR_FORECAST_LAYOUT_CHANGED');
+ return prefix+next+formula.slice((prefix+old).length);
+}
+function bankAnchorParityPlan_(formulas){
+ if(!Array.isArray(formulas)||formulas.length!==2||formulas.some(f=>typeof f!=='string'))throw Error('BANK_ANCHOR_FORECAST_LAYOUT_CHANGED');
+ return [anchorForecastFormula_(formulas[0],'הכנסה'),anchorForecastFormula_(formulas[1],'הוצאה')];
+}
+// Explicit, idempotent migration; never invoked automatically by sync. DEV guard first.
+function installBankAnchorParityDev(){
+ assertDevBoundTarget_();
+ const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw Error('BANK_ANCHOR_LOCK_BUSY');
+ try{
+  validateModelLayout_();
+  if(readSyncRecovery_())throw Error('SYNC_RECOVERY_PENDING');
+  const cash=getSheet_('CASHFLOW'),cfg=getSheet_('CONFIG');
+  if(findConfigRow_('יתרת עו״ש נוכחית ידנית',false)!==9||findConfigRow_('תאריך ושעת יתרת עו״ש',false)!==12||findConfigRow_('יתרת עו״ש מחושבת אוטומטית',false)!==21)throw Error('BANK_ANCHOR_CONFIG_LAYOUT_CHANGED');
+  const pair=cash.getRange('C2:D2'),bal=cfg.getRange('B21'),old=pair.getFormulas()[0],before=bal.getFormula(),next=bankAnchorParityPlan_(old),target=bankBalanceFormula_('B9','B12');
+  if(!before||!before.startsWith('=IF(OR(NOT(ISNUMBER(B9)),NOT(ISNUMBER(B12)))'))throw Error('BANK_BALANCE_LAYOUT_CHANGED');
+  if(old.every((f,i)=>f===next[i])&&before===target)return {changed:false};
+  try{
+   pair.setFormulas([next]);bal.setFormula(target);SpreadsheetApp.flush();
+   if(pair.getFormulas()[0].some((f,i)=>f!==next[i])||bal.getFormula()!==target)throw Error('BANK_ANCHOR_READBACK_FAILED');
+   return {changed:true};
+  }catch(e){
+   pair.setFormulas([old]);bal.setFormula(before);SpreadsheetApp.flush();
+   if(pair.getFormulas()[0].some((f,i)=>f!==old[i])||bal.getFormula()!==before)throw Error('BANK_ANCHOR_ROLLBACK_FAILED');
+   throw e;
+  }
+ }finally{lock.releaseLock();}
+}
 function transactionKeyFromRow_(r){const id=String(r[0]??'').trim();return id?'id:'+id:(transactionFingerprintFromRow_(r)?'fp:'+transactionFingerprintFromRow_(r):'');}
 function summarizeVerification_(rows){let active=0,total=0;rows.forEach(function(r){if(!r[0])return;total++;const lifecycle=String(r[8]||'').trim();if(/נסגר|הוחלף|לא פעיל/.test(lifecycle))return;if(lifecycle){if(/פעיל|דורש רענון/.test(lifecycle))active++;return;}const status=String(r[5]||'');if(!/לא פעיל|נסגר|הוחלף/.test(status)&&/פעיל|דורש|פער|חסר|לא אומת|חלקית/.test(status))active++;});return{active:active,total:total};}
 function syncMonthsAt_(now,count){const current=formatMonth_(now).split('-').map(Number),out=[];for(let i=0;i<count;i++){const index=current[0]*12+current[1]-1-i;out.push(Math.floor(index/12)+'-'+String(index%12+1).padStart(2,'0'));}return out;}
