@@ -46,13 +46,14 @@ function runOfflineRegression(src) {
  for(const key of ['setup','sync','history','pat','clearPat','deleteTriggers','installTrigger','installQa','open','refresh','verify'])check('DEV foreign CORE blocks '+key+' before side effects',()=>{const f=targetFixture(foreign);return reject(()=>f.api[key](),/DEV_BOUND_TARGET_MISMATCH/)&&f.effects()===0;});
  check('DEV missing active workbook rejected',()=>{const f=targetFixture(null);return reject(()=>f.api.sync(),/DEV_BOUND_TARGET_MISMATCH/)&&f.effects()===0;});
  check('dashboard formula writer rejects foreign sheet',()=>{let f=fixture();return reject(()=>f.api.formulas({getParent:()=>({getId:()=>foreign}),getName:()=>'לוח מחוונים'}),/formula target mismatch/)&&f.counts().mutations===0;});
+ add('bank anchor parity',new Function(src['tests/dev-3.0.1-bank-anchor-parity.mock.cjs']+'\nreturn runBankAnchorParityCases(arguments[0]);')(code));
  const syntax=[];for(const [p,s] of Object.entries(src)){try{new Function(s);syntax.push({name:p,status:'PASS'})}catch(e){syntax.push({name:p,status:'FAIL',error:String(e)})}}
  try{new Function(Object.entries(src).filter(([p])=>p.endsWith('.gs')).map(([,s])=>s).join('\n'));syntax.push({name:'combined Apps Script namespace',status:'PASS'})}catch(e){syntax.push({name:'combined Apps Script namespace',status:'FAIL',error:String(e)})}
  return {results,syntax};
 }
 if(typeof require!=='undefined'&&require.main===module){
  const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'..');
- const paths=fs.readdirSync(path.join(root,'src')).filter(x=>x.endsWith('.gs')).map(x=>'src/'+x).concat(['tests/sync-formula-guard.mock.cjs','tests/dev-3.0.1-cash-date-boundary.mock.cjs']);
+ const paths=fs.readdirSync(path.join(root,'src')).filter(x=>x.endsWith('.gs')).map(x=>'src/'+x).concat(['tests/sync-formula-guard.mock.cjs','tests/dev-3.0.1-cash-date-boundary.mock.cjs','tests/dev-3.0.1-bank-anchor-parity.mock.cjs']);
  const res=runOfflineRegression(Object.fromEntries(paths.map(p=>[p,fs.readFileSync(path.join(root,p),'utf8')])));
  console.log(JSON.stringify(res,null,2));if([...res.results,...res.syntax].some(x=>x.status==='FAIL'))process.exitCode=1;
 }
