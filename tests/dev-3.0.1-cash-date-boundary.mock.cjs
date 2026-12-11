@@ -1,5 +1,5 @@
 // DEV regression harness: synthetic inputs only. No live Apps Script/Sheets calls.
-// Two expected-to-reject cases currently FAIL; do not suppress them.
+// Invalid input and arithmetic must fail closed.
 function runCashDateBoundaryCases(source) {
  const {forecastCashDates:calc,forecastMonthlyCashScenario:monthly,buildCashDateScenarioFromSheetRows:build}=new Function(source+"\nreturn {forecastCashDates,forecastMonthlyCashScenario,buildCashDateScenarioFromSheetRows};")();
  const base={month:"2027-01",openingCents:100000,budgetCents:60000,events:[],residualDay:15};
@@ -22,8 +22,13 @@ function runCashDateBoundaryCases(source) {
  test("purchase date not a bank date",()=>rejects(()=>build({...input,cardAggregates:[{...input.cardAggregates[0],isPurchaseDate:true}]})));
  test("invalid reserve budget split",()=>rejects(()=>monthly(build({...input,reserveCents:70000}),calc)));
  test("unsafe integer result must reject",()=>rejects(()=>calc({...base,openingCents:Number.MAX_SAFE_INTEGER,budgetCents:0,events:[event]})));
- // Proposed fail-closed input contract; confirm supported evidence enum with caller before fixing.
+ // Explicit evidence vocabulary: verified or estimated; unknown values fail closed.
  test("unknown card date evidence enum must reject",()=>rejects(()=>build({...input,cardAggregates:[{...input.cardAggregates[0],bankDateEvidence:"unrecognized"}]})));
+ test("estimated card date remains estimated",()=>build({...input,cardAggregates:[{...input.cardAggregates[0],bankDateEvidence:"estimated"}]}).plannedEvents[1].certainty==="estimated");
+ test("daily sum overflow rejected",()=>rejects(()=>calc({...base,budgetCents:0,events:[{...event,cents:Number.MAX_SAFE_INTEGER},{...event,id:"other",cents:1}]})));
+ test("intraday underflow rejected even when same-day income offsets",()=>rejects(()=>calc({...base,openingCents:-Number.MAX_SAFE_INTEGER,budgetCents:0,events:[{...event,cents:1},{...event,id:"expense",kind:"expense",cents:1}]})));
+ test("null event rejected",()=>rejects(()=>calc({...base,events:[null]})));
+ test("unrecognized reserve flag rejected",()=>rejects(()=>calc({...base,includeReserve:"false"})));
  return cases;
 }
 if(typeof require!=="undefined"&&require.main===module){
