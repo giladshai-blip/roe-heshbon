@@ -2,7 +2,7 @@
   "schema": 3,
   "channel": "dev",
   "version": "dev-3.0.1",
-  "status": "beta-wix-deferred-source-backup-gate-open",
+  "status": "beta-activated-live-sync-verification-pending",
   "architecture": "gabi-production-doron-development",
   "repository": {
     "defaultBranch": "dev",
@@ -159,7 +159,7 @@
     "sourceDevCommit": "3298408875e58b2d89a57ce8643605f47fb1c309",
     "userApprovedPromotionIntent": true,
     "productionDeploymentAuthorizedByGate": false,
-    "installed": false,
+    "installed": "ACTIVATED_SOURCE_PARITY_PENDING",
     "scope": "Native installation and focused synthetic retry acceptance passed in separate runs. Restored installed source backup/rollback, local-only compatibility, complete release parity and controlled live sync still open.",
     "mappedSyncMocksPassed": 38,
     "mappedFormulaTestsPassed": 9,
@@ -244,9 +244,30 @@
       "entry": "src/CoreBetaSetup.gs",
       "function": "runCoreBetaActivation",
       "postSyncCheck": "runCoreBetaPostSyncCheck",
-      "status": "NOT_DEPLOYED",
+      "status": "PASS_USER_LOG_AND_SHEET_READBACK",
       "requiresNativeRehearsal": true,
-      "requiresVerifiedBackup": true
+      "requiresVerifiedBackup": true,
+      "completedAt": "2026-12-11T22:05:09+02:00",
+      "integratedChecks": 11,
+      "pureAssertions": 38,
+      "controls": {
+        "pass": 49,
+        "warn": 10,
+        "block": 0,
+        "total": 59
+      },
+      "coverageDays": 30,
+      "health": "WARNING",
+      "visibleRiseupTriggers": 1,
+      "realRiseUpCalled": false,
+      "readback": {
+        "qa": "READY",
+        "dashboard": "core-3.0.1",
+        "runtime": "rolling-qa59-core",
+        "lastRefresh": "2026-12-11T21:19:21+02:00"
+      },
+      "actualFullInstalledSourceVerified": false,
+      "sourceBackupAndRollbackVerified": false
     },
     "promotionReady": false,
     "localCompatibility": {
