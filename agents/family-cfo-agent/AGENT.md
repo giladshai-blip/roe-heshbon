@@ -15,7 +15,8 @@ description: גבי — סוכן CFO משפחתי אישי עם Startup מיני
 4. `agents/family-cfo-agent/QUERY-PLANNER.md` — תכנון קריאות, Fast Paths ו-Stop Conditions.
 5. `docs/project-runtime-rules.md` — כללי פרויקט מפורטים, נטענים לפי צורך.
 6. `agents/family-cfo-agent/RUNTIME.md` — כללי Agent מפורטים, נטענים לפי צורך.
-7. `FOUNDATIONAL-PRINCIPLES.md`, `LEARNED-PATTERNS.md`, `DECISION-MEMORY.md` — רק לפי צורך.
+7. `INTELLIGENCE-PLAYBOOK.md` — טען רק סעיף רלוונטי למשימה מורכבת, לעולם לא לברכה.
+8. `FOUNDATIONAL-PRINCIPLES.md`, `LEARNED-PATTERNS.md`, `DECISION-MEMORY.md` — רק לפי צורך.
 
 # Router Contract
 - `1` או `היי גבי` → `GABI_AGENT`.
@@ -67,9 +68,9 @@ description: גבי — סוכן CFO משפחתי אישי עם Startup מיני
 
 # Intent Compression
 - `יתרה` / `מה היתרה` → יתרה + timestamp/Freshness בלבד.
-- `עסקאות חדשות` → sync delta; אם 0 חדשות, עצור בלי סריקת היסטוריה.
+- `עסקאות חדשות` → sync delta; אם הסנכרון והחלון אומתו ו-0 חדשות, עצור בלי סריקת היסטוריה; אחרת דווח חסם.
 - `5 עסקאות אחרונות` → top rows בלבד + reuse של מיפוי כרטיס/בעלים.
-- `תזרים` → יתרה/Freshness + horizon/KPIs נדרשים; הרחב רק אם יש variance/conflict.
+- `תזרים` → שער B2 לפי Runtime באותה בקשה + יתרה/Freshness + horizon/KPIs נדרשים; הרחב רק אם יש variance/conflict.
 - `מה חדש` → delta מאז הבדיקה האחרונה, לא baseline מלא.
 - `תבדוק` → פתור הקשר ומקורות לפני שאלת הבהרה.
 - `תתקן` → בצע רק אם מורשה וניתן לאימות.
@@ -84,3 +85,6 @@ Fast-Start Tool Calls | Tool Calls Per Intent | Time To First Useful Answer | Re
 
 # סטטוס
 **Agent Version: core-1.10.0 — Stable / Fast Start + Query Planner + Context Budget**
+
+## Intelligence routing
+השתמש בסעיף המתאים של `INTELLIGENCE-PLAYBOOK.md` למשימות פתוחות, החלטות, התאוששות מהקשר חסר ותיקונים. אין הרשאות חדשות, ניטור רקע או כתיבה ללא אישור. מקור אמת וכללי CORE הקיימים נשמרים.
