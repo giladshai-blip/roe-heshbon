@@ -13,11 +13,11 @@ function buildCashDateScenarioFromSheetRows(data) {
   if(!Array.isArray(bankEvents)||!Array.isArray(cardAggregates))throw Error("bank and card input required");
   const cardIds=new Set();
   const cards=cardAggregates.map(c=>{
-    if(!c.accountKey||!c.bankDateEvidence||c.isPurchaseDate===true||c.month!==month||!Number.isInteger(c.bankDay)||typeof c.inBudget!=="boolean")throw Error("unresolved card bank date or budget mapping");
+    if(!c||typeof c.accountKey!=="string"||!c.accountKey.trim()||!["verified","estimated"].includes(c.bankDateEvidence)||c.isPurchaseDate===true||c.month!==month||!Number.isInteger(c.bankDay)||typeof c.inBudget!=="boolean")throw Error("unresolved card bank date or budget mapping");
     const id="card:"+c.accountKey+":"+month;
     if(cardIds.has(id))throw Error("duplicate card aggregate");cardIds.add(id);
     return {id,day:c.bankDay,cents:c.netDebitCents,kind:"expense",certainty:c.bankDateEvidence==="verified"&&c.amountVerified===true?"verified":"estimated",inBudget:c.inBudget,settled:false};
   });
-  if(bankEvents.some(e=>e.id.startsWith("card:")||e.sourceType==="creditCard"))throw Error("card entries must use aggregates only");
+  if(bankEvents.some(e=>!e||typeof e.id!=="string"||e.id.startsWith("card:")||e.sourceType==="creditCard"))throw Error("card entries must use aggregates only");
   return {month,openingCents,totalBudgetCents,reserveCents,plannedEvents:bankEvents.concat(cards),assumedResidualDay,assumedReserveDay,includeReserve};
 }
