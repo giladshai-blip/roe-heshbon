@@ -2,7 +2,7 @@
   "schema": 3,
   "channel": "dev",
   "version": "dev-3.0.1",
-  "status": "beta-manifest-reviewed-deployment-and-backup-open",
+  "status": "beta-wix-deferred-source-backup-gate-open",
   "architecture": "gabi-production-doron-development",
   "repository": {
     "defaultBranch": "dev",
@@ -283,7 +283,23 @@
         "dependencies": {},
         "changeRequired": false,
         "deployedVersionVerified": false
+      },
+      "wixScope": {
+        "status": "DEFERRED_BY_OWNER",
+        "includedInBetaActivation": false,
+        "redeploy": false,
+        "changePermissions": false,
+        "existingDeploymentUnverified": true,
+        "concurrentLegacyWriterRisk": "Do not invoke Wix during controlled cutover; existing deployment not verified. Wix is not accepted or promoted as part of the beta."
       }
+    },
+    "installationPackage": {
+      "commit": "adef308524949c059a0b426e29c2c12116d9a6ac",
+      "files": 11,
+      "combinedSyntax": "PASS",
+      "deltaFromNativeRehearsal": "Menu handler alias only; 3 offline checks passed",
+      "verifiedPrivateWorkbookBackup": true,
+      "sourceBackupAndRollbackVerified": false
     }
   }
 }
