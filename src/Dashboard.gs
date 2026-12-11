@@ -21,7 +21,7 @@
  */
 
 const DASHBOARD_V56 = {
-  SPREADSHEET_ID: '1a172bDSpW5L4gDXgrZDmh82NBgB2eOM2dUNiyCl1dbM',
+  SPREADSHEET_ID: '1v-q4tojPLgTYCTXBfmCG_nTaLVSG5HTYtJTlew8lrvE',
   DASHBOARD_SHEET_NAME: 'לוח מחוונים',
   VERSION: 'dev-3.0.1',
   LEGACY_BUILD_ID: 'V5.10.0',
@@ -38,6 +38,8 @@ function installDashboardV56() {
   activateDashboardV510CoreVersion_();
   const ss = SpreadsheetApp.openById(DASHBOARD_V56.SPREADSHEET_ID);
   const sheet = getDashboardV56Sheet_();
+  const snapshot = getFinancialSnapshotV510_();
+  if(snapshot.coveredDays!==30||!Number.isFinite(snapshot.low30)||!Number.isFinite(snapshot.monthEnd)||!['תקין','דורש בדיקה'].includes(snapshot.centralGate))throw Error('Dashboard preflight: forecast unavailable or QA blocked');
 
   ensureDashboardV56Grid_(sheet);
   sheet.getCharts().forEach(function(chart){ sheet.removeChart(chart); });
@@ -58,7 +60,7 @@ function installDashboardV56() {
 
   configureDashboardV56Grid_(sheet);
   ensureDashboardRiskConfigV510_();
-  buildDashboardV56HelperData_(sheet);
+  buildDashboardV56HelperData_(sheet, snapshot);
   buildDashboardV56Layout_(sheet);
   guardDashboardV561_(sheet);
   applyDashboardV56ConditionalFormatting_(sheet);
@@ -89,6 +91,7 @@ function installDashboardV56() {
 function refreshDashboardV56() { return installDashboardV56(); }
 
 function clearDashboardV56() {
+  activateDashboardV510CoreVersion_();
   const ss = SpreadsheetApp.openById(DASHBOARD_V56.SPREADSHEET_ID);
   const sheet = getDashboardV56Sheet_();
   sheet.getCharts().forEach(function(chart){ sheet.removeChart(chart); });
@@ -108,9 +111,10 @@ function refreshCleanDashboardV54() { return refreshDashboardV56(); }
 function clearCleanDashboardV54() { return clearDashboardV56(); }
 
 function activateDashboardV510CoreVersion_() {
-  try {
-    if (typeof V56 !== 'undefined' && V56 && V56.DASHBOARD_VERSION !== DASHBOARD_V56.VERSION) throw new Error('Dashboard release mismatch');
-  } catch (e) { throw e; }
+  if(typeof V56==='undefined'||!V56||typeof getFinancialSnapshotV510_!=='function')throw Error('Dashboard Core missing');
+  if(V56.DASHBOARD_VERSION!==DASHBOARD_V56.VERSION)throw Error('Dashboard release mismatch');
+  if(V56.SPREADSHEET_ID!==DASHBOARD_V56.SPREADSHEET_ID)throw Error('Dashboard spreadsheet target mismatch');
+  if(V56.RUNTIME_PROFILE!=='rolling-qa59-dev')throw Error('Dashboard requires isolated DEV Core');
 }
 
 function ensureDashboardRiskConfigV510_() {
@@ -131,7 +135,7 @@ function ensureDashboardRiskConfigV510_() {
   });
 }
 
-function buildDashboardV56HelperData_(sheet) {
+function buildDashboardV56HelperData_(sheet, optionalSnapshot) {
   const helper = [
     ['מדד','ערך'],
     ['יתרת עו״ש מחושבת',''],
@@ -166,7 +170,7 @@ function buildDashboardV56HelperData_(sheet) {
   if (typeof getFinancialSnapshotV510_ !== 'function') {
     throw new Error('Core V5.10.1 אינו מותקן.');
   }
-  const snapshot = getFinancialSnapshotV510_();
+  const snapshot = optionalSnapshot || getFinancialSnapshotV510_();
   if (snapshot.coveredDays !== 30) {
     throw new Error('תחזית 30 יום אינה מלאה: ' + snapshot.coveredDays + '/30.');
   }
@@ -175,23 +179,7 @@ function buildDashboardV56HelperData_(sheet) {
   sheet.getRange('Z17').setFormula(`=IFERROR(INDEX(FILTER('התראות מערכת'!E2:E,'התראות מערכת'!I2:I="פתוח"),1),"אין התראות פתוחות")`);
   sheet.getRange('Z18').setFormula(`=IFERROR(INDEX(FILTER('התראות מערכת'!F2:F,'התראות מערכת'!I2:I="פתוח"),1),"")`);
 
-  const frame = `INDEX('הגדרות'!B:B,MATCH("מסגרת עו״ש מאומתת",'הגדרות'!A:A,0))`;
-  const rateLow = `INDEX('הגדרות'!B:B,MATCH("ריבית חובה עו״ש — נמוכה",'הגדרות'!A:A,0))`;
-  const rateHigh = `INDEX('הגדרות'!B:B,MATCH("ריבית חובה עו״ש — גבוהה",'הגדרות'!A:A,0))`;
-  const rateOver = `INDEX('הגדרות'!B:B,MATCH("ריבית חריגה עו״ש",'הגדרות'!A:A,0))`;
-  const lowZoneThreshold = `INDEX('הגדרות'!B:B,MATCH("סף אזור שפל 30 יום",'הגדרות'!A:A,0))`;
-  const dates = `VSTACK('תזרים'!A2:A40,'גאנט תזרים שנתי'!A16:A420)`;
-  const balances = `VSTACK('תזרים'!G2:G40,'גאנט תזרים שנתי'!I16:I420)`;
-
-  sheet.getRange('Z19').setFormula(`=LET(d,${dates},b,${balances},MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))))`);
-  sheet.getRange('Z20').setFormula(`=LET(d,${dates},b,${balances},m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),TEXTJOIN(", ",TRUE,TEXT(FILTER(d,d>=TODAY(),d<TODAY()+30,ROUND(b,2)=ROUND(m,2)),"dd/MM/yyyy")))`);
-  sheet.getRange('Z21').setFormula(`=LET(d,${dates},b,${balances},m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),z,FILTER(d,d>=TODAY(),d<TODAY()+30,b<=m+${lowZoneThreshold}),IF(ROWS(z)=1,TEXT(INDEX(z,1),"dd/MM/yyyy"),TEXT(MIN(z),"dd/MM")&"–"&TEXT(MAX(z),"dd/MM/yyyy")))`);
-  sheet.getRange('Z22').setFormula(`=LET(d,${dates},b,${balances},m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),ROWS(FILTER(d,d>=TODAY(),d<TODAY()+30,b<=m+${lowZoneThreshold})))`);
-  sheet.getRange('Z23').setFormula(interestFormulaV510_(dates, balances, frame, rateLow, rateOver, false, lowZoneThreshold));
-  sheet.getRange('Z24').setFormula(interestFormulaV510_(dates, balances, frame, rateHigh, rateOver, false, lowZoneThreshold));
-  sheet.getRange('Z25').setFormula(interestFormulaV510_(dates, balances, frame, rateLow, rateOver, true, lowZoneThreshold));
-  sheet.getRange('Z26').setFormula(interestFormulaV510_(dates, balances, frame, rateHigh, rateOver, true, lowZoneThreshold));
-  sheet.getRange('Z27').setFormula(`=LET(d,${dates},b,${balances},COUNTIF(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b)),"<0"))`);
+  writeDashboardForecastFormulasV510_(sheet);
 
   sheet.getRange('Z2:Z4').setNumberFormat('#,##0.00 ₪');
   sheet.getRange('Z5').setNumberFormat('0.0');
@@ -203,6 +191,32 @@ function buildDashboardV56HelperData_(sheet) {
   sheet.getRange('Z22').setNumberFormat('0');
   sheet.getRange('Z23:Z26').setNumberFormat('#,##0.00 ₪');
   sheet.getRange('Z27').setNumberFormat('0');
+}
+
+function writeDashboardForecastFormulasV510_(sheet) {
+  const frame = `INDEX('הגדרות'!B:B,MATCH("מסגרת עו״ש מאומתת",'הגדרות'!A:A,0))`;
+  const rateLow = `INDEX('הגדרות'!B:B,MATCH("ריבית חובה עו״ש — נמוכה",'הגדרות'!A:A,0))`;
+  const rateHigh = `INDEX('הגדרות'!B:B,MATCH("ריבית חובה עו״ש — גבוהה",'הגדרות'!A:A,0))`;
+  const rateOver = `INDEX('הגדרות'!B:B,MATCH("ריבית חריגה עו״ש",'הגדרות'!A:A,0))`;
+  const lowZoneThreshold = `INDEX('הגדרות'!B:B,MATCH("סף אזור שפל 30 יום",'הגדרות'!A:A,0))`;
+  const dates = `VSTACK('תזרים'!A2:A32,'תחזית מתגלגלת'!A16:A381)`;
+  const balances = `VSTACK('תזרים'!G2:G32,'תחזית מתגלגלת'!I16:I381)`;
+
+  const qa = `OR('בקרת תקינות'!B2="תקין",'בקרת תקינות'!B2="דורש בדיקה")`;
+  const guarded = f=>`=IFERROR(IF(ISNUMBER($Z$19),${f.slice(1)},"לא זמין"),"לא זמין")`;
+  sheet.getRange('Z19').setFormula(`=IFERROR(LET(d,${dates},b,${balances},wd,FILTER(d,d>=TODAY(),d<TODAY()+30),wb,FILTER(b,d>=TODAY(),d<TODAY()+30),IF(AND(${qa},ROWS(wd)=30,COUNTUNIQUE(ARRAYFORMULA(INT(wd)))=30,COUNT(wb)=30),MIN(wb),"לא זמין")),"לא זמין")`);
+  sheet.getRange('Z3').setFormula(`=IFERROR(LET(v,FILTER('תזרים'!G2:G32,'תזרים'!A2:A32=EOMONTH(TODAY(),0)),IF(AND(${qa},ROWS(v)=1,COUNT(v)=1),INDEX(v,1),"לא זמין")),"לא זמין")`);
+  sheet.getRange('Z4').setFormula('=IF(ISNUMBER(Z19),Z19,"לא זמין")').setNote('מקור: חלון 30 ימים קנוני ובקרת תקינות');
+  sheet.getRange('Z16').setFormula('=IF(AND(ISNUMBER(Z15),Z15>0,ISNUMBER(Z19)),Z15+Z19,"לא זמין")');
+  sheet.getRange('Z20').setFormula(guarded(`=LET(d,${dates},b,${balances},m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),TEXTJOIN(", ",TRUE,TEXT(FILTER(d,d>=TODAY(),d<TODAY()+30,ROUND(b,2)=ROUND(m,2)),"dd/MM/yyyy")))`));
+  sheet.getRange('Z21').setFormula(guarded(`=LET(d,${dates},b,${balances},m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),z,FILTER(d,d>=TODAY(),d<TODAY()+30,b<=m+${lowZoneThreshold}),IF(ROWS(z)=1,TEXT(INDEX(z,1),"dd/MM/yyyy"),TEXT(MIN(z),"dd/MM")&"–"&TEXT(MAX(z),"dd/MM/yyyy")))`));
+  sheet.getRange('Z22').setFormula(guarded(`=LET(d,${dates},b,${balances},m,MIN(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b))),ROWS(FILTER(d,d>=TODAY(),d<TODAY()+30,b<=m+${lowZoneThreshold})))`));
+  sheet.getRange('Z23').setFormula(guarded(interestFormulaV510_(dates, balances, frame, rateLow, rateOver, false, lowZoneThreshold)));
+  sheet.getRange('Z24').setFormula(guarded(interestFormulaV510_(dates, balances, frame, rateHigh, rateOver, false, lowZoneThreshold)));
+  sheet.getRange('Z25').setFormula(guarded(interestFormulaV510_(dates, balances, frame, rateLow, rateOver, true, lowZoneThreshold)));
+  sheet.getRange('Z26').setFormula(guarded(interestFormulaV510_(dates, balances, frame, rateHigh, rateOver, true, lowZoneThreshold)));
+  sheet.getRange('Z27').setFormula(guarded(`=LET(d,${dates},b,${balances},COUNTIF(FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b)),"<0"))`));
+
 }
 
 function interestFormulaV510_(dates, balances, frame, normalRate, overRate, lowZoneOnly, lowZoneThreshold) {
@@ -217,8 +231,6 @@ function writeDashboardCoreKpisV510_(sheet, snapshot) {
   const credit = snapshot.credit || {};
   const safety = snapshot.safetyBuffer || {};
   sheet.getRange('Z2').setValue(snapshot.currentBalance);
-  sheet.getRange('Z3').setValue(snapshot.monthEnd);
-  sheet.getRange('Z4').setValue(snapshot.low30).setNote('מקור: Core getFinancialSnapshotV510_ | תאריך שפל: ' + snapshot.low30Date);
   sheet.getRange('Z5').setValue(credit.aggregateUtilizationPct);
   sheet.getRange('Z6').setValue(safety.target);
   sheet.getRange('Z7').setValue(safety.current);
@@ -230,16 +242,17 @@ function writeDashboardCoreKpisV510_(sheet, snapshot) {
   sheet.getRange('Z13').setValue(credit.maxCardName || 'לא זמין');
   sheet.getRange('Z14').setValue(credit.targetUtilizationPct);
   sheet.getRange('Z15').setValue(snapshot.checkingFrame);
-  sheet.getRange('Z16').setValue(snapshot.remainingFrameAtLow);
+  writeDashboardForecastFormulasV510_(sheet);
 }
 
 function refreshDashboardForecastKpiV56(optionalSheet, optionalSnapshot) {
   activateDashboardV510CoreVersion_();
   const sheet = optionalSheet || getDashboardV56Sheet_();
+  if(sheet.getParent().getId()!==DASHBOARD_V56.SPREADSHEET_ID||sheet.getName()!==DASHBOARD_V56.DASHBOARD_SHEET_NAME)throw Error('Dashboard refresh target mismatch');
   if (typeof getFinancialSnapshotV510_ !== 'function') throw new Error('Core V5.10.1 אינו מותקן.');
   const s = optionalSnapshot || getFinancialSnapshotV510_();
   if (s.coveredDays !== 30 || !isFinite(s.low30)) {
-    sheet.getRange('Z4').setValue('לא זמין').setNote('תחזית 30 יום אינה מלאה.');
+    writeDashboardForecastFormulasV510_(sheet);
     return {covered:s.coveredDays, minimum:NaN, minimumDate:''};
   }
   writeDashboardCoreKpisV510_(sheet, s);
@@ -429,6 +442,7 @@ function ensureDashboardV56Grid_(sheet) {
 }
 
 function getDashboardV56Sheet_() {
+  activateDashboardV510CoreVersion_();
   const ss=SpreadsheetApp.openById(DASHBOARD_V56.SPREADSHEET_ID);
   const sheet=ss.getSheetByName(DASHBOARD_V56.DASHBOARD_SHEET_NAME);
   if(!sheet) throw new Error('לא נמצא גיליון בשם "'+DASHBOARD_V56.DASHBOARD_SHEET_NAME+'".');
@@ -436,7 +450,7 @@ function getDashboardV56Sheet_() {
 }
 
 function guardDashboardV561_(sheet) {
-  sheet.getRange('A3').setValue('יתרת העו״ש היא אומדן מעוגן מאומת. התחזיות תלויות בתאריכים ובהנחות שבמערכת.');
+  sheet.getRange('A3').setValue('יתרת העו״ש היא אומדן מעוגן מאומת. תחזיות מתעדכנות מהמודל; יתר המדדים הם תמונת מצב מהרענון האחרון.');
   const essential='AND(ISNUMBER($Z$2),ISNUMBER($Z$3),ISNUMBER($Z$4),ISNUMBER($Z$6),ISNUMBER($Z$7),ISNUMBER($Z$8),ISNUMBER($Z$9))';
   ['A11','I11','F17','F18'].forEach(function(cell){
     const old=sheet.getRange(cell).getFormula();
