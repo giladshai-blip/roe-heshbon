@@ -113,15 +113,15 @@
   "acceptance": {
     "offline": {
       "status": "PASS",
-      "reportedChecks": 135,
+      "reportedChecks": 150,
       "syntaxChecks": 14,
-      "testCommit": "8217fe625b4bc48090928e2096567fc76380f325",
+      "testCommit": "011d80a89978cf4e5f5b0440f8f2e31de1e062bb",
       "testEntry": "tests/dev-3.0.1-offline-regression.cjs",
-      "report": "tests/dev-3.0.1-release-closure-20261211.md"
+      "report": "tests/dev-3.0.1-bank-anchor-parity-20261211.md"
     },
     "native": {
       "status": "PARTIAL",
-      "reason": "Isolated native formula/forecast acceptance passed; native integrated sync/recovery, actual installed source backup/restore rehearsal and release parity remain unverified.",
+      "reason": "Isolated native formula/forecast acceptance passed; native integrated sync/recovery, actual installed source backup/restore rehearsal and release parity remain unverified. Bank-anchor parity migration and its downstream recalculation remain unverified in native Sheets.",
       "isolatedFormulaAcceptance": {
         "status": "PASS",
         "sourceCommit": "510fb9d1c13119b52a0762e473afb909b4f32cab",
