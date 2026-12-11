@@ -1,5 +1,6 @@
 /** #45: manual pre-install full spreadsheet copy. Requires Drive authorization. Does not change source formulas or install engine. Does not verify Apps Script triggers, script properties, or deployments. Keep copy private. */
 function backupCashDateForecast(){
+ if(typeof V56!=='undefined'&&V56.RUNTIME_PROFILE==='rolling-qa59-dev')throw Error('Legacy CORE-only operation is disabled in DEV');
  const ss=SpreadsheetApp.getActiveSpreadsheet();
  if(!ss||ss.getId()!=="1a172bDSpW5L4gDXgrZDmh82NBgB2eOM2dUNiyCl1dbM")throw Error("Wrong spreadsheet");
  const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw Error("System busy");
