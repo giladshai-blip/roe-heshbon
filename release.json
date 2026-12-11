@@ -2,7 +2,7 @@
   "schema": 3,
   "channel": "dev",
   "version": "dev-3.0.1",
-  "status": "offline-validated-native-acceptance-blocked",
+  "status": "core-target-staging-not-released",
   "architecture": "gabi-production-doron-development",
   "repository": {
     "defaultBranch": "dev",
@@ -112,16 +112,19 @@
   },
   "acceptance": {
     "offline": {
-      "status": "PASS",
-      "reportedChecks": 119,
-      "testCommit": "43c574e140ef8d0339308cfa6d38e7619511ce01",
-      "testEntry": "tests/dev-3.0.1-integrated-offline.cjs",
-      "report": "tests/dev-3.0.1-final-offline-acceptance-20261211.md"
+      "status": "PARTIAL",
+      "description": "17 staged configuration/guard checks (including a 15-assertion pure rolling suite); 7 read-only preflight mock checks and 4 legacy guard checks passed. Prior DEV test result is not CORE acceptance."
     },
     "native": {
       "status": "BLOCKED",
-      "reason": "DEV recovery migration not installed; native Apps Script execution and formula acceptance not verified"
+      "reason": "No verified installed source or trigger inventory; no native migration or runtime acceptance; staged writes disabled."
     },
     "promotionReady": false
+  },
+  "staging": {
+    "target": "CORE",
+    "executionEnabled": false,
+    "releaseAssigned": false,
+    "diagnostic": "src/CorePreflight.gs"
   }
 }
