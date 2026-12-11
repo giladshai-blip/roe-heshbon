@@ -22,6 +22,9 @@
 - context/startup drift → `context-instruction-audit`;
 - money / balance / cashflow / credit / reconciliation → `financial-data-integrity`;
 - GitHub / version / PR / promotion → `github-release-engineering`;
+- GitHub/API read latency / repository performance → `github-repository-performance`;
+- repository inventory / hygiene / cleanup → `github-repository-maintenance`;
+- GitHub Actions / CI / workflow checks → `github-ci-quality`;
 - code change / bugfix / release gate → `regression-testing`;
 - sync status / logs / health / freshness → `observability-health-checks`.
 
