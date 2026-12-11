@@ -1244,6 +1244,7 @@ function runCoreBetaActivation(){
   stage='native-readback';const a=runIntegratedCoreAcceptance();
   stage='health';const h=healthCheckV56_();if(!h.ok)throw Error('BETA_HEALTH_BLOCKED: '+h.errors.join(' | '));
   if(readSyncRecovery_()||readSyncQaState_()!=='READY'||getRiseupSyncTriggerCount_()!==1)throw Error('BETA_ACTIVATION_READBACK_FAILED');
+  PropertiesService.getScriptProperties().setProperty('CORE_BETA_ACTIVATION_V1',JSON.stringify({target:V56.SPREADSHEET_ID,release:'core-3.0.1',activatedAt:Date.now()}));
   const result={status:'CORE_BETA_ACTIVATION_PASS',candidate:'core-3.0.1',checks:a.checks.length,controls:a.core.centralQa,coverage:a.core.coveredDays,health:h.status,triggerCount:1,liveRiseUpCalled:false,promoted:false};
   Logger.log(JSON.stringify(result));return result;
  }catch(e){Logger.log('BETA_ACTIVATION_STOP stage='+stage+' — do not reset QA or reinstall triggers; follow rollback instructions');throw e;}
@@ -1256,7 +1257,17 @@ function runCoreBetaPostSyncCheck(){
   const p=betaPreflight_();if(p.qaState!=='READY')throw Error('BETA_GATE_NOT_READY');
   const a=runIntegratedCoreAcceptance(),h=healthCheckV56_();
   if(!h.ok||readSyncRecovery_()||readSyncQaState_()!=='READY')throw Error('BETA_HEALTH_BLOCKED '+h.errors.join(' | '));
-  const last=getConfigParam_('תאריך רענון אחרון');if(!isValidDate_(last)||last.getTime()>Date.now()||Date.now()-last.getTime()>V56.SYNC_STALE_HOURS*3600000)throw Error('BETA_SYNC_NOT_FRESH');
+  const raw=PropertiesService.getScriptProperties().getProperty('CORE_BETA_ACTIVATION_V1');let activation;try{activation=JSON.parse(raw||'null');}catch(e){throw Error('BETA_ACTIVATION_MARKER_INVALID');}
+  if(!activation||activation.target!==V56.SPREADSHEET_ID||activation.release!=='core-3.0.1'||!Number.isFinite(activation.activatedAt))throw Error('BETA_ACTIVATION_MARKER_MISSING');
+  const last=getConfigParam_('תאריך רענון אחרון');if(!isValidDate_(last)||last.getTime()>Date.now()||last.getTime()<Math.floor(activation.activatedAt/1000)*1000||Date.now()-last.getTime()>V56.SYNC_STALE_HOURS*3600000)throw Error('BETA_SYNC_NOT_FRESH_AFTER_ACTIVATION');
+  const log=getSheet_('SYNC_LOG'),end=log.getLastRow(),width=log.getLastColumn();
+  if(end<2)throw Error('BETA_SYNC_LOG_MISSING');
+  const headers=log.getRange(1,1,1,width).getValues()[0],map=headerMapV59_(headers);
+  const at=map['זמן'],action=map['פעולה'],status=map['סטטוס'],state=map['מצב סנכרון'];
+  if([at,action,status,state].some(i=>i===undefined))throw Error('BETA_SYNC_LOG_SCHEMA');
+  const start=Math.max(2,end-29),rows=log.getRange(start,1,end-start+1,width).getValues();
+  const recent=rows.filter(row=>row[action]==='RiseUp Sync '+V56.VERSION&&isValidDate_(row[at])&&row[at].getTime()>=activation.activatedAt).pop();
+  if(!recent||!['SUCCESS','WARNING'].includes(recent[status])||!['UPDATED','SKIPPED_UNCHANGED'].includes(recent[state]))throw Error('BETA_SUCCESSFUL_SYNC_LOG_NOT_FOUND');
   const result={status:'CORE_BETA_POST_SYNC_CHECK_PASS',candidate:'core-3.0.1',lastRefresh:formatDateTime_(last),checks:a.checks.length,controls:a.core.centralQa,health:h.status,triggerCount:getRiseupSyncTriggerCount_(),promotionPending:true};
   Logger.log(JSON.stringify(result));return result;
  }finally{lock.releaseLock();}
