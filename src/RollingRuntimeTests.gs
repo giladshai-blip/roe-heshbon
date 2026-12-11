@@ -37,3 +37,26 @@ function runRollingRuntimeAcceptance(){
  const result={passed:true,pureTests:pure.passed,centralQa:qa.counts,gate:qa.gate,coveredDays:window.covered,models:{annual:models.annual.status,plan:models.plan.status,wealth:models.wealth.status},forecastVerified:false};
  Logger.log(JSON.stringify(result));return result;
 }
+
+/** Final native integration gate. DEV only; read-only; requires installed recovery QA and dashboard. */
+function runIntegratedDevAcceptance(){
+ if(V56.RUNTIME_PROFILE!=='rolling-qa59-dev'||typeof DASHBOARD_V56==='undefined'||V56.SPREADSHEET_ID!==DASHBOARD_V56.SPREADSHEET_ID||V56.DASHBOARD_VERSION!==DASHBOARD_V56.VERSION)throw Error('Integrated DEV environment mismatch');
+ const active=SpreadsheetApp.getActiveSpreadsheet();if(active&&active.getId()!==V56.SPREADSHEET_ID)throw Error('Integrated acceptance requires DEV workbook');
+ const core=runRollingRuntimeAcceptance(),snapshot=getFinancialSnapshotV510_(),sh=getDashboardV56Sheet_(),checks=[];
+ const check=(name,ok)=>{checks.push({name,status:ok===true?'PASS':'FAIL'});};
+ const numberCell=(cell,expected)=>{const got=sh.getRange(cell).getValue();return Number.isFinite(got)&&Number.isFinite(expected)&&Math.abs(got-expected)<=0.01;};
+ const formula=cell=>String(sh.getRange(cell).getFormula()||'');
+ check('Core and recovery acceptance',core.passed===true);
+ check('Dashboard release configured',String(getConfigParam_('גרסת דשבורד'))===DASHBOARD_V56.VERSION);
+ check('Complete current rolling window',snapshot.coveredDays===30&&Number.isFinite(snapshot.low30));
+ check('Central QA usable',['תקין','דורש בדיקה'].includes(snapshot.centralGate));
+ check('Month-end parity',numberCell('Z3',snapshot.monthEnd));
+ check('30-day low parity',numberCell('Z4',snapshot.low30)&&numberCell('Z19',snapshot.low30));
+ check('Headroom parity',Number.isFinite(snapshot.remainingFrameAtLow)?numberCell('Z16',snapshot.remainingFrameAtLow):sh.getRange('Z16').getValue()==='לא זמין');
+ check('Reactive month-end and low formulas',formula('Z3').includes('B65')&&formula('Z4').includes('Z19'));
+ check('Rolling source and unique date guard',formula('Z19').includes('תחזית מתגלגלת')&&formula('Z19').includes('COUNTUNIQUE')&&formula('Z19').includes('B65')&&!formula('Z19').includes('גאנט תזרים שנתי'));
+ check('Headroom reactive formula',formula('Z16').includes('Z19'));
+ check('Risk-panel guards',Array.from({length:8},(_,i)=>formula('Z'+(20+i))).every(x=>x.includes('ISNUMBER($Z$19)')));
+ const failed=checks.filter(x=>x.status==='FAIL');if(failed.length)throw Error('Integrated DEV acceptance: '+failed.map(x=>x.name).join(' | '));
+ const result={passed:true,checks:checks,core:core,forecastVerified:false};Logger.log(JSON.stringify(result));return result;
+}
