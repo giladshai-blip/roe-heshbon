@@ -381,7 +381,15 @@ function getFinancialSnapshotV510_(){const cashRows=getSheet_('CASHFLOW').getRan
 function getFinancialSnapshotV58_(){return getFinancialSnapshotV510_();}
 
 function refreshBudgetViewKpisV510_(optionalSnapshot){const s=optionalSnapshot||getFinancialSnapshotV510_(),b=s.budget,sh=getSheet_('MONTHLY_BUDGET');[['A5',b.actualIncome],['C5',b.actualExpenses],['E5',b.variableBudget],['G5',b.variableRemaining],['A8',b.actualFixed],['C8',b.actualVariable],['E8',b.fixedBudget],['G8',b.actualBalance]].forEach(function(x){sh.getRange(x[0]).setValue(x[1]).setNumberFormat('#,##0.00 ₪').setNote('KPI מחושב ב-Core '+V56.VERSION+' | חודש '+b.month);});sh.getRange('A9').setValue(b.status).setNote('סטטוס מחושב ב-Core '+V56.VERSION);return b;}
-function refreshFinancialViewsV510_(){const snapshot=getFinancialSnapshotV510_();refreshBudgetViewKpisV510_(snapshot);return snapshot;}
+function refreshFinancialViewsV510_(){const snapshot=getFinancialSnapshotV510_();refreshBudgetViewKpisV510_(snapshot);
+ // Only refresh an already-installed matching beta dashboard; never rebuild it in a sync.
+ if(getConfigParam_('גרסת דשבורד')===V56.DASHBOARD_VERSION){
+  if(typeof refreshDashboardForecastKpiV56!=='function')throw Error('BETA_DASHBOARD_SOURCE_MISSING');
+  const dash=getSheet_('DASHBOARD');
+  if(dash.getRange('Y19').getValue()!=='שפל 30 יום — דינמי')throw Error('BETA_DASHBOARD_LAYOUT_MISMATCH');
+  refreshDashboardForecastKpiV56(dash,snapshot);
+ }
+ return snapshot;}
 
 function coreKpiSameV510_(actual,expected){if(isFinite(numberOrNaN_(actual))&&isFinite(numberOrNaN_(expected)))return Math.abs(Number(actual)-Number(expected))<=0.01;return String(actual??'')===String(expected??'');}
 function validateCoreKpiViewParityV510_(snapshot,errors){const b=snapshot.budget,sh=getSheet_('MONTHLY_BUDGET'),budgetChecks=[['A5',b.actualIncome],['C5',b.actualExpenses],['E5',b.variableBudget],['G5',b.variableRemaining],['A8',b.actualFixed],['C8',b.actualVariable],['E8',b.fixedBudget],['G8',b.actualBalance],['A9',b.status]];budgetChecks.forEach(function(x){const cell=sh.getRange(x[0]);if(!coreKpiSameV510_(cell.getValue(),x[1]))errors.push('תקציב חודשי אינו תואם Core: '+x[0]);if(cell.getFormula())errors.push('תקציב חודשי עדיין מחשב KPI בעצמו: '+x[0]);});}
@@ -529,8 +537,11 @@ function finishSyncRecovery_(j){
 function installSyncRecoveryQaGateCore(){assertCoreBoundTarget_();
  if(V56.RUNTIME_PROFILE!=='rolling-qa59-core')throw Error('SYNC_QA_INSTALL_CORE_ONLY');
  const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw Error('SYNC_QA_INSTALL_LOCKED');
- try{
-  if(readSyncRecovery_())throw Error('SYNC_QA_INSTALL_PENDING_RECOVERY');
+ try{return installCoreRecoveryGateLocked_();}finally{lock.releaseLock();}
+}
+function installCoreRecoveryGateLocked_(){
+ assertCoreBoundTarget_();
+ if(readSyncRecovery_())throw Error('SYNC_QA_INSTALL_PENDING_RECOVERY');
   const sh=getSheet_('CENTRAL_QA'),gate=sh.getRange('B2'),reserved=sh.getRange('A65:B66');
   if(gate.getFormula()===syncQaPublicFormula_()){const q=readSyncQaLayout_();if(q.state.getValue()!=='READY')throw Error('SYNC_QA_INSTALL_EXISTING_PENDING');return {installed:true,changed:false};}
   if(gate.getFormula()!==syncQaBaseFormula_()||reserved.getValues().some(r=>r.some(v=>v!==''))||reserved.getFormulas().some(r=>r.some(v=>v!==''))||reserved.isPartOfMerge())throw Error('SYNC_QA_INSTALL_LAYOUT_CONFLICT');
@@ -541,5 +552,5 @@ function installSyncRecoveryQaGateCore(){assertCoreBoundTarget_();
   const rows=sh.getRange('A5:F63'),qa=evaluateCentralQa_(String(q.base.getValue()),q.base.getFormula(),rows.getValues(),rows.getFormulas());
   if(qa.errors.length)throw Error('SYNC_QA_INSTALL_BASE_BLOCKED');
   setSyncQaState_('READY');return {installed:true,changed:true,checks:qa.counts.total};
- }finally{lock.releaseLock();}
+
 }
