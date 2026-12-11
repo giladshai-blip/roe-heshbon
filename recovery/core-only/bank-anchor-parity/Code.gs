@@ -577,7 +577,8 @@ function coreAnchorCells_(){
 }
 function coreAnchorState_(){
  const c=coreAnchorCells_(),old=c.pair.getFormulas()[0],balance=c.balance.getFormula(),next=bankAnchorParityPlan_(old),nextBalance=bankBalanceFormula_('B9','B12');
- const pairReady=old.every((f,i)=>f===next[i]),balReady=balance===nextBalance;
+ const readyFlags=old.map((f,i)=>f===next[i]);if(readyFlags.some(Boolean)&&!readyFlags.every(Boolean))throw Error('CORE_ANCHOR_PARTIAL_INSTALL');
+ const pairReady=readyFlags.every(Boolean),balReady=balance===nextBalance;
  if(!balReady&&balance!==legacyBankBalanceFormula_('B9','B12'))throw Error('CORE_ANCHOR_BALANCE_LAYOUT_CHANGED');
  if(pairReady!==balReady)throw Error('CORE_ANCHOR_PARTIAL_INSTALL');
  return {cells:c,old:old,balance:balance,next:next,nextBalance:nextBalance,ready:pairReady&&balReady};
