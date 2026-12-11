@@ -6,26 +6,27 @@
 function forecastCashDates(input) {
   const {month,openingCents,budgetCents,reserveCents=0,events=[],residualDay,reserveDay,includeReserve=false}=input;
   const int=(n)=>Number.isSafeInteger(n)&&n>=0;
-  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!Number.isSafeInteger(openingCents)||!int(budgetCents)||!int(reserveCents))throw Error("invalid inputs");
+  const checked=(n)=>{if(!Number.isSafeInteger(n))throw Error("unsafe cash-date arithmetic");return n;};
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||!Number.isSafeInteger(openingCents)||!int(budgetCents)||!int(reserveCents)||!Array.isArray(events)||typeof includeReserve!=="boolean")throw Error("invalid inputs");
   const [year,m]=month.split("-").map(Number),days=new Date(Date.UTC(year,m,0)).getUTCDate();
   const validDay=d=>Number.isInteger(d)&&d>=1&&d<=days;
   const seen=new Set(),rows=Array.from({length:days},(_,i)=>({day:i+1,income:0,outflow:0,estimated:0}));
   let allocated=0;
   for(const e of events){
-    if(typeof e.id!=="string"||!e.id||seen.has(e.id)||!validDay(e.day)||!int(e.cents)||!["income","expense"].includes(e.kind)||!["verified","estimated"].includes(e.certainty)||typeof e.inBudget!=="boolean"||typeof e.settled!=="boolean")throw Error("invalid or duplicate event");
+    if(!e||typeof e.id!=="string"||!e.id||seen.has(e.id)||!validDay(e.day)||!int(e.cents)||!["income","expense"].includes(e.kind)||!["verified","estimated"].includes(e.certainty)||typeof e.inBudget!=="boolean"||typeof e.settled!=="boolean")throw Error("invalid or duplicate event");
     seen.add(e.id);
     if(e.settled)throw Error("settled event requires anchor reconciliation before monthly forecast");
     if(e.kind==="income"&&e.inBudget)throw Error("income cannot consume expense budget");
-    if(e.kind==="expense"&&e.inBudget)allocated+=e.cents;
-    const row=rows[e.day-1];row[e.kind==="income"?"income":"outflow"]+=e.cents;
-    if(e.certainty==="estimated")row.estimated+=e.cents;
+    if(e.kind==="expense"&&e.inBudget)allocated=checked(allocated+e.cents);
+    const row=rows[e.day-1],key=e.kind==="income"?"income":"outflow";row[key]=checked(row[key]+e.cents);
+    if(e.certainty==="estimated")row.estimated=checked(row.estimated+e.cents);
   }
-  const residual=budgetCents-allocated;
+  const residual=checked(budgetCents-allocated);
   if(residual<0)throw Error("scheduled budget expenses exceed baseline");
-  if(residual){if(!validDay(residualDay))throw Error("unallocated budget requires explicit scenario date");rows[residualDay-1].outflow+=residual;rows[residualDay-1].estimated+=residual;}
-  if(includeReserve&&reserveCents){if(!validDay(reserveDay))throw Error("reserve requires explicit scenario date");rows[reserveDay-1].outflow+=reserveCents;rows[reserveDay-1].estimated+=reserveCents;}
+  if(residual){if(!validDay(residualDay))throw Error("unallocated budget requires explicit scenario date");rows[residualDay-1].outflow=checked(rows[residualDay-1].outflow+residual);rows[residualDay-1].estimated=checked(rows[residualDay-1].estimated+residual);}
+  if(includeReserve&&reserveCents){if(!validDay(reserveDay))throw Error("reserve requires explicit scenario date");rows[reserveDay-1].outflow=checked(rows[reserveDay-1].outflow+reserveCents);rows[reserveDay-1].estimated=checked(rows[reserveDay-1].estimated+reserveCents);}
   let balance=openingCents,low=balance,intradayLow=balance;
-  for(const r of rows){r.opening=balance;intradayLow=Math.min(intradayLow,balance-r.outflow);balance+=r.income-r.outflow;r.closing=balance;low=Math.min(low,balance);}
+  for(const r of rows){r.opening=balance;intradayLow=Math.min(intradayLow,checked(balance-r.outflow));balance=checked(balance+checked(r.income-r.outflow));r.closing=balance;low=Math.min(low,balance);}
   return {rows,closingCents:balance,closingLowCents:low,conservativeIntradayLowCents:intradayLow,unallocatedBudgetCents:residual,estimated:rows.some(r=>r.estimated>0)};
 }
 
