@@ -30,7 +30,7 @@
 - Financial current-state request: עד 2 targeted reads — value + freshness/status.
 - Cross-source verification: עד 3 reads, ורק כאשר הסתירה משנה החלטה.
 - Deep investigation: אין תקרה קשיחה, אך כל read חייב להצדיק ערך חדש.
-- Before reading, group needed evidence by source/range and dependency. Batch independent ranges in a supported call where possible; keep dependent reads sequential. Reuse the verified spreadsheet ID and immutable same-ref GitHub context. If a batch is incomplete, retry only missing necessary ranges; absence is not a zero or a PASS.
+- Before reading, group needed evidence by source/range and dependency. Batch independent ranges in a supported call where possible; keep dependent reads sequential. Reuse the verified spreadsheet ID and GitHub context pinned to a verified commit; invalidate when the branch moves. If a batch is incomplete, retry only missing necessary ranges; absence is not a zero or a PASS.
 - Count actual source requests separately from orchestration calls. Do not claim time savings without measured comparable runs.
 
 ## Fast Paths
@@ -46,7 +46,7 @@
 3. Return value, status and freshness.
 
 ### `עסקאות חדשות`
-1. Read latest sync status/log row and the applicable sync status before interpreting the count.
+1. Read latest sync status/log row, successful sync window and freshness before interpreting the count. An ERROR, incomplete or unknown result is not verified zero.
 2. If new count = 0 and required gates pass, stop and report 0 for the verified sync window; otherwise report the blocker, not a verified zero.
 3. If new count > 0, read only rows whose firstSeenAt belongs to latest sync window.
 4. Do not scan all transaction history unless needed for conflict resolution.
@@ -57,7 +57,7 @@
 3. Reuse verified card mapping; do not ask again unless conflict exists.
 
 ### `תזרים`
-1. Apply the applicable central QA and freshness gates and read freshness + current balance anchor.
+1. Apply the applicable central QA gate, freshness and current balance anchor.
 2. Read only the required forecast horizon/KPIs; do not present a blocked forecast as verified.
 3. Expand to planned cashflow/reconciliation only when a variance or conflict is detected.
 
