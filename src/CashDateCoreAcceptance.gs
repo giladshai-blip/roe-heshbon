@@ -1,5 +1,6 @@
 /** #45: acceptance check for live annual formula integration. Refreshes existing Core views; does not deploy or replace short-term formulas. */
 function runCashDateCoreAcceptance(){
+ if(typeof V56!=='undefined'&&V56.RUNTIME_PROFILE==='rolling-qa59-dev')throw Error('Legacy CORE-only operation is disabled in DEV');
  const ss=SpreadsheetApp.getActiveSpreadsheet();if(!ss||ss.getId()!=="1a172bDSpW5L4gDXgrZDmh82NBgB2eOM2dUNiyCl1dbM")throw Error("Wrong spreadsheet");
  const tests=runCashDateForecastTests();if(tests.passed!==14)throw Error("Engine test failed");
  refreshForecastsV5();SpreadsheetApp.flush();
