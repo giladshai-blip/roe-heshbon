@@ -38,6 +38,8 @@ function installDashboardV56() {
   activateDashboardV510CoreVersion_();
   const ss = SpreadsheetApp.openById(DASHBOARD_V56.SPREADSHEET_ID);
   const sheet = getDashboardV56Sheet_();
+  const qa = readCentralQa_();
+  if(qa.errors.length)throw Error('Dashboard preflight: QA or recovery blocked');
   const snapshot = getFinancialSnapshotV510_();
   if(snapshot.coveredDays!==30||!Number.isFinite(snapshot.low30)||!Number.isFinite(snapshot.monthEnd)||!['תקין','דורש בדיקה'].includes(snapshot.centralGate))throw Error('Dashboard preflight: forecast unavailable or QA blocked');
 
@@ -179,8 +181,6 @@ function buildDashboardV56HelperData_(sheet, optionalSnapshot) {
   sheet.getRange('Z17').setFormula(`=IFERROR(INDEX(FILTER('התראות מערכת'!E2:E,'התראות מערכת'!I2:I="פתוח"),1),"אין התראות פתוחות")`);
   sheet.getRange('Z18').setFormula(`=IFERROR(INDEX(FILTER('התראות מערכת'!F2:F,'התראות מערכת'!I2:I="פתוח"),1),"")`);
 
-  writeDashboardForecastFormulasV510_(sheet);
-
   sheet.getRange('Z2:Z4').setNumberFormat('#,##0.00 ₪');
   sheet.getRange('Z5').setNumberFormat('0.0');
   sheet.getRange('Z6:Z9').setNumberFormat('#,##0.00 ₪');
@@ -202,7 +202,7 @@ function writeDashboardForecastFormulasV510_(sheet) {
   const dates = `VSTACK('תזרים'!A2:A32,'תחזית מתגלגלת'!A16:A381)`;
   const balances = `VSTACK('תזרים'!G2:G32,'תחזית מתגלגלת'!I16:I381)`;
 
-  const qa = `OR('בקרת תקינות'!B2="תקין",'בקרת תקינות'!B2="דורש בדיקה")`;
+  const qa = `AND('בקרת תקינות'!A65="מצב התאוששות סנכרון",'בקרת תקינות'!A66="שער 59 הבקרות — פנימי",'בקרת תקינות'!B65="READY",'בקרת תקינות'!B2='בקרת תקינות'!B66,OR('בקרת תקינות'!B2="תקין",'בקרת תקינות'!B2="דורש בדיקה"))`;
   const guarded = f=>`=IFERROR(IF(ISNUMBER($Z$19),${f.slice(1)},"לא זמין"),"לא זמין")`;
   sheet.getRange('Z19').setFormula(`=IFERROR(LET(d,${dates},b,${balances},wd,FILTER(d,d>=TODAY(),d<TODAY()+30),wb,FILTER(b,d>=TODAY(),d<TODAY()+30),IF(AND(${qa},ROWS(wd)=30,COUNTUNIQUE(ARRAYFORMULA(INT(wd)))=30,COUNT(wb)=30),MIN(wb),"לא זמין")),"לא זמין")`);
   sheet.getRange('Z3').setFormula(`=IFERROR(LET(v,FILTER('תזרים'!G2:G32,'תזרים'!A2:A32=EOMONTH(TODAY(),0)),IF(AND(${qa},ROWS(v)=1,COUNT(v)=1),INDEX(v,1),"לא זמין")),"לא זמין")`);
@@ -227,6 +227,7 @@ function interestFormulaV510_(dates, balances, frame, normalRate, overRate, lowZ
 }
 
 function writeDashboardCoreKpisV510_(sheet, snapshot) {
+  if(sheet.getParent().getId()!==DASHBOARD_V56.SPREADSHEET_ID||sheet.getName()!==DASHBOARD_V56.DASHBOARD_SHEET_NAME)throw Error('Dashboard KPI target mismatch');
   const budget = snapshot.budget || {};
   const credit = snapshot.credit || {};
   const safety = snapshot.safetyBuffer || {};
@@ -474,11 +475,11 @@ function runDashboardSelfTestV5100() {
   const checks = [
     ['גרסת דשבורד', String(getConfigParam_('גרסת דשבורד')) === DASHBOARD_V56.VERSION],
     ['Legacy Build ID', String(getConfigParam_('Legacy Build ID — Dashboard')) === DASHBOARD_V56.LEGACY_BUILD_ID],
-    ['שפל 30 יום מספרי', isFinite(Number(sheet.getRange('Z19').getValue()))],
+    ['שפל 30 יום מספרי', Number.isFinite(sheet.getRange('Z19').getValue())],
     ['תאריך שפל קיים', !!sheet.getRange('Z20').getDisplayValue()],
     ['אזור שפל קיים', !!sheet.getRange('Z21').getDisplayValue()],
     ['ימי אזור שפל', Number(sheet.getRange('Z22').getValue()) >= 1],
-    ['ריבית 30 יום', isFinite(Number(sheet.getRange('Z23').getValue())) && isFinite(Number(sheet.getRange('Z24').getValue()))],
+    ['ריבית 30 יום', Number.isFinite(sheet.getRange('Z23').getValue()) && Number.isFinite(sheet.getRange('Z24').getValue())],
     ['פאנל מוצג', sheet.getRange('A35').getDisplayValue() === 'שפל וריבית — 30 יום']
   ];
   const failed = checks.filter(function(x){ return !x[1]; });
