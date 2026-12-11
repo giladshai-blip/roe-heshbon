@@ -21,9 +21,9 @@
  */
 
 const DASHBOARD_V56 = {
-  SPREADSHEET_ID: '1v-q4tojPLgTYCTXBfmCG_nTaLVSG5HTYtJTlew8lrvE',
+  SPREADSHEET_ID: '1a172bDSpW5L4gDXgrZDmh82NBgB2eOM2dUNiyCl1dbM',
   DASHBOARD_SHEET_NAME: 'לוח מחוונים',
-  VERSION: 'dev-3.0.1',
+  VERSION: 'candidate-core-runtime-20261211',
   LEGACY_BUILD_ID: 'V5.10.0',
   HELPER_START_COL: 25,
   HELPER_END_COL: 26
@@ -35,8 +35,9 @@ function installDashboardV510() { return installDashboardV56(); }
 function refreshDashboardV510() { return installDashboardV56(); }
 
 function installDashboardV56() {
+  assertCoreCandidateNotReleased_();
   activateDashboardV510CoreVersion_();
-  const ss = SpreadsheetApp.openById(DASHBOARD_V56.SPREADSHEET_ID);
+  const ss = getSpreadsheet_();
   const sheet = getDashboardV56Sheet_();
   const qa = readCentralQa_();
   if(qa.errors.length)throw Error('Dashboard preflight: QA or recovery blocked');
@@ -93,8 +94,9 @@ function installDashboardV56() {
 function refreshDashboardV56() { return installDashboardV56(); }
 
 function clearDashboardV56() {
+  assertCoreCandidateNotReleased_();
   activateDashboardV510CoreVersion_();
-  const ss = SpreadsheetApp.openById(DASHBOARD_V56.SPREADSHEET_ID);
+  const ss = getSpreadsheet_();
   const sheet = getDashboardV56Sheet_();
   sheet.getCharts().forEach(function(chart){ sheet.removeChart(chart); });
   unmergeDashboardV56_(sheet);
@@ -113,10 +115,12 @@ function refreshCleanDashboardV54() { return refreshDashboardV56(); }
 function clearCleanDashboardV54() { return clearDashboardV56(); }
 
 function activateDashboardV510CoreVersion_() {
+  throw Error('CORE_CANDIDATE_NOT_RELEASED — dashboard installation disabled');
   if(typeof V56==='undefined'||!V56||typeof getFinancialSnapshotV510_!=='function')throw Error('Dashboard Core missing');
   if(V56.DASHBOARD_VERSION!==DASHBOARD_V56.VERSION)throw Error('Dashboard release mismatch');
   if(V56.SPREADSHEET_ID!==DASHBOARD_V56.SPREADSHEET_ID)throw Error('Dashboard spreadsheet target mismatch');
-  if(V56.RUNTIME_PROFILE!=='rolling-qa59-dev')throw Error('Dashboard requires isolated DEV Core');
+  if(V56.RUNTIME_PROFILE!=='rolling-qa59-core-candidate')throw Error('Dashboard requires CORE candidate');
+  getSpreadsheet_();
 }
 
 function ensureDashboardRiskConfigV510_() {
@@ -248,6 +252,7 @@ function writeDashboardCoreKpisV510_(sheet, snapshot) {
 }
 
 function refreshDashboardForecastKpiV56(optionalSheet, optionalSnapshot) {
+  assertCoreCandidateNotReleased_();
   activateDashboardV510CoreVersion_();
   const sheet = optionalSheet || getDashboardV56Sheet_();
   if(sheet.getParent().getId()!==DASHBOARD_V56.SPREADSHEET_ID||sheet.getName()!==DASHBOARD_V56.DASHBOARD_SHEET_NAME)throw Error('Dashboard refresh target mismatch');
@@ -446,7 +451,7 @@ function ensureDashboardV56Grid_(sheet) {
 
 function getDashboardV56Sheet_() {
   activateDashboardV510CoreVersion_();
-  const ss=SpreadsheetApp.openById(DASHBOARD_V56.SPREADSHEET_ID);
+  const ss=getSpreadsheet_();
   const sheet=ss.getSheetByName(DASHBOARD_V56.DASHBOARD_SHEET_NAME);
   if(!sheet) throw new Error('לא נמצא גיליון בשם "'+DASHBOARD_V56.DASHBOARD_SHEET_NAME+'".');
   return sheet;
