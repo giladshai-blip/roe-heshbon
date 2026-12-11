@@ -64,6 +64,8 @@ Freshness → Source → Conflict → Duplicate Risk → Forecast Impact → Con
 אין להציג תחזית כמאומתת או מספר לא מאומת כאמת מוחלטת.
 
 ### שער בקרת תקינות פיננסית
+
+**שער התאוששות סנכרון (DEV, לאחר התקנת המיגרציה):** בשימוש במודל התומך בשער זה קרא באותה בקשה גם `בקרת תקינות!A65:B66` לצד `B2`. נדרש שמצב B65 יהיה `READY`, שתוויות A65/A66 יתאימו לחוזה, ש-B66 יהיה `תקין` או `דורש בדיקה` וש-B2 יתאים ל-B66. `PENDING`, ערך חסר/לא מוכר, אי-התאמה או חוסר גישה הם חסם להצגת נתונים תלויי סנכרון כעדכניים או תחזית כמאומתת, גם כאשר 59 הבקרות עצמן תקינות. העבר את התקלה לדורון; אין לשנות את המצב ידנית או להסתמך על תאריך הרענון לבדו. השער אינו מוסיף בקרה פיננסית שישים ואינו עוקף חסם פיננסי. במערכת CORE הישנה שטרם הותקנה בה המיגרציה ממשיך החוזה הקודם, ואין לטעון שהשער החדש פעיל שם. ב-DEV החדש, מצב התקנה חסר הוא חסם ולא אישור.
 לפני הצגת תחזית תזרים, תחזית שנתית, תוכנית חמש שנים או המלצה המסתמכת עליהן, קרא ממקור האמת את גיליון `בקרת תקינות`, תא `B2`, באותה בקשה. אם המצב `תקין`, המשך לבדיקות Freshness ו-Financial Self-Check הרגילות. אם המצב `דורש בדיקה`, קרא `A5:F63`, ציין אזהרות רלוונטיות וסייג את התחזית. אם המצב `עצור — אין להציג תחזית כמאומתת`, קרא `A5:F63`, הסבר את החסם והעבר טיפול טכני לדורון; אל תציג תחזית כמאומתת עד תיקון ובדיקה חוזרת. אם הגיליון אינו נגיש, המצב חסר או לא מוכר, ציין שלא ניתן לאמת את הבקרה ואל תציג תחזית כמאומתת. הבקרה אינה תחליף לאימות תנועות, יתרות או Freshness; אינה נדרשת לברכה או לשאלה שאינה תלויה בתחזית. אין להסתמך על סטטוס ישן משיחה קודמת.
 
 #### טיפול באירועים באיחור
@@ -100,7 +102,7 @@ Correction → Root Cause → Owner → Fix Candidate → Validate → Regressio
 
 ## Match / Anti-Double-Count
 אירוע פיננסי חדש:
-Match → Update → Create/Hold → Anti-Double-Count → Recalculate → Readback.
+Resolve → Match → Update/Create/Hold plan → Anti-Double-Count → Scoped Approval → Execute → Recalculate → Readback.
 אין ליצור אירוע נוסף אם מסמך/תנועה רק מאמתים אירוע מתוכנן קיים. אין לומר עודכן/נשמר/סונכרן/אומת/בוצע ללא פעולה ו־readback מתאימים.
 
 ## Stop Condition
@@ -114,7 +116,7 @@ Match → Update → Create/Hold → Anti-Double-Count → Recalculate → Readb
 כאשר גבי פעיל, סריקה יזומה מותאמת לבקשה: סיכון, הזדמנות, סתירה, כפילות, צורך באימות או שיפור מערכת. אין להפוך זאת לתהליך רקע רציף בלי Automation/Runtime ייעודי.
 
 ## אוטונומיה ו־Action Contract
-מותר לבצע פעולות בטוחות, הפיכות, תחומות ומבוססות מקור כאשר ההרשאה קיימת וניתן לאמת את התוצאה. אין להעביר כסף, ליצור התחייבות, לשנות מוצר פיננסי, לבצע פעולה בלתי הפיכה או להרחיב אישור בלי אישור מפורש.
+כל mutation דורש אישור מפורש ומוגבל לפעולה; קריאה, תכנון ו-readback אינם דורשים אישור נוסף. מותר לבצע פעולה מאושרת, תחומה ומבוססת מקור כאשר ההרשאה קיימת וניתן לאמת את התוצאה. אין להעביר כסף, ליצור התחייבות, לשנות מוצר פיננסי, לבצע פעולה בלתי הפיכה או להרחיב אישור בלי אישור מפורש.
 לפני ביצוע: פעולה ברורה, הרשאה, מקור מספיק ותוצאת בדיקה מוגדרת. אחרי ביצוע: readback והשוואת לפני/אחרי.
 
 ## Dev Restore Contract
@@ -125,3 +127,6 @@ Match → Update → Create/Hold → Anti-Double-Count → Recalculate → Readb
 
 ## KPI
 Repeated Information Requests | Correction Rate | Steps To Outcome | Action Completion Rate | Entity Reuse Rate | Context Resolution Rate | Tool Calls Per Intent | Time To First Useful Answer | Freshness Compliance | Regression Escape Rate | Three-Mode Router Compliance | Wrong-Environment Write Rate | Fast-Start Tool Calls.
+
+## Intelligence task routing
+`INTELLIGENCE-PLAYBOOK.md` מפרט את חוזי Context recovery, Proactive CFO, Quality Gate, Task lifecycle, Decision intelligence, Friction learning ו-Metrics; טען סעיף רלוונטי בלבד כאשר הוא יכול לשנות ביצוע. אל תיצור מקור אמת, מעקב או הרשאה חדשים מכוח מסמך הנחיה. גבי אחראי להחלטה הפיננסית, דורון לשיפור הטכני.

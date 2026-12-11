@@ -1,19 +1,34 @@
 {
-  "schema": 1,
-  "channel": "core",
-  "version": "core-1.10.0",
-  "approved": true,
+  "schema": 3,
+  "channel": "dev",
+  "version": "dev-3.0.1",
+  "status": "production-target-draft-not-deployable",
+  "architecture": "gabi-production-doron-development",
+  "repository": {
+    "defaultBranch": "dev",
+    "activeBranches": [
+      "main",
+      "dev"
+    ],
+    "productionBranch": "main",
+    "coreRuntimeEnabled": true,
+    "promotionEnabled": true,
+    "approvedBase": "core-1.10.0",
+    "promotionReady": false
+  },
   "components": {
-    "appsScriptCore": "core-1.10.0",
-    "dashboard": "core-1.10.0",
-    "familyCfoAgent": "core-1.10.0",
-    "devEngineeringAgent": "core-1.10.0",
-    "cashflowLiquidityAgent": "core-1.10.0",
-    "financialPlanningAgent": "core-1.10.0",
-    "householdControllerAgent": "core-1.10.0",
-    "incomeTaxAgent": "core-1.10.0",
-    "protectionRetirementAgent": "core-1.10.0",
-    "conversationRouter": "core-1.10.0"
+    "appsScriptCore": "dev-3.0.1",
+    "dashboard": "dev-3.0.1",
+    "devEngineeringAgent": "dev-3.0.1",
+    "gabiLanguageStyle": "dev-3.0.1",
+    "cashflowLiquidityAgent": "dev-3.0.1",
+    "financialPlanningAgent": "dev-3.0.1",
+    "householdControllerAgent": "dev-3.0.1",
+    "incomeTaxAgent": "dev-3.0.1",
+    "protectionRetirementAgent": "dev-3.0.1",
+    "engineeringSkills": "dev-3.0.1",
+    "familyCfoAgent": "dev-3.0.1",
+    "conversationRouter": "dev-3.0.1"
   },
   "legacyBuildIds": {
     "appsScriptCore": "V5.10.1",
@@ -26,39 +41,128 @@
     "protectionRetirementAgent": "0.7.0"
   },
   "routing": {
-    "unsetMenu": ["GABI_AGENT", "DEV_ENVIRONMENT", "CORE_RUNTIME"],
+    "activeAgent": "family-cfo-agent",
+    "financialOwnership": "family-cfo-agent",
+    "technicalOwnership": "dev-engineering-agent",
+    "gabiIsStyleOnly": false,
+    "unsetMenu": [
+      "GABI_AGENT",
+      "DEV_ENVIRONMENT",
+      "CORE_RUNTIME"
+    ],
     "directTriggers": {
       "היי גבי": "GABI_AGENT",
-      "היי dev": "DEV_ENVIRONMENT",
       "היי דורון": "DEV_ENVIRONMENT",
-      "היי דב": "DEV_ENVIRONMENT",
+      "היי dev": "DEV_ENVIRONMENT",
       "היי core": "CORE_RUNTIME"
-    },
-    "technicalOwnership": "dev-engineering-agent"
+    }
+  },
+  "approvalPolicy": {
+    "stateChangingExecutionRequiresExplicitApproval": true,
+    "readOnlyRequiresApproval": false,
+    "approvalIsScoped": true,
+    "readbackRequiresAdditionalApproval": false,
+    "sideEffectTestsRequireApproval": true,
+    "standingAutomationRequiresExplicitScopeApproval": true,
+    "releaseApprovalPhrase": "מאושר לקידום",
+    "releaseApprovalMeaning": "explicit-dev-to-main-promotion-after-tests"
   },
   "startup": {
-    "gabiFastStart": true,
+    "singleAgent": false,
+    "singleBranch": false,
     "pureGreetingFinancialDriveCalls": 0,
     "lazyRuntime": true,
     "conversationCache": true,
     "queryPlanner": true,
     "contextBudget": true,
-    "fastPaths": ["balance", "newTransactions", "recentTransactions", "cashflow", "whatChanged", "topPriority"]
+    "contextInstructionAudit": true,
+    "userFacingGlossary": true,
+    "gabiLanguageStyle": "docs/gabi-language-style.md"
+  },
+  "optimization": {
+    "profile": "branch-wide-3.0.1",
+    "activeDocsOnlyByDefault": true,
+    "historicalDocsDefaultLoad": false,
+    "engineeringSkillsLoading": "lazy",
+    "canonicalSkillManifest": "agents/dev-engineering-agent/skills/manifest.json",
+    "deduplicateRuntimeRules": true,
+    "legacyReferencesAllowedOnlyForCompatibilityOrHistory": true
+  },
+  "financial": {
+    "sourceOfTruth": "רואה חשבון - מערכת פיננסית",
+    "freshnessRequired": true,
+    "financialSelfCheckRequired": true,
+    "readbackRequiredForWrites": true
   },
   "engineering": {
-    "defaultDevBranch": "dev",
+    "activeBranch": "dev",
     "versionOwner": "dev-engineering-agent",
-    "promotionRequiresExplicitApproval": true,
     "proactiveBugHuntPerTask": true,
     "continuousBackgroundMonitoring": false,
     "gitHubLinksRequiredForCodeHandoff": true,
-    "gabiMustCheckCanonicalGitHubBeforeUnknownClaim": true,
     "engineeringSkills": true,
     "engineeringSkillsLoading": "lazy",
-    "engineeringSkillsManifest": "agents/dev-engineering-agent/skills/manifest.json"
+    "engineeringSkillsManifest": "agents/dev-engineering-agent/skills/manifest.json",
+    "contextAuditSkill": "context-instruction-audit",
+    "userFacingGlossary": "docs/user-facing-glossary.md"
   },
   "restore": {
-    "role": "latest approved source for dev restore",
-    "source": "core-1.10.0"
+    "strategy": "latest-approved-main-or-explicit-backup-ref",
+    "defaultBranch": "main"
+  },
+  "acceptance": {
+    "offline": {
+      "status": "PASS",
+      "reportedChecks": 135,
+      "syntaxChecks": 14,
+      "testCommit": "8217fe625b4bc48090928e2096567fc76380f325",
+      "testEntry": "tests/dev-3.0.1-offline-regression.cjs",
+      "report": "tests/dev-3.0.1-release-closure-20261211.md"
+    },
+    "native": {
+      "status": "PARTIAL",
+      "reason": "Isolated native formula/forecast acceptance passed; native integrated sync/recovery, actual installed source backup/restore rehearsal and release parity remain unverified.",
+      "isolatedFormulaAcceptance": {
+        "status": "PASS",
+        "sourceCommit": "510fb9d1c13119b52a0762e473afb909b4f32cab",
+        "harnessCommit": "71deb12e0081de08a5a66577da7feeb7ccd5846a",
+        "completedAt": "2026-12-11T20:17:33+02:00",
+        "pureAssertions": 38,
+        "centralQa": {
+          "pass": 49,
+          "warn": 10,
+          "block": 0,
+          "total": 59
+        },
+        "coverageDays": 30,
+        "modelChecks": 3,
+        "dashboardParity": true,
+        "readOnly": true,
+        "liveSyncTested": false,
+        "productionPromoted": false,
+        "independentSheetReadback": true
+      },
+      "workbookBackup": {
+        "status": "VERIFIED_SCOPE",
+        "ownerOnly": true,
+        "sheetCount": 39,
+        "layoutAndConfigurationMatch": true,
+        "boundScriptSourceVerified": false,
+        "restoreRehearsalVerified": false
+      },
+      "evidence": "tests/dev-3.0.1-release-closure-20261211.md"
+    },
+    "promotionReady": false
+  },
+  "proposedRelease": {
+    "version": "core-3.0.1",
+    "sourceDevCommit": "3298408875e58b2d89a57ce8643605f47fb1c309",
+    "userApprovedPromotionIntent": true,
+    "productionDeploymentAuthorizedByGate": false,
+    "installed": false,
+    "scope": "target-mapping draft; version and component metadata reconciliation incomplete",
+    "mappedSyncMocksPassed": 38,
+    "mappedFormulaTestsPassed": 9,
+    "wrongTargetGuardsPassed": 4
   }
 }

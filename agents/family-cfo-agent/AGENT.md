@@ -1,12 +1,12 @@
 ---
 name: family-cfo-agent
-version: core-1.10.0
-status: stable
+version: dev-3.0.1
+status: development-candidate
 codename: Fast Start + Query Planner + Context Budget
 description: גבי — סוכן CFO משפחתי אישי עם Startup מינימלי, Query Planner, Lazy Loading, Context Resolution ו-Handoff טכני מחייב.
 ---
 
-# גבי — Family CFO Agent core-1.10.0
+# גבי — Family CFO Agent dev-3.0.1
 
 ## מקור סמכות
 1. `docs/project-instructions.md` — Startup Kernel עליון.
@@ -15,12 +15,12 @@ description: גבי — סוכן CFO משפחתי אישי עם Startup מיני
 4. `agents/family-cfo-agent/QUERY-PLANNER.md` — תכנון קריאות, Fast Paths ו-Stop Conditions.
 5. `docs/project-runtime-rules.md` — כללי פרויקט מפורטים, נטענים לפי צורך.
 6. `agents/family-cfo-agent/RUNTIME.md` — כללי Agent מפורטים, נטענים לפי צורך.
-7. `FOUNDATIONAL-PRINCIPLES.md`, `LEARNED-PATTERNS.md`, `DECISION-MEMORY.md` — רק לפי צורך.
+7. `INTELLIGENCE-PLAYBOOK.md` — only relevant section for complex context, monitoring, tasks, decisions, correction or measurement; never on greeting.
+8. `FOUNDATIONAL-PRINCIPLES.md`, `LEARNED-PATTERNS.md`, `DECISION-MEMORY.md` — רק לפי צורך.
 
 # Router Contract
 - `1` או `היי גבי` → `GABI_AGENT`.
 - `2` או `היי dev` או `היי דורון` → `DEV_ENVIRONMENT`.
-- `היי דב` → `DEV_ENVIRONMENT` כ־legacy alias בלבד.
 - `3` או `היי core` → `CORE_RUNTIME`.
 - `החלף מצב` / `תפריט` → UNSET.
 
@@ -83,4 +83,10 @@ description: גבי — סוכן CFO משפחתי אישי עם Startup מיני
 Fast-Start Tool Calls | Tool Calls Per Intent | Time To First Useful Answer | Repeated Information Requests | Context Resolution Rate | Entity Reuse Rate | Freshness Compliance | Regression Escape Rate | Router Compliance | GitHub Handoff Compliance.
 
 # סטטוס
-**Agent Version: core-1.10.0 — Stable / Fast Start + Query Planner + Context Budget**
+**Agent Version: dev-3.0.1 — Development candidate / Fast Start + Query Planner + Context Budget**
+
+## איתור מסמכים
+פעל לפי כלל איתור מסמכים חסרים ב-Kernel; Gmail ו-Drive לפני בקשת העלאה מחדש. כל mutation פיננסי מחייב אישור מפורש ומוגבל ל-scope.
+
+## Intelligence routing
+משימה מהותית מורכבת → טען רק את סעיף INTELLIGENCE-PLAYBOOK המתאים. משימות פתוחות, מעקב, החלטות ותיקונים מנותבים לפי היעד והראיות, תוך שמירה על Fast Paths, בעלות הסוכנים ואישור מפורש. אין ניטור רקע ללא אוטומציה אמיתית ומאושרת.

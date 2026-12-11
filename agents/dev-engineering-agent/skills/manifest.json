@@ -1,44 +1,224 @@
 {
-  "schema": 1,
-  "version": "core-1.9.0",
+  "schema": 2,
+  "version": "dev-3.0.1",
   "owner": "dev-engineering-agent",
   "loading": "lazy",
-  "approvedBase": "core-1.8.0",
+  "defaultLoad": [],
+  "historicalDocsDefaultLoad": false,
   "skills": [
     {
       "id": "system-architecture",
       "path": "agents/dev-engineering-agent/skills/system-architecture/SKILL.md",
-      "triggers": ["architecture", "system design", "boundaries", "source of truth", "contracts", "integration", "refactor"]
+      "triggers": [
+        "architecture",
+        "system design",
+        "boundaries",
+        "source of truth",
+        "contracts",
+        "integration",
+        "refactor"
+      ]
     },
     {
       "id": "root-cause-debugging",
       "path": "agents/dev-engineering-agent/skills/root-cause-debugging/SKILL.md",
-      "triggers": ["bug", "wrong output", "failure", "drift", "race", "duplicate", "double count", "stale state"]
+      "triggers": [
+        "bug",
+        "wrong output",
+        "failure",
+        "drift",
+        "race",
+        "duplicate",
+        "double count",
+        "stale state"
+      ]
     },
     {
       "id": "google-apps-script",
       "path": "agents/dev-engineering-agent/skills/google-apps-script/SKILL.md",
-      "triggers": ["Apps Script", "Google Sheets", "trigger", "PropertiesService", "LockService", "Web App"]
+      "triggers": [
+        "Apps Script",
+        "אפס סקריפט",
+        "script code",
+        "trigger",
+        "PropertiesService",
+        "LockService",
+        "Web App"
+      ]
     },
     {
       "id": "financial-data-integrity",
       "path": "agents/dev-engineering-agent/skills/financial-data-integrity/SKILL.md",
-      "triggers": ["balance", "cashflow", "credit card", "bank movement", "reconciliation", "forecast", "transaction", "double count"]
+      "triggers": [
+        "balance",
+        "cashflow",
+        "credit card",
+        "bank movement",
+        "reconciliation",
+        "forecast",
+        "transaction",
+        "double count"
+      ]
     },
     {
       "id": "github-release-engineering",
       "path": "agents/dev-engineering-agent/skills/github-release-engineering/SKILL.md",
-      "triggers": ["GitHub", "branch", "PR", "release", "version", "promotion", "restore", "rollback"]
+      "triggers": [
+        "GitHub",
+        "branch",
+        "PR",
+        "release",
+        "version",
+        "restore",
+        "rollback",
+        "approved release"
+      ]
     },
     {
       "id": "regression-testing",
       "path": "agents/dev-engineering-agent/skills/regression-testing/SKILL.md",
-      "triggers": ["code change", "bugfix", "test", "regression", "release gate", "promotion"]
+      "triggers": [
+        "code change",
+        "bugfix",
+        "test",
+        "regression",
+        "release gate",
+        "refactor"
+      ]
     },
     {
       "id": "observability-health-checks",
       "path": "agents/dev-engineering-agent/skills/observability-health-checks/SKILL.md",
-      "triggers": ["health", "status", "sync", "logs", "freshness", "alerts", "diagnostics", "monitoring"]
+      "triggers": [
+        "health",
+        "status",
+        "sync",
+        "logs",
+        "freshness",
+        "alerts",
+        "diagnostics",
+        "monitoring"
+      ]
+    },
+    {
+      "id": "context-instruction-audit",
+      "path": "agents/dev-engineering-agent/skills/context-instruction-audit/SKILL.md",
+      "triggers": [
+        "chat speed",
+        "response latency",
+        "context",
+        "instructions",
+        "prompt size",
+        "lazy loading",
+        "startup",
+        "duplicate rules",
+        "archive guidance",
+        "context audit"
+      ]
+    },
+    {
+      "id": "google-sheets",
+      "path": "agents/dev-engineering-agent/skills/google-sheets/SKILL.md",
+      "triggers": [
+        "Google Sheets",
+        "גוגל שיט",
+        "גיליון",
+        "נוסחה",
+        "formula",
+        "data validation",
+        "named range",
+        "formatting",
+        "charts"
+      ]
+    },
+    {
+      "id": "google-sheets-optimization",
+      "path": "agents/dev-engineering-agent/skills/google-sheets-optimization/SKILL.md",
+      "triggers": [
+        "slow spreadsheet",
+        "sheet lag",
+        "spreadsheet performance",
+        "גיליון איטי",
+        "אופטימיזציית נוסחאות",
+        "recalculation"
+      ]
+    },
+    {
+      "id": "apps-script-security",
+      "path": "agents/dev-engineering-agent/skills/apps-script-security/SKILL.md",
+      "triggers": [
+        "OAuth",
+        "scopes",
+        "permissions",
+        "הרשאות",
+        "אבטחה",
+        "secrets",
+        "web app access",
+        "deployment",
+        "trigger owner"
+      ]
+    },
+    {
+      "id": "financial-qa",
+      "path": "agents/dev-engineering-agent/skills/financial-qa/SKILL.md",
+      "triggers": [
+        "financial QA",
+        "בדיקות פיננסיות",
+        "balance parity",
+        "formula migration",
+        "cashflow regression",
+        "duplicate prevention"
+      ]
+    },
+    {
+      "id": "google-workspace-integration",
+      "path": "agents/dev-engineering-agent/skills/google-workspace-integration/SKILL.md",
+      "triggers": [
+        "Gmail",
+        "Drive",
+        "Workspace API",
+        "mail attachment",
+        "מצורף",
+        "מסמך חסר",
+        "מסמך שפג",
+        "אינטגרציה"
+      ]
+    },
+    {
+      "id": "github-repository-performance",
+      "path": "agents/dev-engineering-agent/skills/github-repository-performance/SKILL.md",
+      "triggers": [
+        "repository performance",
+        "repo optimization",
+        "GitHub latency",
+        "API calls",
+        "ריפו",
+        "ביצועי גיטהאב"
+      ]
+    },
+    {
+      "id": "github-repository-maintenance",
+      "path": "agents/dev-engineering-agent/skills/github-repository-maintenance/SKILL.md",
+      "triggers": [
+        "repository hygiene",
+        "repository audit",
+        "dead files",
+        "duplicate docs",
+        "branch cleanup",
+        "ריפו ניקוי"
+      ]
+    },
+    {
+      "id": "github-ci-quality",
+      "path": "agents/dev-engineering-agent/skills/github-ci-quality/SKILL.md",
+      "triggers": [
+        "GitHub Actions",
+        "CI",
+        "checks",
+        "workflow performance",
+        "release checks",
+        "בדיקות גיטהאב"
+      ]
     }
   ]
 }

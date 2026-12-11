@@ -2,64 +2,29 @@
 
 מערכת פיננסית משפחתית מבוססת Google Sheets, Google Apps Script, RiseUp API ו־Wix.
 
-## גרסה מאושרת
+## גרסה ומבנה
+- מערכת חיה: גבי (`family-cfo-agent`) על `main`, גרסת CORE לפי release.json שם.
+- דורון (`dev-engineering-agent`) על `dev`, גרסת הפיתוח `dev-3.0.1` בתהליך יישור; אינה מאושרת לקידום.
+- קידום ל-main רק לאחר בדיקות, readback ואישור מפורש.
+- `release.json` בכל ענף הוא מקור הגרסה שלו.
 
-**`core-1.2.0`** היא גרסת ה־Release המאושרת ב־`main`.
+## כללי ליבה
+- כל mutation דורש אישור מפורש; Read Only ו־readback לא.
+- `מאושר לקידום` = אישור מפורש לקידום DEV ל-main לאחר עמידה ב-Gate.
+- מקור האמת הפיננסי: **"רואה חשבון - מערכת פיננסית"**.
+- לפני מספר/תחזית/המלצה: Freshness + conflict/double-count check + Financial Self-Check.
+- Historical/Legacy docs אינם נטענים כברירת מחדל.
 
-מקור האמת המכני לגרסה המאושרת הוא `release.json`.
+## מקורות קנוניים
+1. `docs/project-instructions.md`
+2. `release.json`
+3. `agents/family-cfo-agent/AGENT.md` ו-`agents/dev-engineering-agent/AGENT.md`
+4. `agents/dev-engineering-agent/RUNTIME.md`
+5. `docs/project-runtime-rules.md` לפי צורך
+6. Domain Agent / Skill רלוונטי לפי צורך
 
-## שלושת מצבי השיחה
+## Legacy
+`V5.x`, `0.7.x` ושמות היסטוריים נשמרים רק לצורכי תאימות/audit ואינם Release Version פעיל.
 
-כל שיחה חדשה מתחילה בתפריט:
-
-1. **גבי — סוכן פיננסי אישי** (`היי גבי`)
-2. **DEV — סביבת פיתוח ובדיקות** (`היי dev`)
-3. **CORE — המערכת הפעילה והמאושרת** (`היי core`)
-
-בחירה `1` / `2` / `3` מפעילה מיד את המצב. אין צורך בטריגר נוסף.
-
-טריגר ישיר מדלג על התפריט:
-- `היי גבי` → GABI_AGENT
-- `היי dev` → DEV_ENVIRONMENT
-- `היי core` → CORE_RUNTIME
-
-`החלף מצב` או `תפריט` מחזירים לבחירה.
-
-## מדיניות גרסאות
-
-- `main` → `core-*`.
-- `dev` → `dev-*`.
-- גרסת Release אחת לכל המערכת.
-- Legacy Build IDs נשמרים לצורכי תאימות בלבד.
-
-Legacy מאושר ב־core-1.2.0:
-- Apps Script Core: `V5.9.0`
-- Dashboard: `V5.8.0`
-- Gabi Agent: `0.7.2`
-- Sub-agents: `0.7.0`
-
-## מצבי עבודה
-
-### GABI_AGENT
-גבי הוא שכבת השיחה הפיננסית. מקור האמת הפיננסי: `רואה חשבון - מערכת פיננסית`.
-
-### DEV_ENVIRONMENT
-פיתוח ובדיקות נעשים ב־`dev`. אין לבצע ניסוי ישירות ב־main.
-
-### CORE_RUNTIME
-תפעול ובדיקת המערכת המאושרת ב־`main`. פיתוח חדש מנותב ל־DEV לפני קידום.
-
-## Apps Script בגרסה המאושרת
-
-- `src/Code.gs` — מנוע פיננסי, סנכרון, תחזיות, אימות, Health Check וטריגרים.
-- `src/Dashboard.gs` — Dashboard מאושר.
-
-מזהי פונקציות Legacy נשמרים כדי לא לשבור טריגרים או התקנות קיימות.
-
-## שחזור
-
-`main` הוא מקור השחזור המאושר לניסויי `dev`. `שחזר` מחזיר את רכיבי הניסוי הפעיל מה־main המאושר האחרון ומבצע readback/compare.
-
-## אבטחה
-
-אין לשמור PAT, סיסמאות, API keys או סודות בקוד או ב־GitHub. סודות נשמרים ב־Script Properties או במנגנון סודות מתאים בלבד.
+## שחזור ואבטחה
+שחזור מתבצע מ־Git history או backup ref מפורש. אין לשמור secrets, tokens, passwords או API keys ב־GitHub.
