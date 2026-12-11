@@ -203,8 +203,13 @@ function writeDashboardForecastFormulasV510_(sheet) {
   const balances = `VSTACK('תזרים'!G2:G32,'תחזית מתגלגלת'!I16:I381)`;
 
   const qa = `AND('בקרת תקינות'!A65="מצב התאוששות סנכרון",'בקרת תקינות'!A66="שער 59 הבקרות — פנימי",'בקרת תקינות'!B65="READY",'בקרת תקינות'!B2='בקרת תקינות'!B66,OR('בקרת תקינות'!B2="תקין",'בקרת תקינות'!B2="דורש בדיקה"))`;
+  const configNumber = key=>`=IFERROR(LET(v,INDEX('הגדרות'!B:B,MATCH("${key}",'הגדרות'!A:A,0)),IF(ISNUMBER(v),v,"לא זמין")),"לא זמין")`;
+  sheet.getRange('Z2').setFormula(configNumber('יתרת עו״ש מחושבת אוטומטית'));
+  sheet.getRange('Z10').setFormula(configNumber('תאריך רענון אחרון'));
+  sheet.getRange('Z11').setFormula(configNumber('תאריך ושעת יתרת עו״ש'));
+  sheet.getRange('Z15').setFormula(configNumber('מסגרת עו״ש מאומתת'));
   const guarded = f=>`=IFERROR(IF(ISNUMBER($Z$19),${f.slice(1)},"לא זמין"),"לא זמין")`;
-  sheet.getRange('Z19').setFormula(`=IFERROR(LET(d,${dates},b,${balances},wd,FILTER(d,d>=TODAY(),d<TODAY()+30),wb,FILTER(b,d>=TODAY(),d<TODAY()+30),IF(AND(${qa},ROWS(wd)=30,COUNTUNIQUE(ARRAYFORMULA(INT(wd)))=30,COUNT(wb)=30),MIN(wb),"לא זמין")),"לא זמין")`);
+  sheet.getRange('Z19').setFormula(`=IFERROR(LET(d,${dates},b,${balances},wd,FILTER(d,d>=TODAY(),d<TODAY()+30),wb,FILTER(b,d>=TODAY(),d<TODAY()+30,ISNUMBER(b)),IF(AND(${qa},ROWS(wd)=30,COUNTUNIQUE(ARRAYFORMULA(INT(wd)))=30,COUNT(wb)=30),MIN(wb),"לא זמין")),"לא זמין")`);
   sheet.getRange('Z3').setFormula(`=IFERROR(LET(v,FILTER('תזרים'!G2:G32,'תזרים'!A2:A32=EOMONTH(TODAY(),0)),IF(AND(${qa},ROWS(v)=1,COUNT(v)=1),INDEX(v,1),"לא זמין")),"לא זמין")`);
   sheet.getRange('Z4').setFormula('=IF(ISNUMBER(Z19),Z19,"לא זמין")').setNote('מקור: חלון 30 ימים קנוני ובקרת תקינות');
   sheet.getRange('Z16').setFormula('=IF(AND(ISNUMBER(Z15),Z15>0,ISNUMBER(Z19)),Z15+Z19,"לא זמין")');
@@ -231,18 +236,14 @@ function writeDashboardCoreKpisV510_(sheet, snapshot) {
   const budget = snapshot.budget || {};
   const credit = snapshot.credit || {};
   const safety = snapshot.safetyBuffer || {};
-  sheet.getRange('Z2').setValue(snapshot.currentBalance);
   sheet.getRange('Z5').setValue(credit.aggregateUtilizationPct);
   sheet.getRange('Z6').setValue(safety.target);
   sheet.getRange('Z7').setValue(safety.current);
   sheet.getRange('Z8').setValue(safety.gap);
   sheet.getRange('Z9').setValue(budget.plannedBalance);
-  sheet.getRange('Z10').setValue(snapshot.lastSync || '');
-  sheet.getRange('Z11').setValue(snapshot.bankVerifiedAt || '');
   sheet.getRange('Z12').setValue(credit.maxUtilizationPct);
   sheet.getRange('Z13').setValue(credit.maxCardName || 'לא זמין');
   sheet.getRange('Z14').setValue(credit.targetUtilizationPct);
-  sheet.getRange('Z15').setValue(snapshot.checkingFrame);
   writeDashboardForecastFormulasV510_(sheet);
 }
 
@@ -305,8 +306,8 @@ function buildDashboardV56Layout_(sheet) {
   mergeAndSetV56_(sheet,'M23:P23','אימות עו״ש אחרון');
   sheet.getRange('I24:L26').merge();
   sheet.getRange('M24:P26').merge();
-  sheet.getRange('I24').setFormula(`=IF($Z$10="","לא ידוע",TEXT($Z$10,"dd/mm/yyyy hh:mm"))`);
-  sheet.getRange('M24').setFormula(`=IF($Z$11="","לא ידוע",TEXT($Z$11,"dd/mm/yyyy hh:mm"))`);
+  sheet.getRange('I24').setFormula(`=IF(ISNUMBER($Z$10),TEXT($Z$10,"dd/mm/yyyy hh:mm"),"לא ידוע")`);
+  sheet.getRange('M24').setFormula(`=IF(ISNUMBER($Z$11),TEXT($Z$11,"dd/mm/yyyy hh:mm"),"לא ידוע")`);
   styleMiniMetricV56_(sheet.getRange('I23:L26'));
   styleMiniMetricV56_(sheet.getRange('M23:P26'));
 
@@ -340,8 +341,9 @@ function buildRiskMetricV510_(sheet, labelRange, valueRange, subRange, label, va
   mergeAndSetV56_(sheet,labelRange,label);
   mergeAndSetV56_(sheet,valueRange,'');
   mergeAndSetV56_(sheet,subRange,'');
-  sheet.getRange(valueRange.split(':')[0]).setFormula(valueFormula);
-  sheet.getRange(subRange.split(':')[0]).setFormula(subFormula);
+  const guard=f=>'=IFERROR(IF(ISNUMBER($Z$19),'+f.slice(1)+',"לא זמין"),"לא זמין")';
+  sheet.getRange(valueRange.split(':')[0]).setFormula(guard(valueFormula));
+  sheet.getRange(subRange.split(':')[0]).setFormula(guard(subFormula));
   const whole = sheet.getRange(labelRange.split(':')[0] + ':' + subRange.split(':')[1]);
   whole.setBackground('#FFFFFF').setBorder(true,true,true,true,false,false,'#D7E0E8',SpreadsheetApp.BorderStyle.SOLID);
   sheet.getRange(labelRange).setFontSize(10).setFontWeight('bold').setFontColor('#5B6B7A').setHorizontalAlignment('center').setVerticalAlignment('middle');
@@ -451,7 +453,7 @@ function getDashboardV56Sheet_() {
 }
 
 function guardDashboardV561_(sheet) {
-  sheet.getRange('A3').setValue('יתרת העו״ש היא אומדן מעוגן מאומת. תחזיות מתעדכנות מהמודל; יתר המדדים הם תמונת מצב מהרענון האחרון.');
+  sheet.getRange('A3').setFormula('=IF(ISNUMBER($Z$19),"יתרת העו״ש מחושבת; תחזיות תלויות בהנחות. יתר המדדים הם תמונת מצב מהרענון האחרון.","תחזית חסומה או חסרה — אין להסתמך על תמונת המצב לקבלת החלטה.")');
   const essential='AND(ISNUMBER($Z$2),ISNUMBER($Z$3),ISNUMBER($Z$4),ISNUMBER($Z$6),ISNUMBER($Z$7),ISNUMBER($Z$8),ISNUMBER($Z$9))';
   ['A11','I11','F17','F18'].forEach(function(cell){
     const old=sheet.getRange(cell).getFormula();
