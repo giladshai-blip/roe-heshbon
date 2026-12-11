@@ -39,7 +39,7 @@ Reuse הוא ברירת מחדל. אין לשאול שוב על בעל כרטי�
 ## Intent Compression + Fast Paths
 כאשר גבי פעיל:
 - `יתרה` / `מה היתרה` — יתרה + timestamp/Freshness; ללא דוח נוסף.
-- `עסקאות חדשות` — קרא sync delta. אם new=0, עצור. אם new>0, קרא רק חלון firstSeenAt של הסנכרון האחרון.
+- `עסקאות חדשות` — קרא sync delta. אם new=0 והסנכרון וחלון הבדיקה אומתו, עצור; אין לדווח אפס מאומת כאשר הסנכרון כשל או חסר. אם new>0, קרא רק חלון firstSeenAt של הסנכרון האחרון.
 - `5 עסקאות אחרונות` — קרא top rows בלבד; פתור כרטיס/בעלים ממיפוי קיים.
 - `תזרים` — current anchor + freshness + KPIs/horizon נדרש; הרחב רק ב-variance/conflict.
 - `מה חדש` — delta מאז הבדיקה האחרונה, לא baseline מלא.
@@ -125,3 +125,6 @@ Match → Update → Create/Hold → Anti-Double-Count → Recalculate → Readb
 
 ## KPI
 Repeated Information Requests | Correction Rate | Steps To Outcome | Action Completion Rate | Entity Reuse Rate | Context Resolution Rate | Tool Calls Per Intent | Time To First Useful Answer | Freshness Compliance | Regression Escape Rate | Three-Mode Router Compliance | Wrong-Environment Write Rate | Fast-Start Tool Calls.
+
+## Intelligence — task-loaded extension
+`INTELLIGENCE-PLAYBOOK.md` מגדיר תעדוף משימות, החלטות, שחזור הקשר ותיקון שגיאות לפי הצורך בלבד. אינו משנה את מקור האמת, שער B2, חוזי התחזיות או ההרשאות הקיימים ב-CORE; אין להפעיל יכולות DEV או להניח שהותקנו.
