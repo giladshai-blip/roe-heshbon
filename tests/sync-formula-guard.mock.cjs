@@ -29,7 +29,7 @@ function runMockSyncCases(source) {
     const props={getScriptProperties:()=>({getProperty:k=>journal[k]||null,setProperty:(k,v)=>{if(c.journalFail)throw Error('synthetic journal failure');journal[k]=v;},deleteProperty:k=>{delete journal[k];}})};
     const pending=()=>Object.keys(journal).length>0;
     const freshRestored=()=>fresh.getTime()===previous.getTime();
-    const api={LockService:{getScriptLock:()=>({tryLock:()=>!c.locked,releaseLock:()=>{release=true;}})},SpreadsheetApp:{flush:()=>{}}};
+    const api={LockService:{getScriptLock:()=>({tryLock:()=>!c.locked,releaseLock:()=>{release=true;}})},SpreadsheetApp:{getActiveSpreadsheet:()=>({getId:()=> '1v-q4tojPLgTYCTXBfmCG_nTaLVSG5HTYtJTlew8lrvE'}),flush:()=>{}}};
     const mock={
       validateRequiredSheets_:()=>{},validateSyncSchema_:()=>{},validateModelLayout_:()=>{},
       getRiseupPat_:()=> 'synthetic',getAutomaticBankBalance_:()=>0,getSyncMonths_:()=>['2026-12'],formatMonth_:()=>month,sha256_:s=>s,findConfigRow_:()=>1,getConfigParam_:()=>'',
@@ -104,7 +104,7 @@ function runRecoveryQaGateCases(source){
   const value=k=>k==='B2'?(opts.publicMismatch?'תקין':forms.B2===api.pub()?api.expected(data.B65,baseValue()):baseValue()):k==='B66'?baseValue():(data[k]??'');
   const cell=k=>({getValue:()=>value(k),getFormula:()=>forms[k]||'',setValue:v=>{writes++;data[k]=v;},setFormula:f=>{writes++;forms[k]=f;}});
   const sheet={getRange:k=>k==='A5:F63'?{getValues:()=>states,getFormulas:()=>states.map(()=>['','','','','=1',''])}:k==='A65:B66'?{getValues:()=>[['A65','B65'],['A66','B66']].map(row=>row.map(x=>data[x]??'')),getFormulas:()=>[['A65','B65'],['A66','B66']].map(row=>row.map(x=>forms[x]||'')),isPartOfMerge:()=>!!opts.merged,setValues:rows=>{writes++;[['A65','B65'],['A66','B66']].forEach((row,i)=>row.forEach((k,j)=>data[k]=rows[i][j]));}}:cell(k)};
-  api=factory({getSheet:()=>sheet,journal:()=>opts.journal?{}:null},{flush:()=>flushed++},{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})});
+  api=factory({getSheet:()=>sheet,journal:()=>opts.journal?{}:null},{getActiveSpreadsheet:()=>({getId:()=> '1v-q4tojPLgTYCTXBfmCG_nTaLVSG5HTYtJTlew8lrvE'}),flush:()=>flushed++},{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})});
   forms.B2=opts.legacy?api.base():api.pub();
   if(!opts.legacy){data.A65='מצב התאוששות סנכרון';data.A66='שער 59 הבקרות — פנימי';data.B65=opts.state??'READY';forms.B66=opts.badBase?'=1':api.base();}
   if(opts.occupied)data.A65='existing';
