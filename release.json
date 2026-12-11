@@ -2,7 +2,7 @@
   "schema": 3,
   "channel": "dev",
   "version": "dev-3.0.1",
-  "status": "beta-activated-live-sync-verification-pending",
+  "status": "beta-live-post-sync-accepted-promotion-pending",
   "architecture": "gabi-production-doron-development",
   "repository": {
     "defaultBranch": "dev",
@@ -244,7 +244,7 @@
       "entry": "src/CoreBetaSetup.gs",
       "function": "runCoreBetaActivation",
       "postSyncCheck": "runCoreBetaPostSyncCheck",
-      "status": "PASS_USER_LOG_AND_SHEET_READBACK",
+      "status": "LIVE_BETA_ACCEPTED",
       "requiresNativeRehearsal": true,
       "requiresVerifiedBackup": true,
       "completedAt": "2026-12-11T22:05:09+02:00",
@@ -267,7 +267,32 @@
         "lastRefresh": "2026-12-11T21:19:21+02:00"
       },
       "actualFullInstalledSourceVerified": false,
-      "sourceBackupAndRollbackVerified": false
+      "sourceBackupAndRollbackVerified": false,
+      "liveSync": {
+        "status": "PASS",
+        "startedAt": "2026-12-11T22:06:22+02:00",
+        "lastRefresh": "2026-12-11T22:06:44+02:00",
+        "syncState": "SKIPPED_UNCHANGED",
+        "health": "WARNING",
+        "logVerified": true,
+        "changedTransactionPathTestedLive": false
+      },
+      "postSyncAcceptance": {
+        "status": "PASS_USER_LOG_AND_SHEET_READBACK",
+        "completedAt": "2026-12-11T22:08:48+02:00",
+        "checks": 11,
+        "controls": {
+          "pass": 49,
+          "warn": 10,
+          "block": 0,
+          "total": 59
+        },
+        "health": "WARNING",
+        "triggerCount": 1,
+        "forecastVerified": false,
+        "productionPromoted": false
+      },
+      "nextScheduledSyncVerified": false
     },
     "promotionReady": false,
     "localCompatibility": {
