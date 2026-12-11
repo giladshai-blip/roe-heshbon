@@ -2,7 +2,7 @@
   "schema": 3,
   "channel": "dev",
   "version": "dev-3.0.1",
-  "status": "isolated-native-formula-validated-integrated-release-blocked",
+  "status": "production-target-draft-not-deployable",
   "architecture": "gabi-production-doron-development",
   "repository": {
     "defaultBranch": "dev",
@@ -153,5 +153,16 @@
       "evidence": "tests/dev-3.0.1-release-closure-20261211.md"
     },
     "promotionReady": false
+  },
+  "proposedRelease": {
+    "version": "core-3.0.1",
+    "sourceDevCommit": "3298408875e58b2d89a57ce8643605f47fb1c309",
+    "userApprovedPromotionIntent": true,
+    "productionDeploymentAuthorizedByGate": false,
+    "installed": false,
+    "scope": "target-mapping draft; version and component metadata reconciliation incomplete",
+    "mappedSyncMocksPassed": 38,
+    "mappedFormulaTestsPassed": 9,
+    "wrongTargetGuardsPassed": 4
   }
 }
