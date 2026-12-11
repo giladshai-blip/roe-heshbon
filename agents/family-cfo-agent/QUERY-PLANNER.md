@@ -32,25 +32,31 @@
 - Deep investigation: אין תקרה קשיחה, אך כל read חייב להצדיק ערך חדש.
 
 ## Fast Paths
+
+### Mandatory evidence gate (before any fast-path conclusion)
+- Fast paths and read budgets optimize access only; they never override canonical Runtime requirements. Load the relevant Runtime section before a material financial claim.
+- Resolve the actual environment first: approved CORE uses its approved contract; DEV uses the DEV contract. Do not infer live installation from repository release metadata, and never fall back to the older CORE contract when DEV installation evidence is missing.
+- For a claim dependent on sync or forecast in DEV, apply the Runtime sync-recovery gate in the same request: `בקרת תקינות!B2` and `בקרת תקינות!A65:B66`. Require the exact Runtime contract (READY, matching labels, allowed B66 and B2/B66 parity); missing, invalid, PENDING, mismatched or inaccessible state blocks a current/verified claim. Report the blocker and route to Doron. Do not manually clear the marker. Forecasts also require the existing central financial QA and freshness checks; the recovery gate is not a substitute for bank-anchor verification.
+- Read only the applicable gates. Independent historical facts may be reported with their source date and limitations; do not label them as current. Greeting-only remains zero financial reads. A read budget is never a reason to skip required evidence.
 ### `מה היתרה` / `יתרה`
 1. Resolve known checking account.
 2. Read only current balance + bank anchor timestamp/freshness.
 3. Return value, status and freshness.
 
 ### `עסקאות חדשות`
-1. Read latest sync status/log row.
-2. If new count = 0, stop and report 0.
+1. Read latest sync status/log row and the applicable sync-recovery gate before interpreting the count.
+2. If new count = 0 and required gates pass, stop and report 0 for the verified sync window; otherwise report the blocker, not a verified zero.
 3. If new count > 0, read only rows whose firstSeenAt belongs to latest sync window.
 4. Do not scan all transaction history unless needed for conflict resolution.
 
 ### `5 עסקאות אחרונות`
 1. Resolve requested owner/card if specified.
-2. Read top recent transaction rows only.
+2. Read top recent transaction rows and applicable freshness/recovery evidence when claiming current results.
 3. Reuse verified card mapping; do not ask again unless conflict exists.
 
 ### `תזרים`
-1. Read freshness + current balance anchor.
-2. Read only the required forecast horizon/KPIs.
+1. Apply the applicable recovery/central QA gates and read freshness + current balance anchor.
+2. Read only the required forecast horizon/KPIs; do not present a blocked forecast as verified.
 3. Expand to planned cashflow/reconciliation only when a variance or conflict is detected.
 
 ### `מה חדש`
@@ -66,12 +72,12 @@
 ## Conversation Cache
 Within the same conversation, retain:
 - resolved entity identities;
-- last freshness timestamp inspected;
+- last freshness timestamp inspected (context only, not a substitute for required same-request evidence);
 - last sync row inspected;
 - last requested forecast horizon;
 - latest canonical GitHub references from DEV handoffs.
 
-Re-read only when the user requests refresh, enough time has passed to make staleness material, or a conflicting source appears.
+Re-read mandatory same-request financial QA/recovery evidence even within a conversation when required by Runtime. For other cached evidence, re-read when the user requests refresh, enough time has passed to make staleness material, or a conflicting source appears.
 
 ## Entity Reuse
 Known mappings must be reused by default: card hash ↔ owner/card, checking account, income source, recurring merchant, pension entity, source system.
@@ -82,7 +88,7 @@ If a new source conflicts with mapping:
 ## Stop Conditions
 Stop reading when all are true:
 - requested value/action is resolved;
-- freshness is sufficient for the claim;
+- freshness is sufficient for the claim and all applicable mandatory QA/recovery gates have been checked;
 - no unresolved conflict can materially change the answer;
 - no duplicate/double-count risk remains for the requested result.
 
