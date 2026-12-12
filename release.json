@@ -26,7 +26,14 @@
     "protectionRetirementAgent": "0.7.0"
   },
   "routing": {
-    "unsetMenu": ["GABI_AGENT", "DEV_ENVIRONMENT", "CORE_RUNTIME"],
+    "unsetMenu": ["GABI_AGENT", "DEV_ENVIRONMENT"],
+    "legacyCoreAlias": {
+      "trigger": "היי core",
+      "internalMode": "CORE_RUNTIME",
+      "owner": "dev-engineering-agent",
+      "readOnly": true,
+      "visibleInMenu": false
+    },
     "directTriggers": {
       "היי גבי": "GABI_AGENT",
       "היי dev": "DEV_ENVIRONMENT",
