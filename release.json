@@ -203,6 +203,25 @@
         "deployed": false
       },
       "productionPromoted": false
+    },
+    "gabiIntelligencePr48": {
+      "status": "DEV_RECONCILED",
+      "pullRequest": 48,
+      "featureCommit": "e643bd259d300ff95ade685f68034120b6899388",
+      "integrationCommit": "c3926e187ab9a3082833c4134d0fd1ead9f686e9",
+      "report": "tests/dev-3.0.1-pr48-reconciliation-20261212.md",
+      "targetedContractChecks": 20,
+      "offlineCodeChecks": 150,
+      "syntaxChecks": 14,
+      "combinedNamespaceCheck": true,
+      "independentBehavioralFixturesExecuted": 0,
+      "independentBehavioralFixturesTotal": 20,
+      "productionPromoted": false,
+      "remaining": [
+        "independent paired agent behavior and latency",
+        "scheduled handoff acceptance",
+        "native recovery and complete installed-source/restore parity"
+      ]
     }
   },
   "runtimeEvidence": {
