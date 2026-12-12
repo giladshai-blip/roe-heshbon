@@ -84,8 +84,7 @@ function onInstall() { onOpen(); }
 function setupV56() {assertDevBoundTarget_();accountantMenuAssertIdle_();
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) throw new Error('המערכת בשימוש. נסה שוב בעוד מספר שניות.');
-  try {
-    validateRequiredSheets_();
+  try{accountantMenuAssertIdle_();validateRequiredSheets_();
     validateSyncSchema_();
     validateModelLayout_();
     setupTransactionHeaders_();
@@ -136,8 +135,7 @@ function syncRiseUpV5() {assertDevBoundTarget_();accountantMenuAssertIdle_();
   if(!lock.tryLock(10000)){safeLogSync_({action:'RiseUp Sync '+V56.VERSION,status:'SKIPPED',records:0,message:'סנכרון אחר כבר פעיל',syncState:'LOCKED'});return null;}
   const metrics={inserted:0,updated:0,unchanged:0,duplicates:0,months:[],tokenRef:'',riseupLastUpdatedAt:'',budgetUpdated:false,balanceBefore:'',balanceAfter:'',reconciliation:null};
   let recovery=null,failedHealth=null;
-  try{
-    validateRequiredSheets_();validateSyncSchema_();validateModelLayout_();
+  try{accountantMenuAssertIdle_();validateRequiredSheets_();validateSyncSchema_();validateModelLayout_();
     const formulaGuardBefore=captureSyncFormulaGuard_();
     const pending=preflightSyncRecovery_('regular',formulaGuardBefore);
     const pat=getRiseupPat_();
@@ -178,8 +176,7 @@ function runV5Now(){const ui=SpreadsheetApp.getUi();try{const r=syncRiseUpV5();i
 
 function syncRiseUpHistory12MonthsV5(){assertDevBoundTarget_();accountantMenuAssertIdle_();
   const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw new Error('סנכרון אחר פעיל.');const start=Date.now();let recovery=null,failedHealth=null;
-  try{
-    validateRequiredSheets_();validateSyncSchema_();validateModelLayout_();const formulaGuardBefore=captureSyncFormulaGuard_();preflightSyncRecovery_('history',formulaGuardBefore);const pat=getRiseupPat_();const months=[];const now=new Date();months.push.apply(months,syncMonthsAt_(now,12).reverse());
+  try{accountantMenuAssertIdle_();validateRequiredSheets_();validateSyncSchema_();validateModelLayout_();const formulaGuardBefore=captureSyncFormulaGuard_();preflightSyncRecovery_('history',formulaGuardBefore);const pat=getRiseupPat_();const months=[];const now=new Date();months.push.apply(months,syncMonthsAt_(now,12).reverse());
     let all=[];const details=[];
     months.forEach(function(m){const r=riseupGet_('/api/external/transactions?cashflowMonth='+encodeURIComponent(m),pat);const txs=requireTransactions_(r);details.push(m+': '+txs.length);all=all.concat(withCashflowMonth_(txs,m));});
     recovery=beginSyncRecovery_('history',formulaGuardBefore);
@@ -198,7 +195,7 @@ function syncRiseUpHistory12MonthsV5(){assertDevBoundTarget_();accountantMenuAss
 
 function promptVerifiedBankBalanceV5(){return accountantMenuBankAnchor();}
 
-function refreshForecastsV5(){assertDevBoundTarget_();accountantMenuAssertIdle_();const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw new Error('סנכרון פעיל');try{validateRequiredSheets_();validateSyncSchema_();applyModelIntegrityFixes_();ensureAutomaticBankBalanceFormula_();sortTransactionsChronologically_();refreshDuplicateFormulas_();SpreadsheetApp.flush();refreshFinancialViewsV510_();SpreadsheetApp.flush();const h=healthCheckV56_();logSync_({action:'Forecast Refresh '+V56.VERSION,status:h.status,records:0,message:'רענון הפניות ללא שינוי הנחות',syncState:'FORECAST_REFRESH',health:h.summary});getSpreadsheet_().toast(h.summary,'רואה חשבון',8);return h;}finally{lock.releaseLock();}}
+function refreshForecastsV5(){assertDevBoundTarget_();accountantMenuAssertIdle_();const lock=LockService.getScriptLock();if(!lock.tryLock(30000))throw new Error('סנכרון פעיל');try{accountantMenuAssertIdle_();validateRequiredSheets_();validateSyncSchema_();applyModelIntegrityFixes_();ensureAutomaticBankBalanceFormula_();sortTransactionsChronologically_();refreshDuplicateFormulas_();SpreadsheetApp.flush();refreshFinancialViewsV510_();SpreadsheetApp.flush();const h=healthCheckV56_();logSync_({action:'Forecast Refresh '+V56.VERSION,status:h.status,records:0,message:'רענון הפניות ללא שינוי הנחות',syncState:'FORECAST_REFRESH',health:h.summary});getSpreadsheet_().toast(h.summary,'רואה חשבון',8);return h;}finally{lock.releaseLock();}}
 
 function healthCheckV5(){const h=healthCheckV56_();SpreadsheetApp.getUi().alert('Health Check '+V56.VERSION,h.summary,SpreadsheetApp.getUi().ButtonSet.OK);return h;}
 
@@ -617,7 +614,7 @@ function accountantMenuRefreshForecasts(){
   return refreshForecastsV5();
 }
 function accountantMenuHealth(){
-  assertDevBoundTarget_();return healthCheckV5();
+  assertDevBoundTarget_();accountantMenuAssertIdle_();return healthCheckV5();
 }
 function accountantMenuLastSync(){
   assertDevBoundTarget_();const sh=getSheet_('SYNC_LOG'),ui=SpreadsheetApp.getUi(),lr=sh.getLastRow();
@@ -727,7 +724,7 @@ function accountantMenuCommitAnchor_(snapshot,value,observedAt){
   try{
     const sh=accountantMenuAnchorPreflight_(),old=accountantMenuAnchorSnapshot_(sh);
     if(JSON.stringify(old)!==JSON.stringify(snapshot))throw Error('העוגן השתנה מאז פתיחת החלון; לא שונה מידע.');
-    const now=new Date();if(!Number.isFinite(value)||!Number.isSafeInteger(Math.round(value*100))||!isValidDate_(observedAt)||dayKey_(observedAt)!==dayKey_(now)||observedAt.getTime()>now.getTime()||observedAt.getTime()<=old[2])throw Error('מועד העוגן חייב להיות חדש יותר, מהיום ולא בעתיד.');
+    const now=new Date();if(!Number.isFinite(value)||!Number.isSafeInteger(Math.round(value*100))||Math.abs(value*100-Math.round(value*100))>0.00001||!isValidDate_(observedAt)||dayKey_(observedAt)!==dayKey_(now)||observedAt.getTime()>now.getTime()||observedAt.getTime()<=old[2])throw Error('מועד העוגן חייב להיות חדש יותר, מהיום ולא בעתיד.');
     const next=[value,'עוגן נמסר ואושר על ידי המשתמש; כולל תנועות בנק הידועות במועד הצפייה; אומדן קליטה מאוחרת אינו אימות בנק',observedAt.getTime()];
     const j={version:1,target:V56.SPREADSHEET_ID,old,next},store=syncRecoveryStore_();
     store.setProperty(ACCOUNTANT_MENU_ANCHOR_KEY_,JSON.stringify(j));
@@ -740,7 +737,7 @@ function accountantMenuCommitAnchor_(snapshot,value,observedAt){
       if(accountantMenuReadJournal_())throw Error('MENU_ANCHOR_JOURNAL_NOT_CLEARED');
       return result;
     }catch(e){
-      try{accountantMenuRestoreAnchor_(sh,j);}catch(rollback){throw Error('MENU_ANCHOR_RECOVERY_REQUIRED: אין להפעיל סנכרון או רענון עד בדיקת דורון.');}
+      try{accountantMenuRestoreAnchor_(sh,j);}catch(rollback){try{if(readSyncQaState_()==='READY')setSyncQaState_('PENDING');}catch(gateError){}throw Error('MENU_ANCHOR_RECOVERY_REQUIRED: אין להפעיל סנכרון או רענון עד בדיקת דורון.');}
       throw Error('MENU_ANCHOR_ROLLED_BACK: '+String(e.message||e));
     }
   }finally{lock.releaseLock();}
