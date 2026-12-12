@@ -26,7 +26,10 @@
     "protectionRetirementAgent": "0.7.0"
   },
   "routing": {
-    "unsetMenu": ["GABI_AGENT", "DEV_ENVIRONMENT"],
+    "unsetMenu": [
+      "GABI_AGENT",
+      "DEV_ENVIRONMENT"
+    ],
     "legacyCoreAlias": {
       "trigger": "היי core",
       "internalMode": "CORE_RUNTIME",
@@ -50,7 +53,14 @@
     "conversationCache": true,
     "queryPlanner": true,
     "contextBudget": true,
-    "fastPaths": ["balance", "newTransactions", "recentTransactions", "cashflow", "whatChanged", "topPriority"]
+    "fastPaths": [
+      "balance",
+      "newTransactions",
+      "recentTransactions",
+      "cashflow",
+      "whatChanged",
+      "topPriority"
+    ]
   },
   "engineering": {
     "defaultDevBranch": "dev",
@@ -67,5 +77,47 @@
   "restore": {
     "role": "latest approved source for dev restore",
     "source": "core-1.10.0"
+  },
+  "runtimeEvidence": {
+    "scope": "operational evidence only; not release approval or verified installed source inventory",
+    "observedOn": "2026-12-12",
+    "officialRepositoryRelease": "core-1.10.0",
+    "observedLabels": {
+      "runtime": "rolling-qa59-core",
+      "dashboard": "core-3.0.1",
+      "legacyCore": "V5.10.1"
+    },
+    "coreRecoveryCandidate": {
+      "repository": "giladshai-blip/roe-heshbon",
+      "path": "recovery/core-only/bank-anchor-parity/Code.gs",
+      "ref": "e5d4f18b14e4b1936f400cbd0e52e3e6f8a23261",
+      "blobSha": "682cc28c15f68b8f10b6e7add2513ab812c7e833",
+      "sourceExportVerified": false,
+      "nativeFormulaParity": true,
+      "recoveryReady": true,
+      "rollingModelsOk": true,
+      "lastLoggedSync": {
+        "startedAt": "12/12/2026 16:42:09",
+        "status": "WARNING",
+        "records": 247,
+        "formulaGuard": 133,
+        "syncState": "SKIPPED_UNCHANGED",
+        "inserted": 0,
+        "updated": 0,
+        "apiDuplicates": 0
+      }
+    },
+    "approvedMainSourceBlob": "43a01f2e5bd3257a2650443ae4d47defd3f512a3",
+    "stageA": {
+      "status": "PARTIAL_BLOCKED",
+      "lineageReconciled": true,
+      "sourceVsRuntimeVerified": false,
+      "remaining": [
+        "actual installed Apps Script source/manifest and triggers inventory with secure hashes",
+        "verify installed source and restoration",
+        "resolve approved source/runtime release parity before promotion"
+      ],
+      "reason": "Browser Apps Script page access denied by extension; no connected Apps Script source export action."
+    }
   }
 }
