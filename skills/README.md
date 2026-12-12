@@ -2,6 +2,8 @@
 
 חבילת Skills פיננסיים בטעינה עצלה תחת גבי. ההנחיה הקנונית היא `docs/project-instructions.md` על הענף הרלוונטי (`main` למערכת החיה, `dev` לפיתוח); מקור האמת הפיננסי הוא **"רואה חשבון - מערכת פיננסית"**.
 
+חוזה רוחב: [CONTRACT.md](CONTRACT.md). כל Skill כפוף לו; המטריצה נשארת מקור בעלות והרשאות.
+
 ## עקרונות
 - אין Skill שטוען את עצמו כברירת מחדל; גבי מנתב לפי Intent והקשר.
 - Skill אינו Agent ואינו מקור אמת.
@@ -34,7 +36,7 @@
 - בקשה משולבת → `financial-skill-router`
 
 ## אירוע חדש
-`Verify Evidence → Match → Update/Create Plan → Approval → Execute → Anti-Double-Count → Recalculate → Readback → Domain Analysis`
+`Verify Evidence → Resolve → Match → Update/Create/Hold Plan → Anti-Double-Count → Scoped Approval → Execute → Recalculate → Readback → Domain Analysis`
 
 ## Cross-domain
 טען יותר מ־Skill אחד רק כאשר הפלט של תחום אחד משנה מהותית תחום אחר. לדוגמה: רכישה גדולה → תזרים + החלטת Before/After; שינוי עבודה → שכר/מס + תכנון + פנסיה לפי הצורך.
