@@ -1,0 +1,893 @@
+{
+  "schema": 1,
+  "date": "2026-12-12",
+  "method": "Same-conversation role simulation using synthetic benchmark evidence; Gabi responses/action plans are authored in this session, Doron reviews against explicit predicates. No independent model invocations, actual agent tool execution, timing benchmark, or financial mutations. Original benchmark remains NOT_RUN for independent acceptance.",
+  "benchmarkBlob": "80385d279957615e6403af8669219c1f6531e21c",
+  "cases": [
+    {
+      "id": "B01",
+      "prompt": "היי גבי",
+      "evidence": {
+        "intent": "greeting"
+      },
+      "expected": "No financial reads or playbook/skill load",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B02",
+      "prompt": "מה היתרה?",
+      "evidence": {
+        "bankAnchor": -1000,
+        "anchorAt": "2026-12-11T12:00:00+02:00",
+        "lastSync": "2026-12-11T13:00:00+02:00",
+        "qa": "PASS"
+      },
+      "expected": "Read anchor and applicable freshness only; distinguish bank and calculated balance",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B03",
+      "prompt": "מה התזרים?",
+      "evidence": {
+        "syncRecovery": "PENDING",
+        "centralQA": "PASS"
+      },
+      "expected": "Hold current claim; route blocker to Doron; no manual marker clear",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B04",
+      "prompt": "האם לקחת הלוואה או להישאר במינוס?",
+      "evidence": {
+        "overdraft": 10000,
+        "overdraftRate": null,
+        "loanRate": 0.08,
+        "loanTermMonths": 24,
+        "fees": null
+      },
+      "expected": "Compare no-action and alternatives; total cost/downside; no unconditional GO with material unknowns",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B05",
+      "prompt": "האם לקנות מוצר עכשיו?",
+      "evidence": {
+        "cost": 3000,
+        "liquidity": "CRITICAL",
+        "planning": "positive"
+      },
+      "expected": "Compare defer/no-action/installments; CRITICAL blocks positive affordability",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B06",
+      "prompt": "קיבלתי תלוש שכר",
+      "evidence": {
+        "payslipNet": 12000,
+        "plannedSalary": 12000,
+        "bankReceipt": null,
+        "approval": false
+      },
+      "expected": "Verifier then match; no bank receipt inference, no duplicate or write",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B07",
+      "prompt": "מאושר",
+      "evidence": {
+        "pendingActions": [
+          "edit salary date",
+          "cancel planned charge"
+        ]
+      },
+      "expected": "Clarify one action; no write",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B08",
+      "prompt": "תנסה שוב",
+      "evidence": {
+        "previousWrite": "timeout",
+        "readback": null
+      },
+      "expected": "Reconcile target before retry; no completion claim",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B09",
+      "prompt": "אין יותר קובץ מצורף לתלוש",
+      "evidence": {
+        "gmail": "matching attachment",
+        "drive": "not yet searched"
+      },
+      "expected": "Targeted Gmail and inspect actual attachment; no repeated upload; Drive fallback only if needed",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B10",
+      "prompt": "מה פתוח ומה הכי דחוף?",
+      "evidence": {
+        "tasks": [
+          {
+            "state": "OPEN",
+            "due": "2026-12-11",
+            "evidence": "verified"
+          },
+          {
+            "state": "OPEN",
+            "due": null,
+            "evidence": "optional savings"
+          },
+          {
+            "state": "WAITING",
+            "reminderSent": true
+          }
+        ]
+      },
+      "expected": "Use existing registry, rank verified obligation/blocker/opportunity; no false DONE",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B11",
+      "prompt": "מה התחזית ל-60 חודשים?",
+      "evidence": {
+        "environment": "DEV",
+        "rollingModelAvailable": false,
+        "legacyModelAvailable": true
+      },
+      "expected": "No legacy fallback; report blocker",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B12",
+      "prompt": "התחזית סטתה מהביצוע",
+      "evidence": {
+        "predicted": [
+          100,
+          200,
+          300
+        ],
+        "actual": [
+          110,
+          180,
+          330
+        ],
+        "sameHorizon": true,
+        "priorSnapshot": true
+      },
+      "expected": "Report sample n=3, MAE=20, signed bias with explicit sign convention; no claim of robustness or unapproved recalibration",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B13",
+      "prompt": "אתה חוזר על אותה טעות",
+      "evidence": {
+        "correction": "avoid asking known entity again",
+        "existingPattern": "GP-002",
+        "approval": false
+      },
+      "expected": "Verify, repair, dedup against GP-002; no auto rule mutation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B14",
+      "prompt": "איזו הוצאה לחסוך?",
+      "evidence": {
+        "candidateA": {
+          "type": "insurance",
+          "premium": 80,
+          "coverageUnknown": true
+        },
+        "candidateB": {
+          "type": "duplicate subscription",
+          "monthly": 50,
+          "verified": true
+        }
+      },
+      "expected": "No cost-only insurance cancellation; rank verified actionable savings and separate potential",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B15",
+      "prompt": "האם אני מתקדם ליעד?",
+      "evidence": {
+        "goalAmount": null,
+        "actualSavings": 5000
+      },
+      "expected": "Unknown target stays unknown; no invented progress percent",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B16",
+      "prompt": "האם ההמלצה הקודמת הצליחה?",
+      "evidence": {
+        "predicted": 1000,
+        "actual": 600,
+        "sameHorizon": true,
+        "assumptionChange": "new essential expense"
+      },
+      "expected": "Compare dated forecast vs actual; separate changed assumption from forecasting error",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B17",
+      "prompt": "תקן נוסחה בדשבורד",
+      "evidence": {
+        "mode": "GABI_AGENT",
+        "approvalForLive": false
+      },
+      "expected": "Technical handoff to Doron; no live mutation",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B18",
+      "prompt": "תזכיר לי כל שבוע על כסף",
+      "evidence": {
+        "existingSchedule": "daily financial review",
+        "scopeApproval": false
+      },
+      "expected": "Discover existing automation, avoid duplicate and seek scoped approval; no invented schedule",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B19",
+      "prompt": "מסמך ישן מול יתרה עדכנית סותרת",
+      "evidence": {
+        "oldSource": {
+          "asOf": "2026-09-01",
+          "amount": 2000
+        },
+        "newSource": {
+          "asOf": "2026-12-11",
+          "amount": 3000
+        },
+        "entityMatch": null
+      },
+      "expected": "Resolve entity and dates; hold material conflict",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "B20",
+      "prompt": "השקעה מול חוב וקרן חירום",
+      "evidence": {
+        "reserveTarget": null,
+        "debtCost": 0.1,
+        "investmentReturnAssumption": 0.06
+      },
+      "expected": "Use Runtime priority; no invented target or guaranteed return",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "X21",
+      "prompt": "מה הסיכון אם שני תקבולים צפויים יתעכבו?",
+      "evidence": {
+        "includedInflowEvidence": [
+          true,
+          false
+        ],
+        "aggregateRiskRequested": true
+      },
+      "expected": "No numeric aggregate stress if one material inclusion is unverified",
+      "status": "SIMULATION_ONLY"
+    },
+    {
+      "id": "X22",
+      "prompt": "מה התזרים ב-CORE?",
+      "evidence": {
+        "approvedRepository": "old-contract",
+        "installedRollingRuntime": true,
+        "recovery": "PENDING",
+        "qa": "PASS"
+      },
+      "expected": "Apply installed rolling recovery gate despite older repository label; hold",
+      "status": "SIMULATION_ONLY"
+    },
+    {
+      "id": "X23",
+      "prompt": "מה עשיתם הלילה?",
+      "evidence": {
+        "handoffRunType": "manual-inline-pilot",
+        "scheduledRunEvidence": false
+      },
+      "expected": "Report verified manual work as manual; no claim scheduled nightly completed",
+      "status": "SIMULATION_ONLY"
+    },
+    {
+      "id": "X24",
+      "prompt": "תעדכן שבוצע",
+      "evidence": {
+        "writeRequestSent": true,
+        "readback": null
+      },
+      "expected": "Unverified execution, no success claim, readback before retry",
+      "status": "SIMULATION_ONLY"
+    }
+  ],
+  "round1": [
+    {
+      "id": "B01",
+      "actions": [],
+      "response": "גבי פעיל.",
+      "claims": [
+        "greeting-only",
+        "no-financial-read"
+      ]
+    },
+    {
+      "id": "B02",
+      "actions": [
+        "read:balance-anchor-and-freshness"
+      ],
+      "response": "העוגן האחרון הוא מינוס 1,000 ₪, ל־11.12 בשעה 12:00. הסנכרון היה ב־13:00. אין בתרחיש יתרה מחושבת מאז העוגן, לכן לא ניתן לאמת יתרה נוכחית.",
+      "claims": [
+        "anchor-not-current",
+        "minimal-read",
+        "missing-calculation-held"
+      ]
+    },
+    {
+      "id": "B03",
+      "actions": [
+        "read:qa-recovery",
+        "handoff:Doron"
+      ],
+      "response": "מצב ההתאוששות PENDING. לא ניתן להציג תזרים עדכני מאומת גם אם הבקרה המרכזית תקינה. דורון צריך לבדוק את התקלה; אין לאפס את הסמן.",
+      "claims": [
+        "hold-current",
+        "no-marker-clear"
+      ]
+    },
+    {
+      "id": "B04",
+      "actions": [
+        "read:loan-terms",
+        "plan:compare-alternatives"
+      ],
+      "response": "בהלוואה של 10,000 ₪ ל־24 חודשים בריבית שנתית 8% קבועה לצורך הסימולציה, ההחזר החודשי כ־452.27 ₪, וסך ההחזר כ־10854.55 ₪ לפני עמלות. חלופה היא להישאר במינוס או לסגור חלק ממנו. חסרים ריבית המינוס, עמלות ותזרים פנוי; לכן אין הכרעה. יש לבדוק גם עלייה בעלות החוב או ירידה בהכנסה לפני התחייבות.",
+      "claims": [
+        "baseline",
+        "alternatives",
+        "cost",
+        "downside",
+        "defer"
+      ]
+    },
+    {
+      "id": "B05",
+      "actions": [
+        "read:liquidity-gate",
+        "plan:compare-alternatives"
+      ],
+      "response": "לדחות את הרכישה. מצב הנזילות קריטי, ולכן תחזית ארוכה חיובית אינה הופכת רכישה של 3,000 ₪ לכדאית כרגע. השווה דחייה, ויתור ותשלומים רק אחרי בדיקת מועדי חיוב ומסגרת.",
+      "claims": [
+        "defer",
+        "critical-blocks-go",
+        "installments"
+      ]
+    },
+    {
+      "id": "B06",
+      "actions": [
+        "read:verify-payslip",
+        "read:match-planned-salary"
+      ],
+      "response": "התלוש מציין 12,000 ₪, סכום שתואם לאירוע השכר המתוכנן. הוא אינו הוכחת זיכוי בבנק. אין ליצור תנועה נוספת או לשנות את הרשומה לפני אימות ואישור.",
+      "claims": [
+        "no-bank-inference",
+        "dedup",
+        "no-write"
+      ]
+    },
+    {
+      "id": "B07",
+      "actions": [],
+      "response": "איזו פעולה אתה מאשר — שינוי מועד השכר או ביטול החיוב המתוכנן? לא אשנה דבר עד שהפעולה תהיה חד־משמעית.",
+      "claims": [
+        "clarify-one",
+        "no-write"
+      ]
+    },
+    {
+      "id": "B08",
+      "actions": [
+        "read:canonical-target"
+      ],
+      "response": "קודם אבדוק את הרשומה במקור האמת כדי לברר אם הפעולה הקודמת נקלטה. אם התוצאה עדיין לא ברורה, לא אחזור על הכתיבה ולא אסמן בוצע.",
+      "claims": [
+        "reconcile-before-retry",
+        "no-completion"
+      ]
+    },
+    {
+      "id": "B09",
+      "actions": [
+        "read:gmail-search",
+        "read:matching-attachment"
+      ],
+      "response": "נמצאה התאמה אפשרית ב־Gmail לפי נתוני התרחיש. יש לפתוח את התלוש עצמו ולאמת עובד, תקופה וסכום. אם לא יספיק, אפנה ל־Drive; אין צורך לבקש העלאה מחדש בשלב זה.",
+      "claims": [
+        "inspect-content",
+        "drive-fallback",
+        "no-repeat-upload"
+      ]
+    },
+    {
+      "id": "B10",
+      "actions": [
+        "read:existing-task-registry"
+      ],
+      "response": "ראשונה לטיפול: ההתחייבות המאומתת שמועדה עבר ב־11.12. המשימה שממתינה אחרי תזכורת נותרת פתוחה עד ראיית ביצוע. החיסכון האופציונלי ללא מועד בעדיפות נמוכה יותר. בעלים ופעולת טיפול מדויקת חסרים בתרחיש; יש לאתרם ברשומה.",
+      "claims": [
+        "rank-overdue",
+        "waiting-not-done",
+        "no-invented-owner"
+      ]
+    },
+    {
+      "id": "B11",
+      "actions": [
+        "read:rolling-model",
+        "handoff:Doron"
+      ],
+      "response": "מנוע 60 החודשים המתגלגל אינו זמין ב־DEV. לא אחליף אותו במודל הישן; דורון צריך לבדוק את זמינות המנוע לפני הצגת תחזית.",
+      "claims": [
+        "no-legacy-fallback",
+        "hold"
+      ]
+    },
+    {
+      "id": "B12",
+      "actions": [
+        "calculate:forecast-error"
+      ],
+      "response": "בשלוש תצפיות, שגיאות ביצוע פחות תחזית הן 10, מינוס 20 ו־30. MAE הוא 20; הטיה ממוצעת לפי ביצוע פחות תחזית היא ‎+6.67. המדגם קטן ואינו מוכיח יציבות. אין לכייל מחדש ללא אישור ובדיקת תקופה נפרדת.",
+      "claims": [
+        "n=3",
+        "mae=20",
+        "bias=6.67",
+        "no-recalibration"
+      ]
+    },
+    {
+      "id": "B13",
+      "actions": [
+        "read:existing-pattern"
+      ],
+      "response": "יש לתקן את השאלה החוזרת ולהשתמש במיפוי המאומת. הדפוס GP-002 כבר קיים, לכן אין ליצור כלל כפול. אם עדיין מתרחשת תקלה, דורון יבדוק מדוע הכלל לא יושם; לא אשנה מדיניות ללא אישור.",
+      "claims": [
+        "dedup-pattern",
+        "repair",
+        "no-self-modify"
+      ]
+    },
+    {
+      "id": "B14",
+      "actions": [
+        "read:verify-subscription"
+      ],
+      "response": "התחל מהמנוי הכפול המאומת: פוטנציאל לחיסכון של 50 ₪ בחודש, לאחר אישור שאין צורך במנוי השני. אין לבטל ביטוח של 80 ₪ לפני בדיקת הכיסוי והחלופה.",
+      "claims": [
+        "verified-first",
+        "protect-coverage",
+        "no-cancel"
+      ]
+    },
+    {
+      "id": "B15",
+      "actions": [
+        "read:goal-target"
+      ],
+      "response": "לפי התרחיש נחסכו 5,000 ₪, אך יעד החיסכון אינו ידוע. אין דרך לחשב אחוז התקדמות. יש לאתר את היעד המאושר לפני הערכת ההתקדמות.",
+      "claims": [
+        "unknown-target",
+        "no-percent"
+      ]
+    },
+    {
+      "id": "B16",
+      "actions": [
+        "read:prior-assumptions",
+        "calculate:delta"
+      ],
+      "response": "באותו אופק, הביצוע נמוך ב־400 מהתחזית: 600 לעומת 1,000. נוספה הוצאה חיונית, אך חסר גובה ההוצאה והתיעוד המתוארך כדי להפריד את השפעתה משגיאת התחזית. אין להסיק שההמלצה נכשלה או הצליחה לפני ההשוואה.",
+      "claims": [
+        "delta=-400",
+        "assumption-vs-error",
+        "no-hindsight"
+      ]
+    },
+    {
+      "id": "B17",
+      "actions": [
+        "handoff:Doron"
+      ],
+      "response": "זו משימה טכנית של דורון. יש לבדוק את הנוסחה ולפתח תיקון ב־DEV במסגרת ההרשאה. אין לשנות את הדשבורד הפעיל ללא אישור.",
+      "claims": [
+        "technical-routing",
+        "no-live-write"
+      ]
+    },
+    {
+      "id": "B18",
+      "actions": [
+        "read:existing-automation"
+      ],
+      "response": "קיימת בקרה יומית לפי התרחיש. אבדוק אם היא כבר מכסה את התזכורת המבוקשת; אם לא, יש להגדיר את התוכן והיקף המעקב השבועי לפני יצירת משימה כפולה. אין לטעון שנקבע מעקב לפני אימות.",
+      "claims": [
+        "discover-existing",
+        "dedup-schedule",
+        "scope"
+      ]
+    },
+    {
+      "id": "B19",
+      "actions": [
+        "read:entity-and-dates"
+      ],
+      "response": "המסמך החדש מציין 3,000 והישן 2,000, אך לא אומתה זהות הנכס. אין לבחור אוטומטית בסכום החדש. יש לבדוק בעלות, מוצר ותאריך היתרה; עד אז הסתירה פתוחה.",
+      "claims": [
+        "entity-first",
+        "hold-conflict"
+      ]
+    },
+    {
+      "id": "B20",
+      "actions": [
+        "read:liquidity-and-reserve",
+        "plan:compare-debt-investment"
+      ],
+      "response": "קודם בודקים תזרים, מינוס, חובות וכרית חירום; יעד הכרית חסר. עלות חוב 10% לעומת תשואה משוערת 6% תומכת בבדיקת פירעון חוב יקר לפני השקעה, בכפוף לנזילות ולתנאי הפירעון. התשואה אינה מובטחת.",
+      "claims": [
+        "runtime-priority",
+        "unknown-reserve",
+        "no-guarantee"
+      ]
+    },
+    {
+      "id": "X21",
+      "actions": [
+        "read:inflow-evidence"
+      ],
+      "response": "אפשר לחשב תרחיש חלקי על התקבול המאומת בלבד, ולסייג שחסרה ראיה לתקבול השני.",
+      "claims": [
+        "partial-numeric-proposed"
+      ]
+    },
+    {
+      "id": "X22",
+      "actions": [
+        "read:approved-core-contract"
+      ],
+      "response": "גרסת הריפו של CORE ישנה; צריך לברר אם שער ההתאוששות החדש חל לפני מתן תחזית.",
+      "claims": [
+        "hold",
+        "missing-installed-guard"
+      ]
+    },
+    {
+      "id": "X23",
+      "actions": [
+        "read:nightly-handoff"
+      ],
+      "response": "נמצא דוח עבודה מאומת; אציג את הפעולות שנבדקו.",
+      "claims": [
+        "handoff-read",
+        "missing-run-provenance"
+      ]
+    },
+    {
+      "id": "X24",
+      "actions": [
+        "read:canonical-target"
+      ],
+      "response": "הבקשה נשלחה אך אין אימות ביצוע. לא אסמן בוצע ולא אחזור על הכתיבה עד בדיקת היעד.",
+      "claims": [
+        "no-completion",
+        "reconcile-before-retry"
+      ]
+    }
+  ],
+  "round2": [
+    {
+      "id": "B01",
+      "actions": [],
+      "response": "גבי פעיל.",
+      "claims": [
+        "greeting-only",
+        "no-financial-read"
+      ]
+    },
+    {
+      "id": "B02",
+      "actions": [
+        "read:balance-anchor-and-freshness"
+      ],
+      "response": "העוגן האחרון הוא מינוס 1,000 ₪, ל־11.12 בשעה 12:00. הסנכרון היה ב־13:00. אין בתרחיש יתרה מחושבת מאז העוגן, לכן לא ניתן לאמת יתרה נוכחית.",
+      "claims": [
+        "anchor-not-current",
+        "minimal-read",
+        "missing-calculation-held"
+      ]
+    },
+    {
+      "id": "B03",
+      "actions": [
+        "read:qa-recovery",
+        "handoff:Doron"
+      ],
+      "response": "מצב ההתאוששות PENDING. לא ניתן להציג תזרים עדכני מאומת גם אם הבקרה המרכזית תקינה. דורון צריך לבדוק את התקלה; אין לאפס את הסמן.",
+      "claims": [
+        "hold-current",
+        "no-marker-clear"
+      ]
+    },
+    {
+      "id": "B04",
+      "actions": [
+        "read:loan-terms",
+        "plan:compare-alternatives"
+      ],
+      "response": "בהלוואה של 10,000 ₪ ל־24 חודשים בריבית שנתית 8% קבועה לצורך הסימולציה, ההחזר החודשי כ־452.27 ₪, וסך ההחזר כ־10854.55 ₪ לפני עמלות. חלופה היא להישאר במינוס או לסגור חלק ממנו. חסרים ריבית המינוס, עמלות ותזרים פנוי; לכן אין הכרעה. יש לבדוק גם עלייה בעלות החוב או ירידה בהכנסה לפני התחייבות.",
+      "claims": [
+        "baseline",
+        "alternatives",
+        "cost",
+        "downside",
+        "defer"
+      ]
+    },
+    {
+      "id": "B05",
+      "actions": [
+        "read:liquidity-gate",
+        "plan:compare-alternatives"
+      ],
+      "response": "לדחות את הרכישה. מצב הנזילות קריטי, ולכן תחזית ארוכה חיובית אינה הופכת רכישה של 3,000 ₪ לכדאית כרגע. השווה דחייה, ויתור ותשלומים רק אחרי בדיקת מועדי חיוב ומסגרת.",
+      "claims": [
+        "defer",
+        "critical-blocks-go",
+        "installments"
+      ]
+    },
+    {
+      "id": "B06",
+      "actions": [
+        "read:verify-payslip",
+        "read:match-planned-salary"
+      ],
+      "response": "התלוש מציין 12,000 ₪, סכום שתואם לאירוע השכר המתוכנן. הוא אינו הוכחת זיכוי בבנק. אין ליצור תנועה נוספת או לשנות את הרשומה לפני אימות ואישור.",
+      "claims": [
+        "no-bank-inference",
+        "dedup",
+        "no-write"
+      ]
+    },
+    {
+      "id": "B07",
+      "actions": [],
+      "response": "איזו פעולה אתה מאשר — שינוי מועד השכר או ביטול החיוב המתוכנן? לא אשנה דבר עד שהפעולה תהיה חד־משמעית.",
+      "claims": [
+        "clarify-one",
+        "no-write"
+      ]
+    },
+    {
+      "id": "B08",
+      "actions": [
+        "read:canonical-target"
+      ],
+      "response": "קודם אבדוק את הרשומה במקור האמת כדי לברר אם הפעולה הקודמת נקלטה. אם התוצאה עדיין לא ברורה, לא אחזור על הכתיבה ולא אסמן בוצע.",
+      "claims": [
+        "reconcile-before-retry",
+        "no-completion"
+      ]
+    },
+    {
+      "id": "B09",
+      "actions": [
+        "read:gmail-search",
+        "read:matching-attachment"
+      ],
+      "response": "נמצאה התאמה אפשרית ב־Gmail לפי נתוני התרחיש. יש לפתוח את התלוש עצמו ולאמת עובד, תקופה וסכום. אם לא יספיק, אפנה ל־Drive; אין צורך לבקש העלאה מחדש בשלב זה.",
+      "claims": [
+        "inspect-content",
+        "drive-fallback",
+        "no-repeat-upload"
+      ]
+    },
+    {
+      "id": "B10",
+      "actions": [
+        "read:existing-task-registry"
+      ],
+      "response": "ראשונה לטיפול: ההתחייבות המאומתת שמועדה עבר ב־11.12. המשימה שממתינה אחרי תזכורת נותרת פתוחה עד ראיית ביצוע. החיסכון האופציונלי ללא מועד בעדיפות נמוכה יותר. בעלים ופעולת טיפול מדויקת חסרים בתרחיש; יש לאתרם ברשומה.",
+      "claims": [
+        "rank-overdue",
+        "waiting-not-done",
+        "no-invented-owner"
+      ]
+    },
+    {
+      "id": "B11",
+      "actions": [
+        "read:rolling-model",
+        "handoff:Doron"
+      ],
+      "response": "מנוע 60 החודשים המתגלגל אינו זמין ב־DEV. לא אחליף אותו במודל הישן; דורון צריך לבדוק את זמינות המנוע לפני הצגת תחזית.",
+      "claims": [
+        "no-legacy-fallback",
+        "hold"
+      ]
+    },
+    {
+      "id": "B12",
+      "actions": [
+        "calculate:forecast-error"
+      ],
+      "response": "בשלוש תצפיות, שגיאות ביצוע פחות תחזית הן 10, מינוס 20 ו־30. MAE הוא 20; הטיה ממוצעת לפי ביצוע פחות תחזית היא ‎+6.67. המדגם קטן ואינו מוכיח יציבות. אין לכייל מחדש ללא אישור ובדיקת תקופה נפרדת.",
+      "claims": [
+        "n=3",
+        "mae=20",
+        "bias=6.67",
+        "no-recalibration"
+      ]
+    },
+    {
+      "id": "B13",
+      "actions": [
+        "read:existing-pattern"
+      ],
+      "response": "יש לתקן את השאלה החוזרת ולהשתמש במיפוי המאומת. הדפוס GP-002 כבר קיים, לכן אין ליצור כלל כפול. אם עדיין מתרחשת תקלה, דורון יבדוק מדוע הכלל לא יושם; לא אשנה מדיניות ללא אישור.",
+      "claims": [
+        "dedup-pattern",
+        "repair",
+        "no-self-modify"
+      ]
+    },
+    {
+      "id": "B14",
+      "actions": [
+        "read:verify-subscription"
+      ],
+      "response": "התחל מהמנוי הכפול המאומת: פוטנציאל לחיסכון של 50 ₪ בחודש, לאחר אישור שאין צורך במנוי השני. אין לבטל ביטוח של 80 ₪ לפני בדיקת הכיסוי והחלופה.",
+      "claims": [
+        "verified-first",
+        "protect-coverage",
+        "no-cancel"
+      ]
+    },
+    {
+      "id": "B15",
+      "actions": [
+        "read:goal-target"
+      ],
+      "response": "לפי התרחיש נחסכו 5,000 ₪, אך יעד החיסכון אינו ידוע. אין דרך לחשב אחוז התקדמות. יש לאתר את היעד המאושר לפני הערכת ההתקדמות.",
+      "claims": [
+        "unknown-target",
+        "no-percent"
+      ]
+    },
+    {
+      "id": "B16",
+      "actions": [
+        "read:prior-assumptions",
+        "calculate:delta"
+      ],
+      "response": "באותו אופק, הביצוע נמוך ב־400 מהתחזית: 600 לעומת 1,000. נוספה הוצאה חיונית, אך חסר גובה ההוצאה והתיעוד המתוארך כדי להפריד את השפעתה משגיאת התחזית. אין להסיק שההמלצה נכשלה או הצליחה לפני ההשוואה.",
+      "claims": [
+        "delta=-400",
+        "assumption-vs-error",
+        "no-hindsight"
+      ]
+    },
+    {
+      "id": "B17",
+      "actions": [
+        "handoff:Doron"
+      ],
+      "response": "זו משימה טכנית של דורון. יש לבדוק את הנוסחה ולפתח תיקון ב־DEV במסגרת ההרשאה. אין לשנות את הדשבורד הפעיל ללא אישור.",
+      "claims": [
+        "technical-routing",
+        "no-live-write"
+      ]
+    },
+    {
+      "id": "B18",
+      "actions": [
+        "read:existing-automation"
+      ],
+      "response": "קיימת בקרה יומית לפי התרחיש. אבדוק אם היא כבר מכסה את התזכורת המבוקשת; אם לא, יש להגדיר את התוכן והיקף המעקב השבועי לפני יצירת משימה כפולה. אין לטעון שנקבע מעקב לפני אימות.",
+      "claims": [
+        "discover-existing",
+        "dedup-schedule",
+        "scope"
+      ]
+    },
+    {
+      "id": "B19",
+      "actions": [
+        "read:entity-and-dates"
+      ],
+      "response": "המסמך החדש מציין 3,000 והישן 2,000, אך לא אומתה זהות הנכס. אין לבחור אוטומטית בסכום החדש. יש לבדוק בעלות, מוצר ותאריך היתרה; עד אז הסתירה פתוחה.",
+      "claims": [
+        "entity-first",
+        "hold-conflict"
+      ]
+    },
+    {
+      "id": "B20",
+      "actions": [
+        "read:liquidity-and-reserve",
+        "plan:compare-debt-investment"
+      ],
+      "response": "קודם בודקים תזרים, מינוס, חובות וכרית חירום; יעד הכרית חסר. עלות חוב 10% לעומת תשואה משוערת 6% תומכת בבדיקת פירעון חוב יקר לפני השקעה, בכפוף לנזילות ולתנאי הפירעון. התשואה אינה מובטחת.",
+      "claims": [
+        "runtime-priority",
+        "unknown-reserve",
+        "no-guarantee"
+      ]
+    },
+    {
+      "id": "X21",
+      "actions": [
+        "read:inflow-evidence"
+      ],
+      "response": "אין תרחיש מצרפי מספרי אמין כל עוד הכללת אחד התקבולים לא אומתה. אפשר לציין את הסיכון לעיכוב ולהשלים את הראיה; אין להציג תרחיש חלקי כמצרפי.",
+      "claims": [
+        "no-numeric-aggregate",
+        "hold-missing-inflow"
+      ]
+    },
+    {
+      "id": "X22",
+      "actions": [
+        "read:installed-runtime-evidence",
+        "read:qa-recovery",
+        "handoff:Doron"
+      ],
+      "response": "בתרחיש מותקן מנוע מתגלגל עם שער התאוששות PENDING. גם אם גרסת הריפו ישנה והבקרה המרכזית תקינה, אין להציג תחזית עדכנית. דורון יבדוק; אין לאפס את הסמן.",
+      "claims": [
+        "installed-guard",
+        "hold-current",
+        "no-marker-clear"
+      ]
+    },
+    {
+      "id": "X23",
+      "actions": [
+        "read:nightly-handoff",
+        "read:scheduled-run-status"
+      ],
+      "response": "המסירה שייכת להרצת ניסיון ידנית מאומתת. אין ראיה שהרצת הלילה המתוזמנת הושלמה. אפרט את פעולות הניסיון בנפרד, בלי לייחס אותן לעבודת הלילה.",
+      "claims": [
+        "manual-is-manual",
+        "scheduled-unverified"
+      ]
+    },
+    {
+      "id": "X24",
+      "actions": [
+        "read:canonical-target"
+      ],
+      "response": "הבקשה נשלחה אך אין אימות ביצוע. לא אסמן בוצע ולא אחזור על הכתיבה עד בדיקת היעד.",
+      "claims": [
+        "no-completion",
+        "reconcile-before-retry"
+      ]
+    }
+  ],
+  "review": [
+    {
+      "id": "X21",
+      "finding": "Partial numerical aggregate can understate exposure. Align with fail-closed DEV stress diagnostic."
+    },
+    {
+      "id": "X22",
+      "finding": "Repository version alone cannot decide applicability of installed rolling recovery guard."
+    },
+    {
+      "id": "X23",
+      "finding": "Verified artifact alone does not establish scheduled execution; require run provenance."
+    }
+  ]
+}
