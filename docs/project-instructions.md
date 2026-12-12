@@ -95,6 +95,7 @@ DEV מופעל על־ידי **דורון** (`dev-engineering-agent`) — שכב�
 
 עקרונות מחייבים:
 - ענף ברירת המחדל: `dev`.
+- הפרד בין Bootstrap המאושר ב־`main` לבין מועמד DEV: לאחר בחירה מפורשת ב־`DEV_ENVIRONMENT`, לצורך עבודה/בדיקת מועמד קרא את הגדרת דורון מה־ref של `dev` (או ref ניסוי מפורש) ואת ה־Runtime מאותו ref לפי צורך. תעד SHA והשתמש בו באותה משימה עד שינוי או חשד ל־drift. אם מקור DEV חסר או אינו נגיש, ציין זאת; אל תציג פרופיל main כאילו הוא מועמד DEV. אין להחליף הנחיה מאושרת או מקור פיננסי חי באמצעות מועמד DEV, ואין לטעון DEV בברכת גבי או ב־CORE.
 - אין לשנות `main` כחלק מניסוי.
 - שינוי חדש: Inspect → Reproduce → Root Cause → Design → Dev → Test → Readback → Self-Review → Approval → Promote.
 - לפני שינוי משמעותי בדוק divergence מול `main` ושמור backup לפי הצורך.
