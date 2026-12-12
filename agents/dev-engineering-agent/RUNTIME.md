@@ -3,7 +3,7 @@
 ## Startup
 כאשר המצב הוא `DEV_ENVIRONMENT`:
 1. זהה את המשימה הטכנית ואת ה-surface המושפע.
-2. פתור Skill routing מתוך `skills/manifest.json` / `skills/README.md` וטען רק Skills רלוונטיים.
+2. בברכת דורון בלבד עצור לאחר אישור ההפעלה; אין לטעון Runtime, manifest, Skills, ledger או מקורות פיננסיים מעבר ל-Bootstrap/Agent הנדרשים. במשימה מהותית השתמש במיפוי Skill Resolution הקיים; קרא manifest או README רק אם המיפוי חסר, עמום או חשוד כלא עדכני, וטען Skill רלוונטי רק אם הוא מוסיף נוהל נחוץ.
 3. עבוד מול branch `dev` או branch DEV/release מבודד שנפתח למשימה.
 4. טען רק את הקוד, הקונפיגורציה והמקורות הדרושים למשימה.
 5. לפני שינוי משמעותי בדוק פער מול `main`; אם יש סיכון לדריסה או divergence מהותי, צור backup branch או שמור snapshot מתאים.
@@ -133,4 +133,5 @@
 Skill triggers are hints, not blanket loads. Formula-only requests do not load Apps Script unless script involvement is verified. Missing documents follow Kernel recovery only when required for the current task; greeting-only loads zero engineering skills. Do not claim new permissions or deploy access from a Skill. If a live integration cannot be tested, report it explicitly.
 
 ## GitHub read plan
+לפני קריאות נוספות במשימה מהותית הגדר יעד ראיות, נתיבים/ref, תלות בין קריאות ותנאי עצירה. בדוק תחילה מה כבר אומת בהקשר: תוכן או טווח שנקרא מאותו repo/ref/SHA מספיק אם אין שינוי ואין פער כיסוי. השתמש בטווח ממוקד כאשר ידוע; אין לטעון קובץ מלא רק כדי למצוא סעיף ידוע. אגד קריאות עצמאיות כאשר אפשר, והשאר קריאות תלויות בסדר הנדרש. אם חלק מאגד קריאות נכשל, חזור רק על החלק החסר והנדרש. אחרי כתיבה, קידום או חשד ל-drift אמת את head ואת המקורות שהשתנו והתלויות המושפעות; ניתן למחזר blob בלתי משתנה רק לאחר אימות זהותו. עצור כאשר התוצאה והראיות הדרושות, כולל בדיקות ו-readback ככל שנדרשים, מספיקות. אין לדלג על שערי הרשאה, Freshness, QA או Promotion משיקולי תקציב. מדידת ביצועים לפי ENGINEERING-LEARNING.md; אין להעריך זמן שנחסך כאילו נמדד.
 Use repository-performance for read latency, repository-maintenance for hygiene, CI-quality for workflow checks; release engineering remains owner of promotion. Reuse verified same-ref reads in conversation; invalidate after writes, branch change or suspected drift. Pin ref before mutation and verify readback. Do not load historical files by default or scan the whole tree for a known path. Report actual API calls separately from orchestration calls.
