@@ -185,7 +185,25 @@
         "bankInclusionVerified": false
       }
     },
-    "promotionReady": false
+    "promotionReady": false,
+    "ctoProgram": {
+      "status": "PARTIAL",
+      "report": "tests/cto-stabilization-program-20261212.md",
+      "reportCommit": "091397f46f56281b9b91703ee3b0cc3f4ed36829",
+      "stageA": "PARTIAL_RESTORE_BLOCKED",
+      "stageB": "PARTIAL_DATA_RECONCILIATION_BLOCKED",
+      "stageC": "CONFIGURED_READBACK_NEXT_RUN_PENDING",
+      "stageD": "TARGETED_BATCH_VERIFIED_BENCHMARK_PENDING",
+      "stageE": "READ_ONLY_DEV_PROTOTYPE_VALIDATED",
+      "diagnostic": {
+        "path": "tools/read-only-financial-integrity.cjs",
+        "ref": "ccbce6353de50162cde592b48a928271a399af9d",
+        "testCount": 20,
+        "liveReadOnly": true,
+        "deployed": false
+      },
+      "productionPromoted": false
+    }
   },
   "runtimeEvidence": {
     "scope": "owner-supplied source and runtime evidence; no integrated release approval",
