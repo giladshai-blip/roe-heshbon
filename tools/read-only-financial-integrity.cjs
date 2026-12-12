@@ -11,7 +11,7 @@ function assessIntegrity(input) {
   const horizon=Array.from({length:30},(_,i)=>grid.get(today+i));
   if(horizon.some(d=>!d))return fail("COVERAGE_30");
   for(const a of assets){if(!a.id||assetIndex.has(a.id)||cents(a.balance)===null||a.balance<0)return fail("ASSET_INPUT");assetIndex.set(a.id,a);}
-  const groups=new Map();
+  const groups=new Map(),redemptionTotals=new Map();
   for(const e of events){
     if(!e.id||eventIds.has(e.id)||!Number.isInteger(e.day)||cents(e.amount)===null||e.amount<=0||typeof e.included!=="boolean"||typeof e.confirmed!=="boolean"||!["redemption","other"].includes(e.kind))return fail("EVENT_INPUT");
     eventIds.add(e.id);
@@ -19,7 +19,8 @@ function assessIntegrity(input) {
     if(e.kind==="redemption"){
       const a=assetIndex.get(e.assetId);
       // Coverage means an explicit matching model rule, not a verified payout.
-      if(!a||a.covered!==true||e.amount>a.balance)alerts.push({code:"REDEMPTION_ASSET_UNRESOLVED",event:e.id});
+      const total=(redemptionTotals.get(e.assetId)||0)+cents(e.amount);redemptionTotals.set(e.assetId,total);
+      if(!a||a.covered!==true||total>cents(a.balance))alerts.push({code:"REDEMPTION_ASSET_UNRESOLVED",event:e.id});
       if(!e.confirmed)alerts.push({code:"REDEMPTION_UNCONFIRMED",event:e.id});
     }
     if(e.confirmed||e.day<today||e.day>=today+30)continue;
@@ -54,5 +55,7 @@ function runIntegrityTests(){
  check("future outside horizon ignored for stress",x=>x.events[0].day=130,r=>r.stress.removed===0);
  check("covered asset is not verified cash",x=>{x.assets[0].covered=true;x.assets[0].balance=500},r=>r.alerts.length===1&&r.alerts[0].code==="REDEMPTION_UNCONFIRMED");
  check("prior event not removed twice",x=>x.events[0].day=99,r=>r.stress.removed===0);
+ check("aggregate redemptions exceed asset",x=>{x.assets[0].covered=true;x.assets[0].balance=300;x.events.push({...x.events[0],id:"F",day:130});},r=>r.alerts.some(a=>a.code==="REDEMPTION_ASSET_UNRESOLVED"&&a.event==="F"));
+ check("asset duplicates blocked",x=>x.assets.push({...x.assets[0]}),r=>r.reason==="ASSET_INPUT");
  return checks;
 }
