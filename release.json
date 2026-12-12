@@ -127,7 +127,7 @@
     },
     "native": {
       "status": "PARTIAL",
-      "reason": "CORE-only bank-anchor parity and subsequent no-change native sync passed; changed-transaction native integration/recovery, installed source/manifest/trigger export and restore rehearsal, and integrated release parity remain unverified. Isolated native formula acceptance passed.",
+      "reason": "Owner-exported CORE Code and Dashboard match archived recovery artifacts; manifest and visible trigger inventory checked. Native formula parity and no-change sync passed. Complete installed project inventory, native changed-transaction integration/recovery and full restore rehearsal remain unverified.",
       "isolatedFormulaAcceptance": {
         "status": "PASS",
         "sourceCommit": "510fb9d1c13119b52a0762e473afb909b4f32cab",
@@ -188,7 +188,7 @@
     "promotionReady": false
   },
   "runtimeEvidence": {
-    "scope": "operational evidence only; not release approval or verified installed source inventory",
+    "scope": "owner-supplied source and runtime evidence; no integrated release approval",
     "observedOn": "2026-12-12",
     "officialRepositoryRelease": "core-1.10.0",
     "observedLabels": {
@@ -201,7 +201,7 @@
       "path": "recovery/core-only/bank-anchor-parity/Code.gs",
       "ref": "e5d4f18b14e4b1936f400cbd0e52e3e6f8a23261",
       "blobSha": "682cc28c15f68b8f10b6e7add2513ab812c7e833",
-      "sourceExportVerified": false,
+      "sourceExportVerified": true,
       "nativeFormulaParity": true,
       "recoveryReady": true,
       "rollingModelsOk": true,
@@ -214,6 +214,50 @@
         "inserted": 0,
         "updated": 0,
         "apiDuplicates": 0
+      },
+      "sourceExportScope": "Code.gs only; normalized LF and exactly one final newline, user-pasted text matches candidate Git blob",
+      "dashboard": {
+        "path": "recovery/core-only/bank-anchor-parity/Dashboard.gs",
+        "ref": "b671536085472bd2d7c78d5851eb50e6780c7801",
+        "blobSha": "ea25d440b2d41f6475f9776c7404a6f5e3271ad2",
+        "sourceExportVerified": true,
+        "liveFormulaMatches": 16
+      },
+      "manifest": {
+        "path": "recovery/core-only/bank-anchor-parity/appsscript.json",
+        "ref": "527170f1f19840eab80b3359de1684924b575e4c",
+        "blobSha": "4de545cb2f6da9b4443554d56502a413258cc014",
+        "ownerSupplied": true,
+        "settingsVerified": true
+      },
+      "ownerTriggerInventory": {
+        "visibleCount": 2,
+        "ownerScopeOnly": true,
+        "handlers": [
+          {
+            "name": "syncRiseUpV5",
+            "event": "TIME_DRIVEN",
+            "lastDisplayedRun": "2026-12-12 15:18:49",
+            "configuredHoursInCode": 3,
+            "actualScheduleNotShown": true
+          },
+          {
+            "name": "onOpenAccountantUIV1",
+            "event": "SPREADSHEET_ON_OPEN",
+            "lastDisplayedRun": "2026-12-12 16:42:04"
+          }
+        ]
+      },
+      "projectInventory": {
+        "visibleFiles": 16,
+        "verifiedSourceOrManifest": 3,
+        "remaining": 13,
+        "fullProjectExportVerified": false
+      },
+      "offlineRecoveryChecks": {
+        "coreMockPass": 20,
+        "pairChecksPass": 4,
+        "actualRestoreRehearsal": false
       }
     },
     "approvedMainSourceBlob": "43a01f2e5bd3257a2650443ae4d47defd3f512a3",
@@ -222,11 +266,14 @@
       "lineageReconciled": true,
       "sourceVsRuntimeVerified": false,
       "remaining": [
-        "actual installed Apps Script source/manifest and triggers inventory with secure hashes",
-        "verify installed source and restoration",
-        "resolve approved source/runtime release parity before promotion"
+        "verify contents of 13 other visible project files (including trigger handler and auxiliary setup scripts)",
+        "confirm actual time-driven trigger schedule and full project restore procedure without modifying live financial data",
+        "resolve formal approved release/runtime parity before promotion"
       ],
-      "reason": "Browser Apps Script page access denied by extension; no connected Apps Script source export action."
+      "reason": "Core and Dashboard match verified recovery artifacts; other installed files and complete restore rehearsal are not verified.",
+      "mainCodeAndDashboardExportsVerified": true,
+      "manifestVerified": true,
+      "ownerTriggerListVerified": true
     }
   }
 }
