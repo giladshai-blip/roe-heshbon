@@ -222,6 +222,30 @@
         "scheduled handoff acceptance",
         "native recovery and complete installed-source/restore parity"
       ]
+    },
+    "gabiRoleSimulation": {
+      "status": "ROLE_SIMULATION_PASS_INDEPENDENT_ACCEPTANCE_PENDING",
+      "date": "2026-12-12",
+      "scope": "Same-conversation authored role simulation and deterministic rubric, not independently instantiated model behavior",
+      "fixture": "tests/dev-3.0.1-gabi-intelligence-role-simulation-20261212.json",
+      "rubric": "tests/dev-3.0.1-gabi-intelligence-role-simulation.cjs",
+      "firstPass": 21,
+      "secondPass": 24,
+      "total": 24,
+      "negativeCasesRejected": 5,
+      "negativeCasesTotal": 5,
+      "sourceGuardChecks": 4,
+      "diagnosticRegressionChecks": 21,
+      "independentBehavioralFixturesExecuted": 0,
+      "independentBehavioralFixturesTotal": 20,
+      "productionPromoted": false,
+      "sourceBlobs": {
+        "tests/dev-3.0.1-gabi-intelligence-role-simulation-20261212.json": "3890512a22bf071f472df72c83a669167a0eb096",
+        "tests/dev-3.0.1-gabi-intelligence-role-simulation.cjs": "3bf3d70fe1157fecb2a8a58a4395f786c43e8563",
+        "agents/family-cfo-agent/RUNTIME.md": "8fdd4327ebc932c23399b5019f62e2188de9a34a",
+        "agents/family-cfo-agent/QUERY-PLANNER.md": "8cdfa99feb0039c3c6c36258d5dc9a3d40d19abe",
+        "agents/family-cfo-agent/INTELLIGENCE-PLAYBOOK.md": "5cec81940312c838978ae7863ceaa7463d3ca3b1"
+      }
     }
   },
   "runtimeEvidence": {
