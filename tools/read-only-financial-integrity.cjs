@@ -30,9 +30,11 @@ function assessIntegrity(input) {
     groups.set(e.day,(groups.get(e.day)||0)+cents(e.amount));
   }
   for(const [day,total] of groups)if(total>cents(grid.get(day).income))return fail("INFLOW_MISMATCH");
+  // A held inflow means the aggregate downside is incomplete. Do not emit a numeric scenario.
+  if(held.length)return {status:"PARTIAL",reason:"INCOMPLETE_INFLOW_EVIDENCE",wealth:alerts.length?"UNVERIFIED":"NO_REDEMPTION_CONFLICT_DETECTED",alerts,held,stress:null};
   let removed=0,baseLow=Infinity,stressLow=Infinity,baseDay=null,stressDay=null,firstBreach=null;
   const path=horizon.map(d=>{removed+=groups.get(d.day)||0;const base=cents(d.close),stress=base-removed;if(base<baseLow){baseLow=base;baseDay=d.day;}if(stress<stressLow){stressLow=stress;stressDay=d.day;}if(firstBreach===null&&stress < -cents(frame))firstBreach=d.day;return {day:d.day,base:base/100,stress:stress/100};});
-  return {status:held.length?"PARTIAL":"PASS",wealth:alerts.length?"UNVERIFIED":"NO_REDEMPTION_CONFLICT_DETECTED",alerts,held,stress:{conditional:true,baseLow:baseLow/100,baseDay,stressLow:stressLow/100,stressDay,firstBreach,margin:(cents(frame)+stressLow)/100,removed:removed/100,path}};
+  return {status:"PASS",wealth:alerts.length?"UNVERIFIED":"NO_REDEMPTION_CONFLICT_DETECTED",alerts,held,stress:{conditional:true,baseLow:baseLow/100,baseDay,stressLow:stressLow/100,stressDay,firstBreach,margin:(cents(frame)+stressLow)/100,removed:removed/100,path}};
 }
 function runIntegrityTests(){
  const f=()=>({today:100,qa:{recovery:"READY",pass:50,warn:9,block:0,gate:"דורש בדיקה",fresh:true},frame:1000,days:Array.from({length:30},(_,i)=>({day:100+i,close:i<2?-600:-800,income:i===2?200:0})),assets:[{id:"A",balance:100,covered:false}],events:[{id:"E",day:102,amount:200,kind:"redemption",assetId:"A",confirmed:false,included:true,includedInDayIncome:true}]});
@@ -43,7 +45,7 @@ function runIntegrityTests(){
  check("breach day",x=>x.frame=999,r=>r.stress.firstBreach===102);
  check("confirmed inflow not removed",x=>x.events[0].confirmed=true,r=>r.stress.removed===0);
  check("excluded event not counted",x=>x.events[0].included=false,r=>r.stress.removed===0&&r.alerts.length===0);
- check("missing explicit income inclusion",x=>x.events[0].includedInDayIncome=false,r=>r.status==="PARTIAL"&&r.held.length===1);
+ check("missing explicit income inclusion",x=>x.events[0].includedInDayIncome=false,r=>r.status==="PARTIAL"&&r.held.length===1&&r.stress===null&&r.reason==="INCOMPLETE_INFLOW_EVIDENCE");
  check("two events exceeding daily income",x=>x.events.push({...x.events[0],id:"F"}),r=>r.reason==="INFLOW_MISMATCH");
  check("duplicate event",x=>x.events.push({...x.events[0]}),r=>r.reason==="EVENT_INPUT");
  check("duplicate day",x=>x.days.push(x.days[0]),r=>r.reason==="DATE_OR_BALANCE");
@@ -57,5 +59,6 @@ function runIntegrityTests(){
  check("prior event not removed twice",x=>x.events[0].day=99,r=>r.stress.removed===0);
  check("aggregate redemptions exceed asset",x=>{x.assets[0].covered=true;x.assets[0].balance=300;x.events.push({...x.events[0],id:"F",day:130});},r=>r.alerts.some(a=>a.code==="REDEMPTION_ASSET_UNRESOLVED"&&a.event==="F"));
  check("asset duplicates blocked",x=>x.assets.push({...x.assets[0]}),r=>r.reason==="ASSET_INPUT");
+ check("mixed known and held inflows suppress numeric stress",x=>{x.events.push({...x.events[0],id:"F",day:103,amount:100,includedInDayIncome:false});x.days[3].income=100;},r=>r.status==="PARTIAL"&&r.stress===null&&r.held.includes("F"));
  return checks;
 }
