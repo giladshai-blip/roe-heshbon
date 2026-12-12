@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "date": "2026-12-12",
+  "runType": "manual-inline-pilot",
+  "status": "PARTIAL",
+  "sourceRefs": {
+    "mainCommit": "10a19438b676934a144ba70848ca0c0cfda8abe9",
+    "devRelease": "dev-3.0.1",
+    "workflowBlob": "a068e3926b8b064e91efe78146e32549a65088d9",
+    "diagnosticBlob": "15252ea06ab9027fb159e0c8d9cb9930c75a1723"
+  },
+  "gabiFindings": [
+    "CENTRAL_QA_WARNINGS_NO_BLOCKERS",
+    "CONDITIONAL_LIQUIDITY_RISK",
+    "UNRESOLVED_ASSET_REDEMPTION_COVERAGE",
+    "STALE_SOURCE_ITEMS_REQUIRE_EVIDENCE"
+  ],
+  "doronWork": [
+    "Reproduced partial inflow-evidence result that still exposed numeric stress values using synthetic fixtures.",
+    "Changed DEV read-only diagnostic to withhold numeric stress on incomplete inclusion evidence.",
+    "Retained source-data and production boundaries."
+  ],
+  "review": {
+    "gabi": "Role-based review: incomplete evidence must not produce a misleading aggregate scenario; no changes to financial facts.",
+    "doron": "Reproduction and regression passed; exact source readback verified.",
+    "independentModels": false
+  },
+  "tests": {
+    "executed": 21,
+    "passed": 21,
+    "failed": 0,
+    "notRun": [
+      "Native changed-transaction sync and complete installed-project restore rehearsal",
+      "Scheduled overnight-to-morning delivery acceptance"
+    ]
+  },
+  "verifiedChanges": [
+    {
+      "path": "tools/read-only-financial-integrity.cjs",
+      "commit": "78f9e9ca7577d2a6abbeeef47c9aff29f5a1f7e2",
+      "blob": "15252ea06ab9027fb159e0c8d9cb9930c75a1723"
+    }
+  ],
+  "pendingApprovals": [],
+  "blockers": [
+    "Integrated release promotion remains blocked by unverified complete installed-project restore and native recovery acceptance.",
+    "Financial source discrepancies require evidence; no financial records changed.",
+    "Scheduled overnight handoff not yet exercised end-to-end."
+  ],
+  "nextTask": "Resolve technical reconciliation coverage for all capital withdrawals without changing financial source facts; use synthetic fixtures first. No promotion or live mutation."
+}
