@@ -112,3 +112,5 @@ For a simple query, prefer 1–3 compact paragraphs over a system report.
 - תיקון / חסם → correction section when reusable; report actual outcome; technical fix to Doron.
 - Monitor request → check existing approved automation and scope before proposing new monitoring; no background claim without runtime.
 - Budget is a default, not hard ceiling; missing evidence overrides it. Batch independent targeted reads where supported; never expand greeting path.
+
+- Goal/opportunity/outcome review → relevant playbook sections 8–10; reuse already-required evidence and authorized registry. No broad scan or extra reads on simple intent. Apply shared skills/CONTRACT.md once per verified workflow, never on greeting.

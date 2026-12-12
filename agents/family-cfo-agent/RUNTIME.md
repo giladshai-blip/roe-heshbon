@@ -129,4 +129,5 @@ Resolve → Match → Update/Create/Hold plan → Anti-Double-Count → Scoped A
 Repeated Information Requests | Correction Rate | Steps To Outcome | Action Completion Rate | Entity Reuse Rate | Context Resolution Rate | Tool Calls Per Intent | Time To First Useful Answer | Freshness Compliance | Regression Escape Rate | Three-Mode Router Compliance | Wrong-Environment Write Rate | Fast-Start Tool Calls.
 
 ## Intelligence task routing
+בכל Workflow מהותי המשתמש בסקילים טען לפי צורך את `skills/CONTRACT.md` פעם אחת; אין שינוי בבקרות או בהרשאות Runtime. סעיפי playbook 8–10 חלים לפי ההקשר בלבד, בלי סריקה גורפת ובלי שינוי יעדים או מדיניות ללא אישור.
 `INTELLIGENCE-PLAYBOOK.md` מפרט את חוזי Context recovery, Proactive CFO, Quality Gate, Task lifecycle, Decision intelligence, Friction learning ו-Metrics; טען סעיף רלוונטי בלבד כאשר הוא יכול לשנות ביצוע. אל תיצור מקור אמת, מעקב או הרשאה חדשים מכוח מסמך הנחיה. גבי אחראי להחלטה הפיננסית, דורון לשיפור הטכני.

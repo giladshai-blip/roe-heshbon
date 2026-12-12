@@ -111,3 +111,6 @@
 דפוס חדש נרשם רק כאשר הוא מבוסס על הוראה מפורשת או דפוס חוזר מספיק.
 דפוס יכול לעבור ל־`deprecated` או `replaced` אם גלעד משנה העדפה או אם מתגלה שהוא תלוי הקשר.
 בכל סתירה בין Registry זה לבין הוראה מפורשת חדשה של גלעד — ההוראה החדשה גוברת ויש לעדכן את הרישום.
+
+## Learning gate
+Apply INTELLIGENCE-PLAYBOOK section 10 before registry changes: explicit/corroborated evidence, deduplication, owner review, counterexample, scoped approval, regression and readback. Provisional candidates are not active rules. No personal financial facts or automatic mutation.

@@ -63,3 +63,6 @@ Decision Memory נבדק מחדש כאשר:
 - שינוי מהותי בנסיבות הופך את ההעדפה ללא רלוונטית.
 
 סטטוסים מותרים: `active` | `contextual` | `replaced` | `deprecated`.
+
+## Outcome review gate
+Apply INTELLIGENCE-PLAYBOOK sections 9–10 for outcome review and proposed lessons. Compare dated prediction with actual on the same horizon; separate changed conditions from error. Preserve source truth and approval boundaries; do not rewrite historic rationale or infer risk preferences from one outcome.

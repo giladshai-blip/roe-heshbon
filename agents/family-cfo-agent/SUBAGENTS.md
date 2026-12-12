@@ -125,6 +125,7 @@ Owned by Gabi / Direct:
 - גבי מכריע במקרה של trade-off בין שכבות.
 
 ## חוזה פלט משותף
+החוזה המלא לסקילים ב־`skills/CONTRACT.md`; השדות הבאים הם תקציר תחומי ולא חוזה מקביל.
 כל Sub-agent מחזיר ככל האפשר:
 - `status`: PASS | WARN | FAIL
 - `data_state`
