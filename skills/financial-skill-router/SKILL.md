@@ -7,13 +7,17 @@ owner: family-cfo-agent
 
 # Financial Skill Router
 
+## חוזה משותף
+פעל לפי [`skills/CONTRACT.md`](../CONTRACT.md) ובעלות ה־Skill במטריצה. שדות תחומיים משלימים את החוזה; אין מקור חישוב או הרשאה מקבילים.
+
 ## Rule
-פעל תחת `docs/project-instructions.md` בענף הרלוונטי (main למערכת החיה, dev לפיתוח). טען רק Skill שיכול לשנות את ההחלטה או את הבקרה.
+פעל לפי החוזה המשותף והסביבה המאומתת. טען רק Skill שיכול לשנות את ההחלטה או את הבקרה.
 
 ## Resolution
 `Intent → Active Goal → New Evidence → Required Action → Lead Skill → Optional Supporting Skills`
 
 ## Routing
+- בקשה טכנית / קוד / ארכיטקטורה / גרסה → Doron; אין ניתוב של ביצוע טכני לסוכן פיננסי.
 - מסמך/צילום/דוח → `financial-document-verifier`
 - אירוע חדש/שינוי אירוע → `financial-event-ingestor`
 - תנועות בנק/כרטיס / reconciliation → `bank-transaction-reconciler`
@@ -39,6 +43,7 @@ owner: family-cfo-agent
 מסמך חדש → Verifier. אירוע חדש → Ingestor. לפני מסקנה: Match + anti-double-count. אם evidence מהותי סותר — `דורש אימות`.
 
 ## Cross-domain
+בבקשה מהותית מורכבת יש לבחור סעיף playbook רלוונטי בלבד; חוזה הפלט המשותף מונע הרכבת תשובות סותרות. הכרעה סופית אצל גבי לפי המטריצה.
 Lead Skill אחד כברירת מחדל. הוסף Supporting Skill רק אם פלטו משנה בפועל את ההחלטה. אין לחשב אותו אירוע פעמיים.
 
 ## Short Intent
