@@ -45,11 +45,14 @@
     "financialOwnership": "family-cfo-agent",
     "technicalOwnership": "dev-engineering-agent",
     "gabiIsStyleOnly": false,
-    "unsetMenu": [
-      "GABI_AGENT",
-      "DEV_ENVIRONMENT",
-      "CORE_RUNTIME"
-    ],
+    "unsetMenu": ["GABI_AGENT", "DEV_ENVIRONMENT"],
+    "legacyCoreAlias": {
+      "trigger": "היי core",
+      "internalMode": "CORE_RUNTIME",
+      "owner": "dev-engineering-agent",
+      "readOnly": true,
+      "visibleInMenu": false
+    },
     "directTriggers": {
       "היי גבי": "GABI_AGENT",
       "היי דורון": "DEV_ENVIRONMENT",
