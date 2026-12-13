@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "date": "2026-12-13",
+  "status": "PARTIAL",
+  "sourceRefs": {
+    "workflowBlob": "a068e3926b8b064e91efe78146e32549a65088d9",
+    "coreRelease": "core-1.10.0",
+    "devRelease": "dev-3.0.1",
+    "previousHandoff": "operations/nightly/2026-12-12.json"
+  },
+  "gabiFindings": [
+    "CENTRAL_QA_WARNINGS_NO_BLOCKERS",
+    "REPORTED_FRESHNESS_WITHIN_THRESHOLDS",
+    "CAPITAL_REDEMPTION_RECONCILIATION_PENDING",
+    "SOURCE_ITEMS_REQUIRE_VERIFICATION"
+  ],
+  "doronWork": [
+    "Read current DEV diagnostic and previous handoff; prior incomplete-inflow guard present.",
+    "Diagnostic requires explicit asset mapping and coverage; live source mapping and complete reconciliation not established. HOLD code change rather than infer mapping."
+  ],
+  "review": {
+    "gabi": "Do not treat expected capital receipts as verified cash or count both asset and receipt; no source mutation.",
+    "doron": "Static inspection only; no new executable regression or live acceptance.",
+    "independentModels": false
+  },
+  "tests": {
+    "executed": 0,
+    "passed": 0,
+    "failed": 0,
+    "notRun": [
+      "Executable diagnostic regression",
+      "Native recovery and restore acceptance",
+      "Full financial self-check and independent freshness timestamp verification"
+    ]
+  },
+  "verifiedChanges": [],
+  "pendingApprovals": [],
+  "blockers": [
+    "Complete source-to-diagnostic mapping and financial self-check not verified",
+    "Native restore and changed-transaction recovery remain unverified"
+  ],
+  "nextTask": "Verify explicit asset-to-redemption mapping and source-model inclusion using synthetic fixtures before any DEV change."
+}
