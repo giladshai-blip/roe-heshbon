@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "date": "2026-12-14",
+  "status": "PARTIAL",
+  "sourceRefs": {
+    "coreRelease": "core-1.10.0",
+    "devRelease": "dev-3.0.1",
+    "previousHandoff": "operations/nightly/2026-12-13.json",
+    "diagnosticBlob": "15252ea06ab9027fb159e0c8d9cb9930c75a1723"
+  },
+  "gabiFindings": [
+    "BANK_ANCHOR_STALE_NEW_WARNING",
+    "SYNC_WITHIN_THRESHOLD",
+    "CENTRAL_QA_NO_BLOCKERS",
+    "NEAR_TERM_CONDITIONAL_FRAME_BREACH",
+    "CAPITAL_RECEIPTS_INCLUDED_BUT_UNCONFIRMED",
+    "ASSET_BALANCE_CONFLICT"
+  ],
+  "doronWork": [
+    "Compared source event rows, asset rows and daily forecast: both capital receipts are included on their planned dates; one asset balance is historical and the other conflicts with expected receipt. Explicit model coverage not established.",
+    "Existing diagnostic correctly requires fresh QA and explicit asset coverage; stale bank anchor is a source evidence issue, not a demonstrated software defect. HOLD code changes."
+  ],
+  "review": {
+    "gabi": "Freshness, source, conflict, duplicate risk and forecast impact reviewed; forecast conditional only. No asset or cash mutation.",
+    "doron": "Static review; existing guards retained; no independent model review.",
+    "independentModels": false
+  },
+  "tests": {
+    "executed": 3,
+    "passed": 3,
+    "failed": 0,
+    "notRun": [
+      "Executable diagnostic regression",
+      "Full 30-day independent forecast reconciliation",
+      "Native recovery and restore acceptance",
+      "Overdue event document reconciliation"
+    ],
+    "scope": "Manual source checks: two planned inflows match daily income on respective dates; forecast next-day closing arithmetic and frame comparison verified; no executable tests."
+  },
+  "verifiedChanges": [],
+  "pendingApprovals": [],
+  "blockers": [
+    "Bank anchor exceeds freshness threshold",
+    "Capital receipt execution and updated asset balances unverified",
+    "Full horizon and native recovery acceptance incomplete"
+  ],
+  "nextTask": "Prioritize refreshed bank evidence and near-term liquidity review; reconcile capital receipts against updated asset evidence before considering a DEV fix."
+}
