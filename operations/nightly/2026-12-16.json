@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "date": "2026-12-16",
+  "status": "PARTIAL",
+  "sourceRefs": {
+    "coreRelease": "core-1.10.0",
+    "devRelease": "dev-3.0.1",
+    "previousHandoff": "operations/nightly/2026-12-14.json",
+    "previousDayHandoff": "MISSING",
+    "diagnosticBlob": "15252ea06ab9027fb159e0c8d9cb9930c75a1723"
+  },
+  "gabiFindings": [
+    "SYNC_AND_BANK_ANCHOR_WITHIN_THRESHOLD",
+    "CENTRAL_QA_WARNINGS_NO_BLOCKERS",
+    "CONDITIONAL_FRAME_BREACH_PERSISTS",
+    "SETTLED_CAPITAL_RECEIPT_EXCLUDED_FROM_FORECAST",
+    "TOTAL_WEALTH_BLOCKED_PENDING_ASSET_RECONCILIATION",
+    "OVERDUE_EVENT_UNRESOLVED"
+  ],
+  "doronWork": [
+    "Inspected current diagnostic guards and compared source event status with asset and wealth model status. Missing updated asset evidence explains reconciliation hold; no demonstrated software defect requiring a change.",
+    "Verified daily cashflow arithmetic and continuity for all available current-month rows; no code change."
+  ],
+  "review": {
+    "gabi": "Freshness timestamps checked against run date; source conflict and duplicate risk reviewed. Settled receipt excluded from future cashflow; remaining receipt conditional. Forecast breach is not verified bank balance. Total wealth remains blocked.",
+    "doron": "Static guard review and independent arithmetic recomputation within same run; no independent model.",
+    "independentModels": false
+  },
+  "tests": {
+    "executed": 18,
+    "passed": 18,
+    "failed": 0,
+    "scope": "Current-month daily arithmetic and continuity checks",
+    "notRun": [
+      "Executable diagnostic regression",
+      "Full 30-day independent reconciliation",
+      "Native recovery and restore acceptance",
+      "Overdue event document reconciliation"
+    ]
+  },
+  "verifiedChanges": [],
+  "pendingApprovals": [],
+  "blockers": [
+    "Updated asset balance and actual post-charge bank balance not verified",
+    "Prior-day handoff missing",
+    "Full horizon and executable regression not completed"
+  ],
+  "nextTask": "Refresh bank evidence, reconcile settled redemption against updated asset statement, verify overdue event evidence without mutation."
+}
