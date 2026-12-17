@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "date": "2026-12-17",
+  "status": "PARTIAL",
+  "sourceRefs": {
+    "coreRelease": "core-1.10.0",
+    "devRelease": "dev-3.0.1",
+    "previousHandoff": "operations/nightly/2026-12-16.json",
+    "diagnosticBlob": "15252ea06ab9027fb159e0c8d9cb9930c75a1723"
+  },
+  "gabiFindings": [
+    "BANK_ANCHOR_STALE",
+    "SYNC_WITHIN_THRESHOLD",
+    "CONDITIONAL_FRAME_BREACH_PERSISTS",
+    "SETTLED_RECEIPT_EXCLUDED",
+    "ASSET_RECONCILIATION_PENDING",
+    "OVERDUE_EVENT_UNRESOLVED"
+  ],
+  "doronWork": [
+    "Recomputed available daily arithmetic and continuity; inspected unchanged diagnostic freshness guard. Stale bank evidence, not demonstrated calculation defect, prevents verified liquidity assessment. HOLD code change."
+  ],
+  "review": {
+    "gabi": "Source, freshness, duplicate risk and forecast impact reviewed; conditional forecast not actual bank balance; settled receipt excluded and remaining receipt conditional.",
+    "doron": "Static inspection and arithmetic checks only.",
+    "independentModels": false
+  },
+  "tests": {
+    "executed": 18,
+    "passed": 18,
+    "failed": 0,
+    "scope": "Available daily arithmetic and continuity",
+    "notRun": [
+      "Executable regression",
+      "Full 30-day reconciliation",
+      "Native restore",
+      "Overdue event document verification"
+    ]
+  },
+  "verifiedChanges": [],
+  "pendingApprovals": [],
+  "blockers": [
+    "Stale bank anchor",
+    "Updated asset evidence missing",
+    "Full regression and horizon reconciliation incomplete"
+  ],
+  "nextTask": "Obtain current bank evidence and reconcile asset statement and overdue event before any source mutation."
+}
