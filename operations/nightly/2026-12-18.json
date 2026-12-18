@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "date": "2026-12-18",
+  "status": "PARTIAL",
+  "sourceRefs": {
+    "workflowBlob": "a068e3926b8b064e91efe78146e32549a65088d9",
+    "coreRelease": "core-1.10.0",
+    "devRelease": "dev-3.0.1",
+    "previousHandoff": "operations/nightly/2026-12-17.json",
+    "diagnosticBlob": "15252ea06ab9027fb159e0c8d9cb9930c75a1723"
+  },
+  "gabiFindings": [
+    "BANK_ANCHOR_FRESHNESS_RESTORED",
+    "SYNC_WITHIN_THRESHOLD",
+    "CONDITIONAL_HORIZON_WITHIN_FRAME_NARROW_MARGIN",
+    "UNCONFIRMED_INFLOWS",
+    "TOTAL_WEALTH_BLOCKED",
+    "OVERDUE_EVENT_UNRESOLVED"
+  ],
+  "doronWork": [
+    "Recomputed daily arithmetic, net and continuity across month boundary from source model; no demonstrated calculation defect. Existing diagnostic unchanged. HOLD code change; asset evidence is missing, not a proven software defect."
+  ],
+  "review": {
+    "gabi": "Freshness timestamps independently compared with run time; settled redemption excluded from planned inflows; remaining receipts conditional; wealth blocked by source reconciliation. Forecast is not bank confirmation.",
+    "doron": "Read-only arithmetic checks and static inspection; no executable code regression.",
+    "independentModels": false
+  },
+  "tests": {
+    "executed": 93,
+    "passed": 93,
+    "failed": 0,
+    "scope": "Daily arithmetic, net and continuity including anchor and 30-day conditional horizon",
+    "notRun": [
+      "Executable diagnostic regression",
+      "Native restore",
+      "Independent source-document reconciliation of overdue event and asset balances"
+    ]
+  },
+  "verifiedChanges": [],
+  "pendingApprovals": [],
+  "blockers": [
+    "Asset reconciliation evidence missing; total wealth blocked",
+    "Overdue event source-document reconciliation incomplete",
+    "Native restore and executable regression not run"
+  ],
+  "nextTask": "Reconcile outstanding asset and overdue event evidence; monitor conditional liquidity margin and verify future receipts before any source mutation."
+}
