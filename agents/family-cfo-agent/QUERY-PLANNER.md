@@ -81,10 +81,38 @@ Apply on intake and when reading a stored, attributed report. Use this table bef
    - live — ״יתרת עו״ש לפי הבנק״ with the bank reading time.
 Never add pending transfers or future transactions to the current figure. Do not override stricter Runtime rules.
 
+### RiseUp and reconciliation checks (#16, #20)
+Use these checks for sync status, new activity and any affected cashflow answer. They are read-only. Retain all applicable central QA, freshness and recovery requirements. Read only affected records. The source confidence rules continue to apply.
+
+**Sync.** Read the latest regular RiseUp Sync attempt by action and time in יומן סנכרון. Distinguish it from manual history imports and other actions. Never replace the latest attempt with a prior success. Report the last confirmed success separately if needed. Use header names זמן, סטטוס, מצב סנכרון, מספר רשומות, חדשות, עודכנו and כפילויות. Do not expose tokens or raw errors.
+- Complete means SUCCESS with UPDATED or SKIPPED_UNCHANGED, applicable gates passed, valid time, established coverage and nonnegative integer counts. A lock, SKIPPED, ERROR, pending recovery, unknown status or missing data blocks a verified count. Inspect WARNING separately without certifying the run. Report a short reason and route failures to Doron.
+- Consistent means no unresolved duplicates, impossible counts or disagreement with readback. Check unique transactionId values for the relevant firstSeenAt window against חדשות. Distinguish updates from inserts. SKIPPED_UNCHANGED can describe only the budget in older CORE. Never infer zero inserts from that flag. On a zero count require confirmed coverage; on a changed run compare affected records before reporting. Verify trigger count and actual cadence separately before claiming automatic operation.
+- Apply the following table in order. Missing evidence is no. A dash means either.
+
+| Complete | Consistent | Positive inserts | Reply |
+|---|---|---|---|
+| no | - | - | blocked |
+| yes | no | - | review |
+| yes | yes | no | zero |
+| yes | yes | yes | new |
+
+**Reconciliation.** Match each affected תזרים מתוכנן occurrence to posted תנועות. Compare amount in integer agorot, direction, bank posting date within the documented window, mapped account/card, description and counterparty. A unique match requires all fields, stable IDs, and one-to-one matching in both directions. A missing field, partial payment, reversal, or competing match is ambiguous. A matching amount or formula count alone is insufficient.
+- Disjoint means no overlap after checking actuals, scheduled items, budget and the opening anchor. Known outstanding means a verified future item with no settlement or overlap and adequate source coverage.
+- For a confirmed match count only the actual once. If already reflected in the opening balance do not apply it again. Suppress only this occurrence in the answer, never the entire recurring series. A prior month does not settle a future month. Compare the result to K:M and the effective inclusion flags. On a disagreement flag the source for review and withhold the affected verified total. Do not claim a row was updated.
+- Use the bank card debit once for checking cashflow and only the underlying purchases for spending analysis. Internal transfers count per account but net to zero across the household when both legs are confirmed. Do not infer a transfer from amount alone. Reconcile opening plus inflows minus outflows to closing before reporting. If a correction is separately authorized, require readback of affected source rows and totals.
+
+| Unique posted match | Known outstanding | Disjoint | Treatment |
+|---|---|---|---|
+| yes | yes | - | review |
+| yes | no | - | actual-only |
+| no | yes | yes | planned-only |
+| no | yes | no | review |
+| no | no | - | review |
+
 ### `עסקאות חדשות`
-1. Read latest sync status/log row.
-2. If new count = 0, report zero only for a successful verified sync window. If coverage or sync is uncertain report that limitation and stop.
-3. If new count > 0, read only rows whose firstSeenAt belongs to latest sync window.
+1. Apply the RiseUp table above before interpreting counts.
+2. For blocked or review, report the limitation. For zero, report zero for that window only.
+3. For new, show only the verified distinct inserts from that window.
 4. Do not scan all transaction history unless needed for conflict resolution.
 
 ### `5 עסקאות אחרונות`
@@ -93,6 +121,7 @@ Never add pending transfers or future transactions to the current figure. Do not
 3. Reuse verified card mapping; do not ask again unless conflict exists.
 
 ### `תזרים`
+Apply the reconciliation checks above to affected occurrences before returning totals.
 1. Read freshness + current balance anchor.
 2. Read only the required forecast horizon/KPIs.
 3. Expand to planned cashflow/reconciliation only when a variance or conflict is detected.
