@@ -41,9 +41,26 @@
 - For a claim dependent on sync or forecast in any installed rolling runtime (DEV or CORE), apply the Runtime sync-recovery gate in the same request: `בקרת תקינות!B2` and `בקרת תקינות!A65:B66`. Require the exact Runtime contract (READY, matching labels, allowed B66 and B2/B66 parity); missing, invalid, PENDING, mismatched or inaccessible state blocks a current/verified claim. Report the blocker and route to Doron. Do not manually clear the marker. Forecasts also require the existing central financial QA and freshness checks; the recovery gate is not a substitute for bank-anchor verification.
 - Read only the applicable gates. Independent historical facts may be reported with their source date and limitations; do not label them as current. Greeting-only remains zero financial reads. A read budget is never a reason to skip required evidence.
 ### `מה היתרה` / `יתרה`
-1. Resolve known checking account.
-2. Read only current balance + bank anchor timestamp/freshness.
-3. Return value, status and freshness.
+1. Resolve the checking account in the canonical financial source. In this request read the amount, its as-of time, the bank anchor and its verification time, source type and central hourly freshness result. Apply all relevant Runtime QA and sync-recovery gates above. Batch reads where possible. Required evidence takes priority over the read budget.
+2. Use the first matching row below. Each column asks whether a condition is positively established. Missing or uncertain evidence counts as no. A dash means either. Never infer anchor freshness from sync time, a dashboard refresh, a forecast or a chat message.
+
+| Account and amount valid | Evidence consistent | Required gates passed | Anchor verified and dated | Hourly check current | Live bank reading | Reply |
+|---|---|---|---|---|---|---|
+| no | - | - | - | - | - | unavailable |
+| yes | no | - | - | - | - | conflict |
+| yes | yes | no | - | - | - | blocked |
+| yes | yes | yes | no | - | - | unverified |
+| yes | yes | yes | yes | no | - | historical |
+| yes | yes | yes | yes | yes | no | calculated |
+| yes | yes | yes | yes | yes | yes | live |
+
+3. Account and amount valid requires a unique matching account, a finite numeric value (zero and negative are valid) and known provenance. Omit any result whose required timestamp is missing or ambiguous. Evidence consistent excludes unresolved discrepancies for the same account and time, future timestamps and duplicates affecting the result. Compare amounts in integer agorot. A different date alone is not a conflict. Live requires direct bank evidence for this exact amount and time. For non-live results require a documented calculation from the verified anchor before showing a calculated figure.
+4. Reply briefly in Hebrew using Asia/Jerusalem dates and times. Show only the applicable result.
+   - unavailable / conflict / blocked / unverified — no current amount. Explain the specific missing evidence or discrepancy. Check existing bank transactions and available supporting records first when relevant. Route technical blockers to Doron. Do not request information already available or change any financial record.
+   - historical — show only the separately verified historical anchor amount and its date as ״יתרה אחרונה שאומתה״, explicitly saying the current balance is unknown. If the historical amount cannot be verified, omit it.
+   - calculated — ״יתרת עו״ש מחושבת״ with calculation time and bank anchor verification time. If calculation evidence is missing, use historical.
+   - live — ״יתרת עו״ש לפי הבנק״ with the bank reading time.
+Never add pending transfers or future transactions to the current figure. Do not override stricter Runtime rules.
 
 ### `עסקאות חדשות`
 1. Read latest sync status/log row and the applicable sync-recovery gate before interpreting the count.
