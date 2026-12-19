@@ -50,3 +50,23 @@ test('runtime recognizes attributed snapshots independently of a bank feed', () 
   assert.match(runtime, /בהקלדה ידנית, בתמונה או בקובץ.*100%.*יתרת עו״ש מאומתת על ידי גלעד/)
   assert.match(intake, /Ask for scoped approval before writing/)
 })
+
+const rise = planner.split('### RiseUp source trust')[1]?.split('\n### ')[0] ?? ''
+const trust = rise.split('\n').filter(line => /^\| (yes|no) /.test(line))
+  .map(line => line.split('|').slice(1,-1).map(cell => cell.trim()))
+for (const origin of ['yes','no']) for (const synced of ['yes','no']) {
+  test('RiseUp origin ' + origin + ' synced ' + synced, () => {
+    const matches = trust.filter(([o,s]) => o === origin && (s === synced || s === '-'))
+    assert.deepEqual(matches.map(row => row[2]),
+      [origin === 'yes' && synced === 'yes' ? '100%' : 'no-inference'])
+  })
+}
+test('RiseUp covers all fields while preserving their original meaning', () => {
+  const runtime = readFileSync(new URL('../docs/project-runtime-rules.md', import.meta.url), 'utf8')
+  assert.match(runtime, /רייזאפ .*מאומת ב־100%.*כל סוגי המידע והשדות/)
+  assert.match(rise, /pending item stays pending and a synced forecast stays a forecast/)
+  assert.match(rise, /failed later sync does not revoke historical trust/)
+  assert.match(rise, /Movement sync alone cannot verify a balance/)
+  assert.match(rise, /count each once/)
+  assert.match(section, /RiseUp snapshot exception/)
+})
