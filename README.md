@@ -1,6 +1,6 @@
 # רואה חשבון
 
-מערכת פיננסית משפחתית מבוססת Google Sheets, Google Apps Script, RiseUp API ו־Wix.
+מערכת פיננסית משפחתית מבוססת Google Sheets, Google Apps Script ו־RiseUp API.
 
 ## גרסה ומבנה
 - מערכת חיה: גבי (`family-cfo-agent`) על `main`, גרסת CORE לפי release.json שם.
