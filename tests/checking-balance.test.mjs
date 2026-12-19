@@ -25,3 +25,28 @@ test('non-live amounts require calculation evidence', () => {
   assert.match(section, /יתרת עו״ש מחושבת/)
   assert.match(section, /If calculation evidence is missing, use historical/)
 })
+
+const intake = planner.split('### דיווח יתרת עו״ש של גלעד')[1]?.split('\n### ')[0] ?? ''
+const rules = intake.split('\n').filter(line => /^\| (manual|image|file|any) /.test(line))
+  .map(line => line.split('|').slice(1,-1).map(cell => cell.trim()))
+for (const channel of ['manual','image','file']) {
+  for (const report of ['yes','no']) for (const clear of ['yes','no']) {
+    test([channel, report, clear].join('/'), () => {
+      const matches = rules.filter(([source,actual,known]) =>
+        (source === channel || source === 'any') && actual === report &&
+        (known === clear || known === '-'))
+      assert.deepEqual(matches.map(row => row[3]),
+        [report === 'no' ? 'exclude' : clear === 'yes' ? '100%' : 'clarify'])
+    })
+  }
+}
+test('source trust is separate from freshness and derived amounts', () => {
+  assert.match(intake, /Never redate an older report/)
+  assert.match(intake, /derived amount never inherits 100%/)
+  assert.match(intake, /only later posted movements demonstrably absent from the anchor/)
+})
+test('runtime recognizes attributed snapshots independently of a bank feed', () => {
+  const runtime = readFileSync(new URL('../docs/project-runtime-rules.md', import.meta.url), 'utf8')
+  assert.match(runtime, /בהקלדה ידנית, בתמונה או בקובץ.*100%.*יתרת עו״ש מאומתת על ידי גלעד/)
+  assert.match(intake, /Ask for scoped approval before writing/)
+})
