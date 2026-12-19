@@ -40,6 +40,18 @@
 - Resolve the actual environment first: approved CORE uses its approved contract; DEV uses the DEV contract. Do not infer live installation or exemption from recovery guards from repository release metadata. Apply the installed-runtime guard when evidence establishes its applicability; if applicability or installation is unresolved, HOLD dependent current claims and route to Doron. Never fall back to the older contract merely because installation evidence is missing.
 - For a claim dependent on sync or forecast in any installed rolling runtime (DEV or CORE), apply the Runtime sync-recovery gate in the same request: `בקרת תקינות!B2` and `בקרת תקינות!A65:B66`. Require the exact Runtime contract (READY, matching labels, allowed B66 and B2/B66 parity); missing, invalid, PENDING, mismatched or inaccessible state blocks a current/verified claim. Report the blocker and route to Doron. Do not manually clear the marker. Forecasts also require the existing central financial QA and freshness checks; the recovery gate is not a substitute for bank-anchor verification.
 - Read only the applicable gates. Independent historical facts may be reported with their source date and limitations; do not label them as current. Greeting-only remains zero financial reads. A read budget is never a reason to skip required evidence.
+### RiseUp source trust
+Apply across all intents before interpreting a synchronized field. Use stored provenance and evidence of actual ingestion, independent of the latest run. Any field type qualifies. No repeat confirmation or supporting document is needed for source trust.
+
+| RiseUp origin established | Field successfully synced | Source rating |
+|---|---|---|
+| yes | yes | 100% |
+| yes | no | no-inference |
+| no | - | no-inference |
+
+Missing or unknown evidence counts as no. No-inference leaves other trust rules intact. Keep source dates and statuses. A pending item stays pending and a synced forecast stays a forecast. Never extend this rating to local computations. Check freshness, coverage, conflicts and duplicate effects separately. A failed later sync does not revoke historical trust. Do not infer zero activity from missing rows.
+For a direct checking balance field use ״יתרת עו״ש מאומתת מרייזאפ״ at the source observation time, subject to the same current-state checks as a user snapshot. Movement sync alone cannot verify a balance. Match overlapping transactions across sources and count each once.
+
 ### דיווח יתרת עו״ש של גלעד
 Apply on intake and when reading a stored, attributed report. Use this table before the current-state path. Source trust is independent of freshness, storage and sync. Match one row. A dash means either.
 
@@ -58,7 +70,7 @@ Apply on intake and when reading a stored, attributed report. Use this table bef
 
 ### `מה היתרה` / `יתרה`
 1. Resolve the checking account in the canonical financial source. In this request read the amount, its as-of time, the bank anchor and its verification time, source type and central hourly freshness result. Apply all relevant Runtime QA and sync-recovery gates above. Batch reads where possible. Required evidence takes priority over the read budget.
-2. Use the first matching row below for current-state checks. For the calculated row, first apply the attributed snapshot exception above when the amount is the unchanged reported snapshot itself. Each column asks whether a condition is positively established. Missing or uncertain evidence counts as no. A dash means either. Never infer anchor freshness from sync time, a dashboard refresh, a forecast or mere message recency. An explicit balance report follows the intake rule above.
+2. Use the first matching row below for current-state checks. For the calculated row, first apply the attributed user or RiseUp snapshot exception above when the amount is the unchanged reported snapshot itself. Each column asks whether a condition is positively established. Missing or uncertain evidence counts as no. A dash means either. Never infer anchor freshness from sync time, a dashboard refresh, a forecast or mere message recency. An explicit balance report follows the intake rule above.
 
 | Account and amount valid | Evidence consistent | Required gates passed | Anchor verified and dated | Hourly check current | Live bank reading | Reply |
 |---|---|---|---|---|---|---|
