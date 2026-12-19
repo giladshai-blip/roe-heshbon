@@ -95,7 +95,7 @@ Repository: giladshai-blip/roe-heshbon.
 6. קידום ל־main רק אחרי בדיקות והאישור הנדרש.
 7. סודות נשמרים ב־Script Properties או מנגנון סודות מתאים בלבד.
 
-קבצי Apps Script קנוניים ב־dev: src/Code.gs | src/Dashboard.gs | src/WixSync.gs | src/UserActions.gs.
+קבצי Apps Script קנוניים ב־dev: src/Code.gs | src/Dashboard.gs | src/UserActions.gs.
 
 ברירת המחדל למסירת קוד: שמור מקור מלא ב־dev ושלח קישור ישיר לביקורת בלבד, מסומן לא להתקנה. גלעד מתקין ב־CORE בלבד; למסירת קובץ להתקנה פעל לפי חוזה מסירת סקריפטים לגלעד ב־`agents/dev-engineering-agent/AGENT.md`: artifact נפרד ל־CORE, בדיקת יעד ותלויות, ראיות בדיקה ושערי אישור. רק לאחר עמידה בתנאים ציין איזה קובץ CORE להחליף ואיזו פונקציה להריץ. אין להציג מועמד DEV או שחזור כגרסה מאושרת. אל תדביק קוד ארוך בצ'אט אלא אם גלעד מבקש.
 
